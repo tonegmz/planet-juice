@@ -390,6 +390,9 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 .drawer-foot{padding:18px 20px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
 .subtotal{display:flex;justify-content:space-between;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
 .drawer-foot p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.fulfil{display:flex;gap:8px}
+.fulfil .chip{flex:1}
+.drawer-foot[hidden],.cart-items[hidden],.btn[hidden]{display:none!important}
 .checkout{flex:1;overflow-y:auto;padding:14px 20px 20px;display:grid;gap:12px;align-content:start}
 .checkout[hidden]{display:none}
 .checkout h3{font:900 18px/1.1 var(--display);font-stretch:110%;letter-spacing:-.02em;margin:0}
@@ -839,10 +842,14 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
   </form>
   <div class="checkout" id="co-done" hidden></div>
   <div class="drawer-foot" id="cart-foot">
+    <div class="fulfil" role="group" aria-label="Pickup or delivery">
+      <button type="button" class="chip" data-f="pickup" aria-pressed="true">Pickup</button>
+      <button type="button" class="chip" data-f="delivery" aria-pressed="false">Delivery</button>
+    </div>
     <div class="subtotal"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
-    <button type="button" class="btn btn-purple btn-lg" id="co-start">Order for pickup</button>
-    <a class="btn btn-line btn-lg js-doordash" href="#" target="_blank" rel="noopener">Order on DoorDash</a>
-    <p>Order ahead for pickup and pay online or at the counter, or place it on DoorDash for delivery. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
+    <button type="button" class="btn btn-purple btn-lg" id="co-start">Checkout for pickup</button>
+    <a class="btn btn-purple btn-lg js-doordash" id="dd-link" href="#" target="_blank" rel="noopener" hidden>Continue on DoorDash</a>
+    <p id="foot-note">Pay securely online with Clover, or pay at the counter when you pick up. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
   </div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1086,6 +1093,17 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
     coShow("form"); $("#co-name").focus();
   });
   $("#co-back").addEventListener("click",function(){ coShow("cart") });
+  /* pickup goes through Clover; DoorDash only appears for delivery */
+  var NOTES_F = {
+    pickup:'Pay securely online with Clover, or pay at the counter when you pick up. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.',
+    delivery:'Delivery is handled by DoorDash. You\'ll pick your items again on their page, and DoorDash adds its own delivery fees.'
+  };
+  $$(".fulfil .chip").forEach(function(b){b.addEventListener("click",function(){
+    var f=b.dataset.f;
+    $$(".fulfil .chip").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
+    $("#co-start").hidden = f!=="pickup"; $("#dd-link").hidden = f!=="delivery";
+    $("#foot-note").innerHTML = NOTES_F[f];
+  })});
   $$("button[type=submit]",co).forEach(function(b){b.addEventListener("click",function(){ coMode=b.dataset.mode })});
   co.addEventListener("submit",function(e){
     e.preventDefault();
