@@ -21,8 +21,8 @@ a.u{color:#5b3f8a}
 <main>
   <img src="assets/logo.png" alt="Planet Juice">
   <div id="paid" hidden>
-    <h1>Payment received. Thank you!</h1>
-    <p>Your pickup order is paid and on its way to the counter. Clover will email your receipt. We'll have it ready at the time you picked.</p>
+    <h1 id="thanks">Thank you. Your order is now in orbit!</h1>
+    <p>Payment received. Your pickup order is on its way to the counter. Clover will email your receipt. We'll have it ready at the time you picked.</p>
     <p>Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
     <a class="btn" href="/">Back to Planet Juice</a>
   </div>
@@ -36,7 +36,13 @@ a.u{color:#5b3f8a}
 (function(){
   var ok = new URLSearchParams(location.search).get("s") === "paid";
   document.getElementById(ok ? "paid" : "failed").hidden = false;
-  if (ok) { try { localStorage.removeItem("pj-cart"); } catch (e) {} }
+  if (ok) {
+    try {
+      localStorage.removeItem("pj-cart");
+      var n = sessionStorage.getItem("pj-name");
+      if (n) document.getElementById("thanks").textContent = "Thank you, " + n + ". Your order is now in orbit!";
+    } catch (e) {}
+  }
 })();
 </script>
 </body>

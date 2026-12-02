@@ -1099,9 +1099,9 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
       .then(function(r){ return r.json().then(function(d){return {ok:r.ok,d:d}}) })
       .then(function(res){
         if(!res.ok) return failed(res.d && res.d.error);
-        if(res.d.mode==="online"){ window.location.href = res.d.url; return; }
+        if(res.d.mode==="online"){ try{ sessionStorage.setItem("pj-name",String(payload.name).trim().split(" ")[0]) }catch(e){} window.location.href = res.d.url; return; }
         cart=[]; save(); renderCart();
-        coDone.innerHTML = '<h3>Order placed!</h3><p>Your order <b>#'+esc(res.d.ref)+'</b> is in. We\'ll have it ready '+(res.d.pickupLabel==="ASAP"?"as soon as possible":"at <b>"+esc(res.d.pickupLabel)+"</b>")+'.</p><p>Pay at the counter: <b>'+money(res.d.total)+'</b> with tax.</p><p>Planet Juice · 13615 Eureka Rd, Southgate · <a class="u" href="tel:+17344442819">(734) 444-2819</a></p><button type="button" class="btn btn-purple btn-lg" id="co-close">Done</button>';
+        coDone.innerHTML = '<h3>Thank you, '+esc(String(payload.name).trim().split(" ")[0])+'. Your order is now in orbit!</h3><p>Order <b>#'+esc(res.d.ref)+'</b>. We\'ll have it ready '+(res.d.pickupLabel==="ASAP"?"as soon as possible":"at <b>"+esc(res.d.pickupLabel)+"</b>")+'.</p><p>Pay at the counter: <b>'+money(res.d.total)+'</b> with tax.</p><p>Planet Juice · 13615 Eureka Rd, Southgate · <a class="u" href="tel:+17344442819">(734) 444-2819</a></p><button type="button" class="btn btn-purple btn-lg" id="co-close">Done</button>';
         $("#co-close").addEventListener("click",function(){ closeCart(); coShow("cart") });
         co.reset(); coShow("done");
       })
