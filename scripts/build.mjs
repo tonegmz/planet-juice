@@ -191,13 +191,12 @@ page({
   main: `<section class="section menu-hero mist"><div class="wrap">
 <p class="eyebrow">Smoothie bar · ${site.address.city}, ${site.address.region}</p>
 <h1 class="h-display">Our full menu</h1>
-<p class="lead">Real-fruit smoothies, protein shakes, açaí bowls, power bowls, refreshers and coffee at ${site.address.street} in Southgate, Michigan. Order at the counter, by phone or on DoorDash.</p>
+<p class="lead">Real-fruit smoothies, protein shakes, açaí bowls, power bowls, refreshers and coffee at ${site.address.street} in Southgate, Michigan. Order for pickup on our site, at the counter or by phone. Delivery is available through DoorDash.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
-<a class="btn btn-purple btn-lg" href="${DD}" target="_blank" rel="noopener">Order on DoorDash</a>
-<a class="btn btn-line btn-lg" href="index.html#menu">Build a cart on our site</a>
+<a class="btn btn-purple btn-lg" href="index.html#menu">Order for pickup</a>
 <a class="btn btn-line btn-lg" href="tel:${TEL}">Call ${PHONE}</a></div>
 <nav class="menu-chips" aria-label="Menu categories">${chips}</nav>
-<p class="lead" style="font-size:14px">Delivery areas, prices and hours on DoorDash may differ from the shop.</p>
+<p class="lead" style="font-size:14px">Want it delivered? Add items to your cart and choose Delivery. Delivery areas, prices and hours on DoorDash may differ from the shop.</p>
 </div></section>
 <div class="wrap">${menuSections}</div>`,
 });
