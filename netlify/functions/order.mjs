@@ -1,5 +1,5 @@
 // POST /api/order: pickup orders that go straight into Clover.
-//   mode "store":  order is created on the POS, customer pays at the counter.
+//   mode "store":  (off by default) order is created on the POS, customer pays at the counter.
 //   mode "online": customer is sent to Clover Hosted Checkout to pay by card; Clover creates the
 //                  order and payment on your account once they pay.
 // The browser sends only item ids, sizes and quantities. Prices come from Clover.
@@ -39,6 +39,8 @@ export default handler(["POST"], async (req, context) => {
 
   const mode = body.mode === "online" ? "online" : body.mode === "store" ? "store" : null;
   if (!mode) throw new HttpError("Please choose how you'd like to pay.");
+  // Pickup orders are prepaid online. Pay-at-pickup stays in the code but is off unless ALLOW_PAY_AT_PICKUP=1.
+  if (mode === "store" && process.env.ALLOW_PAY_AT_PICKUP !== "1") throw new HttpError("Please pay online to place a pickup order.");
   const name = clean(body.name, 80);
   const phone = clean(body.phone, 30);
   const email = clean(body.email, 120);

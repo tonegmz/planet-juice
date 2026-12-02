@@ -822,7 +822,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
         <a class="btn btn-purple btn-lg" href="#menu">Order for Pickup</a>
         <a class="btn btn-line btn-lg" href="https://www.google.com/maps/dir/?api=1&amp;destination=13615+Eureka+Rd,+Southgate,+MI+48195" target="_blank" rel="noopener">Get Directions</a>
       </div>
-      <p class="small-note">Pay online or at the counter when you pick up. Want it delivered? Choose Delivery in your cart.</p>
+      <p class="small-note">Order and pay online, then pick it up at the counter. Want it delivered? Choose Delivery in your cart.</p>
     </div>
     <div class="hours-card">
       <p class="eyebrow">Planet Juice / Southgate, MI</p>
@@ -871,8 +871,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
     <p class="co-msg" id="co-msg" role="alert" hidden></p>
     <div class="co-total"><span>Subtotal</span><b id="co-subtotal">$0.00</b></div>
     <p class="co-fine">Sales tax is added at payment. Pickup at 13615 Eureka Rd, Southgate.</p>
-    <button type="submit" class="btn btn-purple btn-lg" data-mode="online">Pay online</button>
-    <button type="submit" class="btn btn-line btn-lg" data-mode="store">Pay at pickup</button>
+    <button type="submit" class="btn btn-purple btn-lg" data-mode="online">Pay online with Clover</button>
   </form>
   <div class="checkout" id="co-done" hidden></div>
   <div class="drawer-foot" id="cart-foot">
@@ -883,7 +882,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
     <div class="subtotal"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
     <button type="button" class="btn btn-purple btn-lg" id="co-start">Checkout for pickup</button>
     <a class="btn btn-purple btn-lg js-doordash" id="dd-link" href="#" target="_blank" rel="noopener" hidden>Continue on DoorDash</a>
-    <p id="foot-note">Pay securely online with Clover, or pay at the counter when you pick up. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
+    <p id="foot-note">Pay securely online with Clover, then pick up at the counter. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
   </div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1167,7 +1166,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
   $("#co-back").addEventListener("click",function(){ coShow("cart") });
   /* pickup goes through Clover; DoorDash only appears for delivery */
   var NOTES_F = {
-    pickup:'Pay securely online with Clover, or pay at the counter when you pick up. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.',
+    pickup:'Pay securely online with Clover, then pick up at the counter. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.',
     delivery:'Delivery is handled by DoorDash. You\'ll pick your items again on their page, and DoorDash adds its own delivery fees.'
   };
   $$(".fulfil .chip").forEach(function(b){b.addEventListener("click",function(){

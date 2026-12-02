@@ -6,6 +6,7 @@ process.env.PJ_MEMORY_STORE = "1";
 process.env.CLOVER_MERCHANT_ID = "TESTMID";
 process.env.CLOVER_ECOMM_PRIVATE_TOKEN = "test-token";
 process.env.SITE_URL = "https://example.test";
+process.env.ALLOW_PAY_AT_PICKUP = "1"; // the pay-at-pickup tests below; the default-off test clears it
 
 const { default: order } = await import("../netlify/functions/order.mjs");
 const { resetCache } = await import("../netlify/lib/clover.mjs");
@@ -102,4 +103,15 @@ test("a Clover failure does not leak details and does not report success", async
   globalThis.fetch = real;
   const data = await res.json();
   assert.equal(res.status, 502); assert.ok(!JSON.stringify(data).includes("secret")); assert.match(data.error, /734/);
+});
+
+test("pay at pickup is refused by default; only online payment is accepted", async () => {
+  delete process.env.ALLOW_PAY_AT_PICKUP;
+  try {
+    const res = await post({ ...base, mode: "store" });
+    assert.equal(res.status, 400); assert.match((await res.json()).error, /pay online/i);
+    assert.ok(!calls.some((c) => c.path.endsWith("/atomic_order/orders")), "no POS order may be created");
+    const online = await post({ ...base, mode: "online" });
+    assert.equal(online.status, 200);
+  } finally { process.env.ALLOW_PAY_AT_PICKUP = "1"; }
 });
