@@ -87,10 +87,13 @@ async function live() {
 const norm = (s) => String(s).toLowerCase().replace(/\s+/g, "");
 
 function priceLine(prod, [size, catalogCents], qty, lv) {
-  const label = size === "Regular" ? prod.name : `${prod.name} (${size})`;
+  // Items with one size ("Regular", "32oz", "Shot") use the Clover item price; items with
+  // 16oz/24oz choices use the matching size modifier.
+  const single = prod.sizes.length === 1;
+  const label = single ? prod.name : `${prod.name} (${size})`;
   const item = prod.clover ? lv.items.get(prod.clover) : null;
   if (item && !item.hidden && item.available) {
-    if (size === "Regular") {
+    if (single) {
       if (item.price > 0) return { kind: "item", label, qty, size, cents: item.price, itemId: item.id, mod: null };
     } else {
       const mods = item.groupIds.flatMap((g) => lv.groups.get(g) || []);

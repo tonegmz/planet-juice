@@ -40,7 +40,7 @@ beforeEach(() => { calls.length = 0; resetCache(); at(12); });
 
 const post = (body, ip = "1.1.1." + Math.floor(Math.random() * 250)) =>
   order(new Request("https://example.test/api/order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), { ip });
-const base = { name: "Jane Doe", phone: "734-555-0100", pickup: "ASAP", items: [{ id: "strawnana", size: "24oz", qty: 2 }, { id: "power-chicken", size: "Regular", qty: 1 }, { id: "planet-paradise", size: "16oz", qty: 1 }] };
+const base = { name: "Jane Doe", phone: "734-555-0100", pickup: "ASAP", items: [{ id: "strawnana", size: "24oz", qty: 2 }, { id: "bowl-chicken", size: "Regular", qty: 1 }, { id: "planet-paradise", size: "16oz", qty: 1 }] };
 
 test("pay at pickup creates the POS order with Clover prices and modifiers", async () => {
   const res = await post({ ...base, mode: "store", notes: "no ice" });
