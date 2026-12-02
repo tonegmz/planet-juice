@@ -185,3 +185,39 @@ export async function createHostedCheckout({ lines, lv, customer, note, successU
   if (!r?.href) throw new HttpError(`We couldn't start online payment. Please call us at ${PHONE}.`, 502);
   return r;
 }
+
+// ---- Staff order screen: recent orders that came from the website ----
+
+const WEB = /^WEB ORDER \|/;
+
+export async function listWebOrders(hours = 14) {
+  const { mId, rest } = config();
+  const since = Date.now() - hours * 3_600_000;
+  const qs = new URLSearchParams({
+    limit: "100", orderBy: "createdTime DESC", filter: `createdTime>=${since}`,
+    expand: "lineItems.modifications,payments",
+  });
+  const r = await call(`/v3/merchants/${mId}/orders?${qs}`, { token: rest });
+  const out = [];
+  for (const o of r.elements || []) {
+    const lines = o.lineItems?.elements || [];
+    // Pay-at-pickup orders carry the note on the order; Hosted Checkout orders on the first line.
+    const note = [o.note, ...lines.map((l) => l.note)].find((n) => n && WEB.test(n));
+    if (!note) continue;
+    const [, pickup = "", name = "", phone = "", ...extra] = note.split(" | ");
+    const grouped = new Map();
+    for (const l of lines) {
+      const mods = (l.modifications?.elements || []).map((m) => m.name).filter(Boolean);
+      const label = mods.length ? `${l.name} (${mods.join(", ")})` : l.name;
+      grouped.set(label, (grouped.get(label) || 0) + 1);
+    }
+    out.push({
+      id: o.id, ref: String(o.id).slice(-4), createdTime: o.createdTime,
+      pickup: pickup.replace(/^Pickup /, ""), name, phone, notes: extra.join(" | "),
+      items: [...grouped].map(([name, qty]) => ({ name, qty })),
+      total: (o.total ?? 0) / 100,
+      paid: o.paymentState === "PAID" || (o.payments?.elements || []).length > 0,
+    });
+  }
+  return out;
+}

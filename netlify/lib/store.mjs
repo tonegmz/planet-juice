@@ -28,3 +28,28 @@ export async function rateLimit(bucket, ip, max = 5, windowMin = 10) {
     return true;
   }
 }
+
+// Which web orders staff have accepted or finished (one JSON object keyed by Clover order id).
+function statusStore() {
+  if (process.env.PJ_MEMORY_STORE === "1") {
+    return {
+      async get(key) { const v = memory.get("status/" + key); return v === undefined ? null : JSON.parse(v); },
+      async setJSON(key, value) { memory.set("status/" + key, JSON.stringify(value)); },
+    };
+  }
+  return getStore({ name: "orderstatus", consistency: "strong" });
+}
+
+export async function getOrderStatuses() {
+  try { return (await statusStore().get("all", { type: "json" })) || {}; } catch { return {}; }
+}
+
+export async function setOrderStatus(id, status) {
+  const s = statusStore();
+  const all = (await s.get("all", { type: "json" })) || {};
+  const cutoff = Date.now() - 3 * 86_400_000;
+  for (const k of Object.keys(all)) if (all[k].at < cutoff) delete all[k];
+  all[id] = { status, at: Date.now() };
+  await s.setJSON("all", all);
+  return all;
+}

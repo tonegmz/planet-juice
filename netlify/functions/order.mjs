@@ -6,6 +6,7 @@
 import { handler, readBody, json, clean, isEmail, isPhone, isBot, clientIp, HttpError, HOURS, shopNow, timeLabel, escapeHtml } from "../lib/util.mjs";
 import { rateLimit } from "../lib/store.mjs";
 import { sendEmail, layout } from "../lib/email.mjs";
+import { pushOrder } from "../lib/notify.mjs";
 import { resolveCart, subtotalCents, priceOrder, createPosOrder, createHostedCheckout } from "../lib/clover.mjs";
 
 const usd = (cents) => `$${(cents / 100).toFixed(2)}`;
@@ -68,6 +69,8 @@ export default handler(["POST"], async (req, context) => {
         <tr><td></td><td style="padding-top:8px"><b>Total with tax (pay in store)</b></td><td style="text-align:right;padding-top:8px"><b>${usd(price.total)}</b></td></tr></table>${extra}
         <p style="color:#5D5968;font-size:12px">This order is already on the Clover POS.</p>`),
     });
+    const count = lines.reduce((a, l) => a + l.qty, 0);
+    await pushOrder({ title: `New pickup order ${ref}`, message: `${count} item${count === 1 ? "" : "s"} · pickup ${pickupLabel} · ${usd(price.total)} · pay at counter` });
     return json({ ok: true, mode, ref, total: price.total / 100, pickupLabel });
   }
 
@@ -87,6 +90,7 @@ export default handler(["POST"], async (req, context) => {
       <tr><td></td><td style="padding-top:8px"><b>Subtotal before tax</b></td><td style="text-align:right;padding-top:8px"><b>${usd(subtotalCents(lines))}</b></td></tr></table>${extra}
       <p style="color:#5D5968;font-size:12px">The customer is on Clover's payment page. The order shows up in Clover once they pay.</p>`),
   });
+  await pushOrder({ title: "Customer paying online", message: `Pickup ${pickupLabel} · about ${usd(subtotalCents(lines))} before tax. It appears on the Orders screen once paid.`, priority: "default" });
   return json({ ok: true, mode, url: checkout.href, subtotal: subtotalCents(lines) / 100 });
 });
 
