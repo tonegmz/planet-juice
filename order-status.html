@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your order | Planet Juice</title>
+<link rel="icon" href="assets/favicon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#7B5EA7;color:#0B0B0E;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px}
+main{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:34px 28px;text-align:center}
+img{width:72px;height:auto;margin-bottom:12px}
+h1{font-size:28px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+p{margin:0 0 14px;color:#3d3947}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:10px;background:#7B5EA7;color:#fff;font-weight:700;text-decoration:none;margin-top:6px}
+a.u{color:#5b3f8a}
+</style>
+</head>
+<body>
+<main>
+  <img src="assets/logo.png" alt="Planet Juice">
+  <div id="paid" hidden>
+    <h1>Payment received. Thank you!</h1>
+    <p>Your pickup order is paid and on its way to the counter. Clover will email your receipt. We'll have it ready at the time you picked.</p>
+    <p>Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
+    <a class="btn" href="/">Back to Planet Juice</a>
+  </div>
+  <div id="failed" hidden>
+    <h1>That payment didn't go through</h1>
+    <p>You haven't been charged. Your cart is still saved, so you can try again, pay at pickup instead, or call us at <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
+    <a class="btn" href="/#menu">Back to the menu</a>
+  </div>
+</main>
+<script>
+(function(){
+  var ok = new URLSearchParams(location.search).get("s") === "paid";
+  document.getElementById(ok ? "paid" : "failed").hidden = false;
+  if (ok) { try { localStorage.removeItem("pj-cart"); } catch (e) {} }
+})();
+</script>
+</body>
+</html>

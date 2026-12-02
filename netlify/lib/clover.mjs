@@ -1,0 +1,184 @@
+// Clover client: REST API (inventory, orders) and Hosted Checkout (online card payment).
+//
+// Env vars (set in Netlify > Project configuration > Environment variables):
+//   CLOVER_MERCHANT_ID           merchant ID
+//   CLOVER_ECOMM_PRIVATE_TOKEN   private ecommerce token (used for Hosted Checkout, and for REST unless CLOVER_REST_TOKEN is set)
+//   CLOVER_REST_TOKEN            optional separate REST API token
+//   CLOVER_API_BASE              optional; https://apisandbox.dev.clover.com for sandbox testing
+//   CLOVER_ORDER_TYPE_ID         optional; order type for web orders (default: one named "In-store Pickup")
+//   CLOVER_PRINT_ORDERS          optional; "1" sends a print job to the kitchen printer for pay-at-pickup orders
+
+import { HttpError } from "./util.mjs";
+import { BY_ID } from "./catalog.mjs";
+
+const MAX_ITEMS = 30;
+const PHONE = "(734) 444-2819";
+
+const apiBase = () => (process.env.CLOVER_API_BASE || "https://api.clover.com").replace(/\/$/, "");
+
+function config() {
+  const mId = process.env.CLOVER_MERCHANT_ID;
+  const ecomm = process.env.CLOVER_ECOMM_PRIVATE_TOKEN;
+  const rest = process.env.CLOVER_REST_TOKEN || ecomm;
+  if (!mId || !rest) throw new HttpError(`Online ordering isn't available right now. Please call us at ${PHONE}.`, 503);
+  return { mId, rest, ecomm };
+}
+
+async function call(path, { method = "GET", body, token, headers } = {}) {
+  let res, text;
+  try {
+    res = await fetch(apiBase() + path, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...headers,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(12_000),
+    });
+    text = await res.text();
+  } catch (err) {
+    console.error("Clover unreachable", method, path, err?.message);
+    throw new HttpError(`We couldn't reach our ordering system. Please try again or call ${PHONE}.`, 502);
+  }
+  let data = text;
+  try { data = JSON.parse(text); } catch { /* keep text */ }
+  if (!res.ok) {
+    console.error("Clover error", method, path, res.status, String(text).slice(0, 600));
+    throw new HttpError(`We couldn't place that order with our system. Please call us at ${PHONE}.`, 502);
+  }
+  return data;
+}
+
+// ---- Live Clover data (prices, modifiers, tax rate), cached for a few minutes ----
+
+let cache = { at: 0, data: null };
+
+export function resetCache() { cache = { at: 0, data: null }; }
+
+async function live() {
+  if (cache.data && Date.now() - cache.at < 5 * 60_000) return cache.data;
+  const { mId, rest } = config();
+  const base = `/v3/merchants/${mId}`;
+  const get = (p) => call(base + p, { token: rest });
+  const [items, groups, taxes, types] = await Promise.all([
+    get("/items?limit=1000&expand=modifierGroups&filter=deleted=false"),
+    get("/modifier_groups?limit=200&expand=modifiers"),
+    get("/tax_rates?limit=50"),
+    get("/order_types?limit=50"),
+  ]);
+  const data = {
+    items: new Map((items.elements || []).map((i) => [i.id, {
+      id: i.id, name: i.name, price: i.price ?? 0, hidden: !!i.hidden, available: i.available !== false,
+      groupIds: (i.modifierGroups?.elements || []).map((g) => g.id),
+    }])),
+    groups: new Map((groups.elements || []).map((g) => [g.id, (g.modifiers?.elements || []).map((m) => ({ id: m.id, name: m.name, price: m.price ?? 0 }))])),
+    taxRate: (taxes.elements || []).find((t) => t.isDefault) || null,
+    orderTypeId: process.env.CLOVER_ORDER_TYPE_ID || (types.elements || []).find((t) => /in-?store pickup/i.test(t.label))?.id || null,
+  };
+  cache = { at: Date.now(), data: data };
+  return data;
+}
+
+// ---- Cart -> priced lines ----
+
+const norm = (s) => String(s).toLowerCase().replace(/\s+/g, "");
+
+function priceLine(prod, [size, catalogCents], qty, lv) {
+  const label = size === "Regular" ? prod.name : `${prod.name} (${size})`;
+  const item = prod.clover ? lv.items.get(prod.clover) : null;
+  if (item && !item.hidden && item.available) {
+    if (size === "Regular") {
+      if (item.price > 0) return { kind: "item", label, qty, size, cents: item.price, itemId: item.id, mod: null };
+    } else {
+      const mods = item.groupIds.flatMap((g) => lv.groups.get(g) || []);
+      const mod = mods.find((m) => norm(m.name) === norm(size));
+      if (mod) return { kind: "item", label, qty, size, cents: item.price + mod.price, itemId: item.id, mod };
+    }
+  }
+  // Not matched in Clover (or hidden/sold out there): goes to the POS as a custom line.
+  return { kind: "custom", label, qty, size, cents: catalogCents };
+}
+
+// Turns what the browser sent into priced lines. Prices always come from Clover or the catalog.
+export async function resolveCart(rawItems) {
+  if (!Array.isArray(rawItems) || rawItems.length === 0) throw new HttpError("Your cart is empty.");
+  const lv = await live();
+  const lines = [];
+  let count = 0;
+  for (const it of rawItems.slice(0, 50)) {
+    const prod = BY_ID.get(String(it?.id));
+    const sizeDef = prod?.sizes.find((s) => s[0] === it?.size);
+    const qty = Math.floor(Number(it?.qty));
+    if (!prod || !sizeDef || !(qty >= 1 && qty <= 20)) {
+      throw new HttpError("Something in your cart is no longer on the menu. Please refresh the page.");
+    }
+    count += qty;
+    lines.push(priceLine(prod, sizeDef, qty, lv));
+  }
+  if (count > MAX_ITEMS) throw new HttpError(`For orders over ${MAX_ITEMS} items, please call us at ${PHONE}.`);
+  return { lines, live: lv };
+}
+
+export const subtotalCents = (lines) => lines.reduce((a, l) => a + l.cents * l.qty, 0);
+
+// ---- Pay at pickup: order goes straight onto the POS ----
+
+function orderCartLines(lines, lv) {
+  const out = [];
+  for (const l of lines) {
+    for (let n = 0; n < l.qty; n++) {
+      if (l.kind === "item") {
+        out.push({
+          item: { id: l.itemId },
+          ...(l.mod ? { modifications: [{ name: l.mod.name, amount: l.mod.price, modifier: { id: l.mod.id } }] } : {}),
+        });
+      } else {
+        out.push({ name: l.label, price: l.cents, ...(lv.taxRate ? { taxRates: [{ id: lv.taxRate.id }] } : {}) });
+      }
+    }
+  }
+  return out;
+}
+
+// Clover's own total, including tax. Creates nothing.
+export async function priceOrder(lines, lv) {
+  const { mId, rest } = config();
+  const r = await call(`/v3/merchants/${mId}/atomic_order/checkouts`, {
+    method: "POST", token: rest, body: { orderCart: { lineItems: orderCartLines(lines, lv) } },
+  });
+  return { subtotal: r.subtotal, tax: r.totalTaxAmount, total: r.total };
+}
+
+export async function createPosOrder({ lines, lv, title, note }) {
+  const { mId, rest } = config();
+  const order = await call(`/v3/merchants/${mId}/atomic_order/orders`, {
+    method: "POST", token: rest,
+    body: { orderCart: { lineItems: orderCartLines(lines, lv), title, note, ...(lv.orderTypeId ? { orderType: { id: lv.orderTypeId } } : {}) } },
+  });
+  if (!order?.id) throw new HttpError(`We couldn't place that order. Please call us at ${PHONE}.`, 502);
+  if (process.env.CLOVER_PRINT_ORDERS === "1") {
+    // Best effort: the order is already on the POS even if the print job fails.
+    call(`/v3/merchants/${mId}/print_event`, { method: "POST", token: rest, body: { orderRef: { id: order.id } } }).catch(() => {});
+  }
+  return order;
+}
+
+// ---- Pay online: Clover Hosted Checkout ----
+
+export async function createHostedCheckout({ lines, lv, customer, note, successUrl, failureUrl }) {
+  const { mId, ecomm } = config();
+  if (!ecomm) throw new HttpError(`Online payment isn't available right now. Please call us at ${PHONE}.`, 503);
+  const taxRates = lv.taxRate ? [{ name: lv.taxRate.name, rate: lv.taxRate.rate }] : undefined;
+  const lineItems = lines.map((l, i) => ({
+    name: l.label, price: l.cents, unitQty: l.qty, ...(taxRates ? { taxRates } : {}), ...(i === 0 && note ? { note } : {}),
+  }));
+  const r = await call("/invoicingcheckoutservice/v1/checkouts", {
+    method: "POST", token: ecomm, headers: { "X-Clover-Merchant-Id": mId },
+    body: { customer, shoppingCart: { lineItems }, redirectUrls: { success: successUrl, failure: failureUrl } },
+  });
+  if (!r?.href) throw new HttpError(`We couldn't start online payment. Please call us at ${PHONE}.`, 502);
+  return r;
+}

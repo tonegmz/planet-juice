@@ -390,6 +390,22 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 .drawer-foot{padding:18px 20px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
 .subtotal{display:flex;justify-content:space-between;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
 .drawer-foot p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.checkout{flex:1;overflow-y:auto;padding:14px 20px 20px;display:grid;gap:12px;align-content:start}
+.checkout[hidden]{display:none}
+.checkout h3{font:900 18px/1.1 var(--display);font-stretch:110%;letter-spacing:-.02em;margin:0}
+.co-back{justify-self:start;border:0;background:none;color:var(--purple);font:600 14px/1 var(--body);cursor:pointer;padding:6px 0;min-height:36px}
+.co-field label{display:block;font:600 12px/1 var(--body);margin-bottom:6px}
+.co-field label span{font-weight:500;color:var(--muted)}
+.co-field input,.co-field select{width:100%;height:46px;border-radius:9px;border:1.5px solid #CDBDE6;background:var(--white);color:var(--ink);padding:0 12px;font:15px var(--body)}
+.co-field input:focus,.co-field select:focus{outline:none;border-color:var(--surf)}
+.co-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.co-total{display:flex;justify-content:space-between;font-size:16px;font-variant-numeric:tabular-nums;margin-top:4px}
+.co-fine{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.co-msg{margin:0;padding:10px 12px;border-radius:9px;background:#FDECEC;color:#8A1C1C;font-weight:600;font-size:13.5px;line-height:1.4}
+.co-ok{background:var(--lav-soft);color:var(--purple-d)}
+.checkout .btn:disabled{opacity:.6;cursor:default}
+#co-done h3{font-size:24px}
+#co-done p{margin:0;line-height:1.55;font-size:14.5px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--surf-2);color:var(--white);padding:12px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;z-index:100;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 /* audience split */
@@ -806,11 +822,27 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 <aside class="drawer" id="drawer" aria-label="Your cart" aria-hidden="true">
   <div class="drawer-head"><h2>Your Cart</h2><button class="icon-btn" type="button" id="cart-close" aria-label="Close cart"><svg class="ico"><use href="#i-x"/></svg></button></div>
   <div class="cart-items" id="cart-items"></div>
-  <div class="drawer-foot">
+  <form class="checkout" id="checkout" hidden novalidate>
+    <button type="button" class="co-back" id="co-back">← Back to cart</button>
+    <h3>Pickup details</h3>
+    <div class="co-field"><label for="co-name">Name</label><input id="co-name" name="name" autocomplete="name" required maxlength="80"></div>
+    <div class="co-field"><label for="co-phone">Phone</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30"></div>
+    <div class="co-field"><label for="co-email">Email <span>(optional, for your receipt)</span></label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="120"></div>
+    <div class="co-field"><label for="co-pickup">Pickup time</label><select id="co-pickup" name="pickup"></select></div>
+    <div class="co-field"><label for="co-notes">Notes <span>(optional)</span></label><input id="co-notes" name="notes" maxlength="200"></div>
+    <div class="co-hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
+    <p class="co-msg" id="co-msg" role="alert" hidden></p>
+    <div class="co-total"><span>Subtotal</span><b id="co-subtotal">$0.00</b></div>
+    <p class="co-fine">Sales tax is added at payment. Pickup at 13615 Eureka Rd, Southgate.</p>
+    <button type="submit" class="btn btn-purple btn-lg" data-mode="online">Pay online</button>
+    <button type="submit" class="btn btn-line btn-lg" data-mode="store">Pay at pickup</button>
+  </form>
+  <div class="checkout" id="co-done" hidden></div>
+  <div class="drawer-foot" id="cart-foot">
     <div class="subtotal"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
-    <a class="btn btn-purple btn-lg js-doordash" href="#" target="_blank" rel="noopener">Order on DoorDash</a>
-    <a class="btn btn-line btn-lg" href="tel:+17344442819">Call for Pickup · (734) 444-2819</a>
-    <p>Build your order here, then place it on DoorDash for delivery or call the shop for pickup.</p>
+    <button type="button" class="btn btn-purple btn-lg" id="co-start">Order for pickup</button>
+    <a class="btn btn-line btn-lg js-doordash" href="#" target="_blank" rel="noopener">Order on DoorDash</a>
+    <p>Order ahead for pickup and pay online or at the counter, or place it on DoorDash for delivery. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
   </div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1020,6 +1052,61 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCart()});
   $$("[data-quick-add]").forEach(function(b){b.addEventListener("click",function(){var p=PRODUCTS.filter(function(x){return x.id===b.dataset.quickAdd})[0]; addToCart(p,0)})});
   renderCart();
+
+  /* checkout: pickup orders go to /api/order, which puts them in Clover */
+  var co=$("#checkout"), coDone=$("#co-done"), coFoot=$("#cart-foot"), coMsg=$("#co-msg"), coMode="online";
+  function pad(n){return (n<10?"0":"")+n}
+  function tlabel(m){var h=Math.floor(m/60);return (h%12||12)+":"+pad(m%60)+" "+(h>=12?"pm":"am")}
+  function shopClock(){
+    var parts = new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
+    var g = function(t){return (parts.filter(function(p){return p.type===t})[0]||{}).value};
+    return {day:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")), min:(parseInt(g("hour"),10)%24)*60+parseInt(g("minute"),10)};
+  }
+  /* mirrors the server rules: orders open an hour before opening, last order 15 min before close */
+  function pickupOptions(){
+    var c=shopClock(), h=HOURS[c.day], open=h[0]*60, last=h[1]*60-15, opts=[];
+    if(c.min<open-60 || c.min>=last) return [];
+    if(c.min>=open) opts.push(["ASAP","As soon as possible"]);
+    for(var t=Math.max(open,Math.ceil((c.min+15)/15)*15); t<=last; t+=15) opts.push([pad(Math.floor(t/60))+":"+pad(t%60),tlabel(t)]);
+    return opts;
+  }
+  function coShow(view){
+    $("#cart-items").hidden = view!=="cart"; coFoot.hidden = view!=="cart";
+    co.hidden = view!=="form"; coDone.hidden = view!=="done";
+  }
+  function coMessage(text,ok){ coMsg.textContent=text; coMsg.className="co-msg"+(ok?" co-ok":""); coMsg.hidden=!text }
+  $("#co-start").addEventListener("click",function(){
+    if(!cart.length) return toast("Your cart is empty");
+    var opts=pickupOptions(), sel=$("#co-pickup");
+    sel.innerHTML = opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("");
+    $("#co-subtotal").textContent = $("#subtotal").textContent;
+    var closed = !opts.length;
+    $$("button[type=submit]",co).forEach(function(b){b.disabled=closed});
+    coMessage(closed ? "Online ordering is closed right now. You can still order on DoorDash, or come by during store hours." : "");
+    coShow("form"); $("#co-name").focus();
+  });
+  $("#co-back").addEventListener("click",function(){ coShow("cart") });
+  $$("button[type=submit]",co).forEach(function(b){b.addEventListener("click",function(){ coMode=b.dataset.mode })});
+  co.addEventListener("submit",function(e){
+    e.preventDefault();
+    var fd=new FormData(co), btns=$$("button[type=submit]",co);
+    var payload={mode:coMode,name:fd.get("name"),phone:fd.get("phone"),email:fd.get("email"),pickup:fd.get("pickup"),notes:fd.get("notes"),company:fd.get("company"),
+      items:cart.map(function(l){return {id:l.id,size:l.size,qty:l.qty}})};
+    btns.forEach(function(b){b.disabled=true});
+    coMessage(coMode==="online" ? "Taking you to secure payment…" : "Placing your order…", true);
+    var failed = function(m){ coMessage(m || "We couldn't place that order just now. Please try again or call (734) 444-2819."); btns.forEach(function(b){b.disabled=false}) };
+    fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+      .then(function(r){ return r.json().then(function(d){return {ok:r.ok,d:d}}) })
+      .then(function(res){
+        if(!res.ok) return failed(res.d && res.d.error);
+        if(res.d.mode==="online"){ window.location.href = res.d.url; return; }
+        cart=[]; save(); renderCart();
+        coDone.innerHTML = '<h3>Order placed!</h3><p>Your order <b>#'+esc(res.d.ref)+'</b> is in. We\'ll have it ready '+(res.d.pickupLabel==="ASAP"?"as soon as possible":"at <b>"+esc(res.d.pickupLabel)+"</b>")+'.</p><p>Pay at the counter: <b>'+money(res.d.total)+'</b> with tax.</p><p>Planet Juice · 13615 Eureka Rd, Southgate · <a class="u" href="tel:+17344442819">(734) 444-2819</a></p><button type="button" class="btn btn-purple btn-lg" id="co-close">Done</button>';
+        $("#co-close").addEventListener("click",function(){ closeCart(); coShow("cart") });
+        co.reset(); coShow("done");
+      })
+      .catch(function(){ failed() });
+  });
 
   var tt; function toast(m){var t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("show")},2000)}
 

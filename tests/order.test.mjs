@@ -1,0 +1,105 @@
+// Runs the order function against a fake Clover. Nothing here touches the real account.
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+process.env.PJ_MEMORY_STORE = "1";
+process.env.CLOVER_MERCHANT_ID = "TESTMID";
+process.env.CLOVER_ECOMM_PRIVATE_TOKEN = "test-token";
+process.env.SITE_URL = "https://example.test";
+
+const { default: order } = await import("../netlify/functions/order.mjs");
+const { resetCache } = await import("../netlify/lib/clover.mjs");
+
+const calls = [];
+globalThis.fetch = async (url, opts = {}) => {
+  const path = new URL(url).pathname;
+  const body = opts.body ? JSON.parse(opts.body) : null;
+  calls.push({ method: opts.method || "GET", path, body, auth: opts.headers?.Authorization });
+  const ok = (data) => new Response(JSON.stringify(data), { status: 200 });
+  if (path.endsWith("/items")) return ok({ elements: [
+    { id: "D3X4B7PEKPR86", name: "Strawberry Banana", price: 0, modifierGroups: { elements: [{ id: "G1" }] } },
+    { id: "P57CXW501DK8G", name: "Chicken Bowl", price: 999 },
+  ] });
+  if (path.endsWith("/modifier_groups")) return ok({ elements: [{ id: "G1", modifiers: { elements: [{ id: "M16", name: "16 Oz", price: 799 }, { id: "M24", name: "24 Oz", price: 899 }] } }] });
+  if (path.endsWith("/tax_rates")) return ok({ elements: [{ id: "TAX", name: "sales", rate: 800000, isDefault: true }] });
+  if (path.endsWith("/order_types")) return ok({ elements: [{ id: "PICKUP", label: "In-store Pickup" }] });
+  if (path.endsWith("/atomic_order/checkouts")) return ok({ subtotal: 2697, totalTaxAmount: 216, total: 2913 });
+  if (path.endsWith("/atomic_order/orders")) return ok({ id: "ABCDEFG1234" });
+  if (path.endsWith("/checkouts")) return ok({ href: "https://www.clover.com/pay-checkout/fake", checkoutSessionId: "s1" });
+  return new Response("{}", { status: 404 });
+};
+
+// Open hours so the pickup check passes: ASAP is always accepted when the shop is open.
+const RealDate = Date;
+function at(h, m = 0) {
+  // 2026-12-02 is a Wednesday; shop hours 9-22 in America/Detroit (UTC-5 in December).
+  const fixed = new RealDate(Date.UTC(2026, 11, 2, h + 5, m)).getTime();
+  globalThis.Date = class extends RealDate { constructor(...a) { a.length ? super(...a) : super(fixed); } static now() { return fixed; } };
+}
+beforeEach(() => { calls.length = 0; resetCache(); at(12); });
+
+const post = (body, ip = "1.1.1." + Math.floor(Math.random() * 250)) =>
+  order(new Request("https://example.test/api/order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), { ip });
+const base = { name: "Jane Doe", phone: "734-555-0100", pickup: "ASAP", items: [{ id: "strawnana", size: "24oz", qty: 2 }, { id: "power-chicken", size: "Regular", qty: 1 }, { id: "planet-paradise", size: "16oz", qty: 1 }] };
+
+test("pay at pickup creates the POS order with Clover prices and modifiers", async () => {
+  const res = await post({ ...base, mode: "store", notes: "no ice" });
+  const data = await res.json();
+  assert.equal(res.status, 200); assert.equal(data.ref, "1234"); assert.equal(data.total, 29.13);
+  const create = calls.find((c) => c.path.endsWith("/atomic_order/orders"));
+  const lines = create.body.orderCart.lineItems;
+  assert.equal(lines.length, 4); // 2 smoothies + bowl + custom, one per unit
+  assert.deepEqual(lines[0], { item: { id: "D3X4B7PEKPR86" }, modifications: [{ name: "24 Oz", amount: 899, modifier: { id: "M24" } }] });
+  assert.deepEqual(lines[3], { name: "Planet Paradise (16oz)", price: 799, taxRates: [{ id: "TAX" }] });
+  assert.equal(create.body.orderCart.orderType.id, "PICKUP");
+  assert.match(create.body.orderCart.note, /Pickup ASAP \| Jane Doe \| 734-555-0100 \| no ice/);
+});
+
+test("pay online returns the Clover Hosted Checkout link", async () => {
+  const res = await post({ ...base, mode: "online", email: "jane@example.com" });
+  const data = await res.json();
+  assert.equal(data.url, "https://www.clover.com/pay-checkout/fake");
+  assert.equal(data.subtotal, 35.96);
+  const c = calls.find((x) => x.path === "/invoicingcheckoutservice/v1/checkouts");
+  assert.equal(c.body.shoppingCart.lineItems[0].price, 899); assert.equal(c.body.shoppingCart.lineItems[0].unitQty, 2);
+  assert.equal(c.body.redirectUrls.success, "https://example.test/order-status.html?s=paid");
+  assert.equal(c.body.customer.lastName, "Doe");
+  assert.ok(!calls.some((x) => x.path.endsWith("/atomic_order/orders")), "online mode must not create a POS order");
+});
+
+test("rejects bad input and never trusts browser prices", async () => {
+  assert.equal((await post({ ...base, mode: "store", name: "" })).status, 400);
+  assert.equal((await post({ ...base, mode: "store", phone: "abc" })).status, 400);
+  assert.equal((await post({ ...base, mode: "nope" })).status, 400);
+  assert.equal((await post({ ...base, mode: "store", items: [] })).status, 400);
+  assert.equal((await post({ ...base, mode: "store", items: [{ id: "strawnana", size: "99oz", qty: 1 }] })).status, 400);
+  assert.equal((await post({ ...base, mode: "store", items: [{ id: "strawnana", size: "16oz", qty: 31 }] })).status, 400);
+  const res = await post({ ...base, mode: "store", items: [{ id: "strawnana", size: "16oz", qty: 1, price: 0.01 }] });
+  assert.equal(res.status, 200);
+  assert.equal(calls.find((c) => c.path.endsWith("/atomic_order/orders")).body.orderCart.lineItems[0].modifications[0].amount, 799);
+});
+
+test("refuses orders when the shop is closed and ignores bots", async () => {
+  at(23);
+  const res = await post({ ...base, mode: "store" });
+  assert.equal(res.status, 400); assert.match((await res.json()).error, /closed/i);
+  at(12);
+  const bot = await post({ ...base, mode: "store", company: "Spam Inc" });
+  assert.equal((await bot.json()).ref, "0000");
+  assert.equal(calls.length, 0);
+});
+
+test("rate limits repeated pay-at-pickup orders from one IP", async () => {
+  const statuses = [];
+  for (let i = 0; i < 6; i++) statuses.push((await post({ ...base, mode: "store" }, "9.9.9.9")).status);
+  assert.deepEqual(statuses, [200, 200, 200, 200, 429, 429]);
+});
+
+test("a Clover failure does not leak details and does not report success", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, o) => (String(url).endsWith("/atomic_order/orders") ? new Response("boom secret", { status: 500 }) : real(url, o));
+  const res = await post({ ...base, mode: "store" });
+  globalThis.fetch = real;
+  const data = await res.json();
+  assert.equal(res.status, 502); assert.ok(!JSON.stringify(data).includes("secret")); assert.match(data.error, /734/);
+});
