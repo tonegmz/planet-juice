@@ -1,5 +1,5 @@
 // Meal-plan builder on meal-plans.html: pick exactly as many bowls and smoothies as the plan holds,
-// then send the choices to Netlify Forms ("plan-request"). No payment is taken here.
+// then pay on Clover's payment page (via /api/plan-order, which sets the real price).
 (function () {
   var form = document.getElementById("plan-form");
   var data = document.getElementById("plan-options");
@@ -54,7 +54,7 @@
     var card = document.querySelector('[data-pick="' + chosenPlan().value + '"]').closest(".tier");
     var on = document.querySelector(".seg button.on");
     var per = on && on.getAttribute("data-per") === "mo" ? "mo" : "wk";
-    return { billing: per === "mo" ? "Monthly" : "Weekly", text: "$" + card.querySelector(".amt").getAttribute("data-" + per) + (per === "mo" ? " / month" : " / week") };
+    return { per: per, text: "$" + card.querySelector(".amt").getAttribute("data-" + per) + (per === "mo" ? " for four weeks" : " for one week") };
   }
 
   function update() {
@@ -67,10 +67,6 @@
     });
     $("pb-count").textContent = n > max ? "Remove " + (n - max) + " to fit this plan" : n + " of " + max + " chosen for the week";
     $("pb-cost").textContent = chosenPlan().value + " · " + cost.text;
-    $("pb-billing").value = cost.billing;
-    $("pb-price").value = cost.text;
-    $("pb-choices").value = picks.filter(function (p) { return p.qty; })
-      .map(function (p) { return p.qty + " x " + p.name + " (" + p.group + ")"; }).join("; ");
     msg.hidden = true;
   }
 
@@ -98,17 +94,33 @@
     if (!form.elements.email.checkValidity()) { form.elements.email.focus(); return say("Check your email address, or leave it blank."); }
 
     var btn = form.querySelector("[type=submit]"), label = btn.textContent;
-    btn.disabled = true; btn.textContent = "Sending…";
-    fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(form)).toString() })
-      .then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        form.reset();
-        picks.forEach(function (p) { p.qty = 0; });
-        update();
-        say("Thank you, " + name.split(/\s+/)[0] + ". We have your plan choices and will call to confirm.");
+    var f = form.elements;
+    var payload = {
+      plan: chosenPlan().value, billing: price().per,
+      choices: picks.filter(function (p) { return p.qty; }).map(function (p) { return { group: p.group, name: p.name, qty: p.qty }; }),
+      name: name, phone: f.phone.value, email: f.email.value, notes: f.notes.value, referral: f.referral.value,
+      fulfilment: f.fulfilment.value, company: f.company.value
+    };
+    btn.disabled = true; btn.textContent = "Opening payment\u2026";
+    fetch("/api/plan-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.d.url) return fail(res.d.error);
+        try { sessionStorage.setItem("pj-name", name.split(/\s+/)[0]); } catch (err) {}
+        window.location.href = res.d.url;
       })
-      .catch(function () { say("We couldn't send that just now. Please call us at (734) 444-2819 or try again."); })
-      .then(function () { btn.disabled = false; btn.textContent = label; });
+      .catch(function () { fail(); });
+
+    function fail(text) {
+      btn.disabled = false; btn.textContent = label;
+      say(text || "We couldn't start payment just now. Please call us at (734) 444-2819 or try again.");
+    }
+  });
+  // Coming back with the browser's Back button must not leave the pay button stuck.
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    var btn = form.querySelector("[type=submit]");
+    btn.disabled = false; btn.textContent = "Pay online with Clover";
   });
 
   update();

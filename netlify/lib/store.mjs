@@ -53,3 +53,21 @@ export async function setOrderStatus(id, status) {
   await s.setJSON("all", all);
   return all;
 }
+
+// Meal-plan choices, saved under the plan code that appears on the Clover order. Errors are thrown:
+// the caller must not take payment for choices that weren't saved.
+function planStore() {
+  if (process.env.PJ_MEMORY_STORE === "1") {
+    return {
+      async get(key) { const v = memory.get("plan/" + key); return v === undefined ? null : JSON.parse(v); },
+      async setJSON(key, value) { memory.set("plan/" + key, JSON.stringify(value)); },
+    };
+  }
+  return getStore({ name: "mealplans", consistency: "strong" });
+}
+
+export const savePlan = (code, details) => planStore().setJSON(code, { ...details, at: Date.now() });
+
+export async function getPlan(code) {
+  try { return await planStore().get(code, { type: "json" }); } catch { return null; }
+}

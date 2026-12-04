@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Order status for your Planet Juice pickup order in Southgate, MI. Questions about your order? Call (734) 444-2819.">
+<meta name="description" content="Order status for your Planet Juice order in Southgate, MI. Questions about your order? Call (734) 444-2819.">
 <title>Your order | Planet Juice</title>
 <link rel="icon" href="assets/favicon.png">
 <style>
@@ -27,6 +27,15 @@ a.u{color:#5b3f8a}
     <p>Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
     <a class="btn" href="/">Back to Planet Juice</a>
   </div>
+  <div id="plan-paid" hidden>
+    <p>Payment received for your meal plan. Clover will email your receipt if you gave an email. We'll call you to confirm your days and smoothie sizes.</p>
+    <p>Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
+    <a class="btn" href="/">Back to Planet Juice</a>
+  </div>
+  <div id="plan-failed" hidden>
+    <p>You haven't been charged. You can choose your bowls again or call us at <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
+    <a class="btn" href="meal-plans.html#customize">Back to meal plans</a>
+  </div>
   <div id="failed" hidden>
     <p>You haven't been charged. Your cart is still saved, so you can try again or call us at <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
     <a class="btn" href="/#menu">Back to the menu</a>
@@ -34,13 +43,14 @@ a.u{color:#5b3f8a}
 </main>
 <script>
 (function(){
-  var ok = new URLSearchParams(location.search).get("s") === "paid";
+  var q = new URLSearchParams(location.search);
+  var ok = q.get("s") === "paid", plan = q.get("t") === "plan";
   var title = document.getElementById("title");
-  document.getElementById(ok ? "paid" : "failed").hidden = false;
+  document.getElementById((plan ? "plan-" : "") + (ok ? "paid" : "failed")).hidden = false;
   if (!ok) { title.textContent = "That payment didn't go through"; return; }
   title.textContent = "Thank you. Your order is now in orbit!";
   try {
-    localStorage.removeItem("pj-cart");
+    if (!plan) localStorage.removeItem("pj-cart");
     var n = sessionStorage.getItem("pj-name");
     if (n) title.textContent = "Thank you, " + n + ". Your order is now in orbit!";
   } catch (e) {}

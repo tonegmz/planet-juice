@@ -4,8 +4,20 @@
 // Requires the STAFF_PASSWORD environment variable, sent as "Authorization: Bearer <password>".
 import { createHash, timingSafeEqual } from "node:crypto";
 import { handler, readBody, json, clientIp, HttpError } from "../lib/util.mjs";
-import { rateLimit, getOrderStatuses, setOrderStatus } from "../lib/store.mjs";
+import { rateLimit, getOrderStatuses, setOrderStatus, getPlan } from "../lib/store.mjs";
 import { listWebOrders } from "../lib/clover.mjs";
+
+// Meal-plan orders carry only a short note in Clover; add the full choices saved at checkout.
+async function withPlan(order) {
+  const code = /\bPlan (P[0-9A-F]{6})\b/.exec(order.notes)?.[1];
+  const p = code && (await getPlan(code));
+  if (!p) return order;
+  return {
+    ...order,
+    items: [...order.items, ...p.choices.map((c) => ({ name: `${c.name} (${c.group})`, qty: c.qty }))],
+    notes: [`Plan ${code}`, p.referral && `Ref ${p.referral}`, p.notes].filter(Boolean).join(" | "),
+  };
+}
 
 const digest = (s) => createHash("sha256").update(String(s)).digest();
 
@@ -34,7 +46,7 @@ export default handler(["GET", "POST"], async (req, context) => {
   return json({
     ok: true,
     now: Date.now(),
-    orders: orders.map((o) => ({ ...o, status: statuses[o.id]?.status || "new" })),
+    orders: await Promise.all(orders.map(async (o) => ({ ...(await withPlan(o)), status: statuses[o.id]?.status || "new" }))),
   });
 });
 

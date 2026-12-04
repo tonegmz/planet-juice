@@ -25,8 +25,9 @@ data/site.json ──► business schema, hours badge + table, footer hours, FAQ
 data/menu.json ──► cart + menu on index.html ──► menu.html
               └──► build-your-own-acai-bowl.html (bases, toppings, price, signature bowls)
               └──► add-ons row (Pre-Workout shows only under its drink categories)
-forms (Netlify) ──► free-call: consultation requests    meal-plan: signup ──► free-meal-plan.html    plan-request: custom meal plans
-                 (every form carries the optional referral code; share links as ?ref=MARWAN, codes live in referral.js)
+forms (Netlify) ──► free-call: consultation requests    meal-plan: signup ──► free-meal-plan.html
+meal-plans.html ──► /api/plan-order ──► Clover payment page (prices in netlify/lib/plans.mjs)
+                 (every form carries the optional referral code; share links as ?ref=MARWAN, codes live in referral.js and netlify/lib/plans.mjs)
 ```
 
 Run locally: `npm start` then open http://localhost:3000.

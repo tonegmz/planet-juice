@@ -2,6 +2,7 @@
 import { readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { read, exists, site, menu, PRODUCTS, json } from "./lib.mjs";
+import { PLANS, REFERRALS } from "../netlify/lib/plans.mjs";
 
 const pages = readdirSync(new URL("../", import.meta.url)).filter((f) => f.endsWith(".html"));
 const problems = [];
@@ -69,6 +70,11 @@ const shown = rows.map((m) => +m[1]);
 const schemaPrices = jsonld(mp).flatMap((o) => o["@graph"] || []).filter((x) => x["@type"] === "Product").map((x) => +x.offers.price);
 if (JSON.stringify(shown) !== JSON.stringify(schemaPrices)) bad(`meal-plans prices ${shown} differ from schema ${schemaPrices}`);
 for (const m of rows) if (+m[3] - +m[2] !== 45) bad(`meal-plans: "save $45" does not hold for ${m[0]}`);
+
+const charged = Object.values(PLANS).map((p) => `${p.wk / 100}/${p.mo / 100}`).join();
+if (charged !== rows.map((m) => `${m[1]}/${m[2]}`).join()) bad(`netlify/lib/plans.mjs prices (${charged}) differ from meal-plans.html`);
+for (const [name, p] of Object.entries(PLANS)) if (!mp.includes(`value="${name}" data-bowls="${p.bowls}"`)) bad(`meal-plans: ${name} bowl count differs from netlify/lib/plans.mjs`);
+if (!read("referral.js").includes(`var CODES = ${JSON.stringify(REFERRALS)};`)) bad("referral codes differ between referral.js and netlify/lib/plans.mjs");
 
 /* 7. sitemap lists every indexable page, and only those */
 const sm = read("sitemap.xml");

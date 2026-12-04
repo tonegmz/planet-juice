@@ -614,7 +614,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg>15 bowls across five days</li>
           <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Billed weekly" data-mo="Billed every four weeks">Billed weekly</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Pay by the week" data-mo="Pay four weeks at once">Pay by the week</span></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Pickup or delivery</li>
         </ul>
         <a class="btn btn-white btn-lg" href="#customize" data-pick="Build">Customize your bowls</a><a class="u" style="display:block;margin-top:12px;text-align:center;font-size:14px" href="tel:+17344442819">Or call to start Build</a></div></article>
@@ -625,7 +625,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg>10 bowls across five days</li>
           <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Billed weekly" data-mo="Billed every four weeks">Billed weekly</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Pay by the week" data-mo="Pay four weeks at once">Pay by the week</span></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Pickup or delivery</li>
         </ul>
         <a class="btn btn-white btn-lg" href="#customize" data-pick="Balance">Customize your bowls</a><a class="u" style="display:block;margin-top:12px;text-align:center;font-size:14px" href="tel:+17344442819">Or call to start Balance</a></div></article>
@@ -636,7 +636,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg>8 bowls across five days</li>
           <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Billed weekly" data-mo="Billed every four weeks">Billed weekly</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Pay by the week" data-mo="Pay four weeks at once">Pay by the week</span></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Pickup or delivery</li>
         </ul>
         <a class="btn btn-white btn-lg" href="#customize" data-pick="Lean">Customize your bowls</a><a class="u" style="display:block;margin-top:12px;text-align:center;font-size:14px" href="tel:+17344442819">Or call to start Lean</a></div></article>
@@ -650,11 +650,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
     <p class="eyebrow">Build your week</p>
     <h2 class="h-display">Make the bowls yours.</h2>
     <p class="lead">Mix power bowls, açaí bowls and smoothies. Each one takes one of your plan's bowls, and the plan price stays the same.</p>
-    <form name="plan-request" method="POST" data-netlify="true" netlify-honeypot="company" id="plan-form" novalidate>
-      <input type="hidden" name="form-name" value="plan-request">
-      <input type="hidden" name="billing" id="pb-billing" value="">
-      <input type="hidden" name="price" id="pb-price" value="">
-      <input type="hidden" name="choices" id="pb-choices" value="">
+    <form id="plan-form" novalidate>
       <p class="sr"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
       <fieldset class="pb-pills">
         <legend>Your plan</legend>
@@ -673,11 +669,11 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
         <fieldset class="pb-pills pb-wide">
           <legend>How do you want your bowls?</legend>
           <label><input type="radio" name="fulfilment" value="Pickup" checked><span>Pickup</span></label>
-          <label><input type="radio" name="fulfilment" value="Delivery"><span>Ask about delivery</span></label>
+          <label><input type="radio" name="fulfilment" value="Delivery"><span>Delivery</span></label>
         </fieldset>
       </div>
-      <button class="btn btn-purple btn-lg" type="submit">Send my plan request</button>
-      <p class="pb-fine">No payment now. We'll call to confirm your bowls, smoothie sizes, days and payment.</p>
+      <button class="btn btn-purple btn-lg" type="submit">Pay online with Clover</button>
+      <p class="pb-fine">Sales tax is added at payment. You pay for one week or four weeks at a time; nothing renews automatically. We'll call to confirm your days and smoothie sizes. Delivery charges are arranged on that call.</p>
       <p class="form-msg" role="status" id="pb-msg" hidden></p>
     </form>
   </div>
@@ -694,7 +690,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
     <div class="mp-info">
       <div class="card"><div class="ico-box"><svg class="ico"><use href="#i-bowl"/></svg></div><h3>Pick your plan</h3><p>Pick the plan that matches your goal, then choose your bowls and smoothies. Monthly is four weeks with $45 off.</p></div>
       <div class="card"><div class="ico-box"><svg class="ico"><use href="#i-clock"/></svg></div><h3>Five-day schedule</h3><p>Bowls are prepared for a five-day week. Confirm your pickup or delivery days when you order.</p></div>
-      <div class="card"><div class="ico-box"><svg class="ico"><use href="#i-users"/></svg></div><h3>Pickup or delivery</h3><p>Pick up at 13615 Eureka Rd in Southgate, or ask about delivery. Delivery charges are confirmed when you order.</p></div>
+      <div class="card"><div class="ico-box"><svg class="ico"><use href="#i-users"/></svg></div><h3>Pickup or delivery</h3><p>Pick up at 13615 Eureka Rd in Southgate, or ask about delivery. Delivery charges are confirmed by phone.</p></div>
     </div>
     <p style="margin-top:28px"><a class="btn btn-purple btn-lg" href="index.html#book">Book a Free Consultation</a></p>
   </div>

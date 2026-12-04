@@ -870,6 +870,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
     <div class="co-field"><label for="co-email">Email <span>(optional, for your receipt)</span></label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="120"></div>
     <div class="co-field"><label for="co-pickup">Pickup time</label><select id="co-pickup" name="pickup"></select></div>
     <div class="co-field"><label for="co-notes">Notes <span>(optional)</span></label><input id="co-notes" name="notes" maxlength="200"></div>
+    <div class="co-field"><label for="co-ref">Referral code <span>(optional)</span></label><input id="co-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
     <div class="co-hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
     <p class="co-msg" id="co-msg" role="alert" hidden></p>
     <div class="co-total"><span>Subtotal</span><b id="co-subtotal">$0.00</b></div>
@@ -1182,7 +1183,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
   co.addEventListener("submit",function(e){
     e.preventDefault();
     var fd=new FormData(co), btns=$$("button[type=submit]",co);
-    var payload={mode:coMode,name:fd.get("name"),phone:fd.get("phone"),email:fd.get("email"),pickup:fd.get("pickup"),notes:fd.get("notes"),company:fd.get("company"),
+    var payload={mode:coMode,name:fd.get("name"),phone:fd.get("phone"),email:fd.get("email"),pickup:fd.get("pickup"),notes:fd.get("notes"),referral:fd.get("referral"),company:fd.get("company"),
       items:cart.map(function(l){return {id:l.id,size:l.size,qty:l.qty}})};
     btns.forEach(function(b){b.disabled=true});
     coMessage(coMode==="online" ? "Taking you to secure payment…" : "Placing your order…", true);

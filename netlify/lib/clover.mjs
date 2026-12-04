@@ -58,6 +58,8 @@ let cache = { at: 0, data: null };
 
 export function resetCache() { cache = { at: 0, data: null }; }
 
+export const liveData = () => live();
+
 async function live() {
   if (cache.data && Date.now() - cache.at < 5 * 60_000) return cache.data;
   const { mId, rest } = config();

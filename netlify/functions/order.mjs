@@ -7,6 +7,7 @@ import { handler, readBody, json, clean, isEmail, isPhone, isBot, clientIp, Http
 import { rateLimit } from "../lib/store.mjs";
 import { sendEmail, layout } from "../lib/email.mjs";
 import { pushOrder } from "../lib/notify.mjs";
+import { referralCode } from "../lib/plans.mjs";
 import { resolveCart, subtotalCents, priceOrder, createPosOrder, createHostedCheckout } from "../lib/clover.mjs";
 
 const usd = (cents) => `$${(cents / 100).toFixed(2)}`;
@@ -45,6 +46,7 @@ export default handler(["POST"], async (req, context) => {
   const phone = clean(body.phone, 30);
   const email = clean(body.email, 120);
   const notes = clean(body.notes, 200);
+  const referral = referralCode(body.referral);
   if (name.length < 2) throw new HttpError("Please enter your name.");
   if (!isPhone(phone)) throw new HttpError("Please enter a phone number so we can reach you about your order.");
   if (email && !isEmail(email)) throw new HttpError("That email address doesn't look right.");
@@ -55,9 +57,9 @@ export default handler(["POST"], async (req, context) => {
   }
 
   const { lines, live } = await resolveCart(body.items);
-  const note = `WEB ORDER | Pickup ${pickupLabel} | ${name} | ${phone}${notes ? ` | ${notes}` : ""}`;
+  const note = `WEB ORDER | Pickup ${pickupLabel} | ${name} | ${phone}${referral ? ` | Ref ${referral}` : ""}${notes ? ` | ${notes}` : ""}`;
   const itemRows = lines.map((l) => `<tr><td>${l.qty}x</td><td>${escapeHtml(l.label)}</td><td style="text-align:right">${usd(l.cents * l.qty)}</td></tr>`).join("");
-  const who = `<p><b>${escapeHtml(name)}</b> · ${escapeHtml(phone)}${email ? ` · ${escapeHtml(email)}` : ""}<br>Pickup: <b>${escapeHtml(pickupLabel)}</b></p>`;
+  const who = `<p><b>${escapeHtml(name)}</b> · ${escapeHtml(phone)}${email ? ` · ${escapeHtml(email)}` : ""}<br>Pickup: <b>${escapeHtml(pickupLabel)}</b>${referral ? `<br>Referral: <b>${referral}</b>` : ""}</p>`;
   const extra = notes ? `<p><b>Notes:</b> ${escapeHtml(notes)}</p>` : "";
 
   if (mode === "store") {
