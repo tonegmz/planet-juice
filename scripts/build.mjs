@@ -145,7 +145,7 @@ const crumbs = (name, url) => ({ "@context": "https://schema.org", "@type": "Bre
 const priceText = (p) => (p.sizes ? p.sizes.map((s) => `${s[0]} ${money(s[1])}`).join(" · ") : "Price in store");
 const itemCard = (p, { price = true } = {}) => {
   const { w, h } = dims(p.img);
-  return `<article class="menu-item"><img src="${p.img}" alt="${esc(p.name)}" width="${w}" height="${h}" loading="lazy"><div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${p.stats ? `<p class="stats">${esc(p.stats)}</p>` : ""}${price ? `<p class="price">${esc(priceText(p))}</p>` : ""}</div></article>`;
+  return `<article class="menu-item"><img src="${p.img}" alt="${esc(p.name)}" width="${w}" height="${h}" loading="lazy"><div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${p.stats ? `<p class="macros">${esc(p.stats)}</p>` : ""}${price ? `<p class="price">${esc(priceText(p))}</p>` : ""}</div></article>`;
 };
 
 /* ================= menu.html ================= */
@@ -179,13 +179,13 @@ const menuCss = `
 .menu-chips a:hover{border-color:var(--purple);color:var(--purple)}
 .menu-cat{padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--line);scroll-margin-top:84px}
 .menu-cat h2{font-size:clamp(28px,4vw,42px)}
-.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin-top:28px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px;margin-top:28px}
 .menu-item{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
 .menu-item img{width:92px;height:92px;object-fit:contain;border-radius:10px;flex:none;background:var(--white)}
 .menu-item h3{margin:0 0 4px;font:700 17px/1.2 var(--body)}
 .menu-item p{margin:0 0 6px;color:var(--muted);font-size:14px}
 .menu-item .price{color:var(--ink);font-weight:700}
-.menu-item .stats{color:var(--purple);font-weight:600;font-size:13px}
+.menu-item .macros{color:var(--purple);font-weight:600;font-size:13px}
 .menu-byo{display:flex;flex-direction:column;gap:4px;margin-top:20px;padding:18px 20px;border-radius:16px;background:var(--purple);color:#fff;text-decoration:none}
 .menu-byo b{font:800 20px/1.2 var(--display)}.menu-byo span{opacity:.92;font-size:14px}`;
 page({
