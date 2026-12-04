@@ -1,16 +1,35 @@
 // POST /api/plan-order: pay for a meal plan (one week, or four weeks) on Clover Hosted Checkout.
-// Nothing renews automatically. The full bowl choices are saved first, under a short plan code that
-// also goes on the Clover order, so a customer is never charged for choices we didn't record.
-import { randomBytes } from "node:crypto";
-import { handler, readBody, json, clean, isEmail, isPhone, isBot, clientIp, HttpError, escapeHtml } from "../lib/util.mjs";
-import { rateLimit, savePlan } from "../lib/store.mjs";
+// Nothing renews automatically. Everything the shop needs goes on the Clover order itself: each bowl
+// and smoothie is a line (the lines add up to the plan price), and the first line carries the note.
+import { handler, readBody, json, clean, isEmail, isPhone, isBot, clientIp, HttpError, escapeHtml, shopNow } from "../lib/util.mjs";
+import { rateLimit } from "../lib/store.mjs";
 import { sendEmail, layout } from "../lib/email.mjs";
 import { pushOrder } from "../lib/notify.mjs";
 import { liveData, createHostedCheckout } from "../lib/clover.mjs";
 import { PLANS, readChoices, referralCode } from "../lib/plans.mjs";
 
-const PHONE = "(734) 444-2819";
 const NOTE_MAX = 255;
+
+// Spread the plan price over the bowls to the cent, so the POS lines add up to exactly what's charged.
+function planLines(choices, bowls, cents, size, label) {
+  const base = Math.floor(cents / bowls);
+  let extra = cents - base * bowls;
+  const lines = [];
+  for (const c of choices) {
+    const smoothie = c.group.includes("moothie");
+    const what = `${c.name}${smoothie ? ` ${c.group === "Protein smoothies" ? "protein " : ""}smoothie ${size}` : ""} (${label})`;
+    for (let i = 0; i < c.qty; i++) lines.push({ label: what, qty: 1, cents: base + (extra-- > 0 ? 1 : 0) });
+  }
+  return lines;
+}
+
+// "2026-12-04" -> "Fri, Dec 4", only for one of the next 8 days.
+function pickupDay(value) {
+  const today = Date.parse(shopNow().dateKey);
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : NaN;
+  if (!(t >= today && t <= today + 8 * 86_400_000)) throw new HttpError("Please choose your first pickup day.");
+  return new Date(t).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+}
 
 export default handler(["POST"], async (req, context) => {
   const body = await readBody(req);
@@ -27,39 +46,30 @@ export default handler(["POST"], async (req, context) => {
   const name = clean(body.name, 60);
   const phone = clean(body.phone, 20);
   const email = clean(body.email, 80);
-  const notes = clean(body.notes, 600);
+  const notes = clean(body.notes, 120);
   const referral = referralCode(body.referral);
-  const delivery = body.fulfilment === "Delivery";
+  const size = body.size === "24oz" ? "24oz" : "16oz";
+  const start = pickupDay(clean(body.start, 10));
   if (name.length < 2) throw new HttpError("Please enter your name.");
   if (!isPhone(phone)) throw new HttpError("Please enter a phone number so we can reach you.");
   if (email && !isEmail(email)) throw new HttpError("That email address doesn't look right.");
-  if (!(await rateLimit("plan", clientIp(req, context), 8, 15))) throw new HttpError(`Too many tries from this device. Please call us at ${PHONE}.`, 429);
+  if (!(await rateLimit("plan", clientIp(req, context), 8, 15))) throw new HttpError("Too many tries from this device. Please try again later.", 429);
 
   const live = await liveData();
   const cents = plan[billing];
   const period = billing === "mo" ? "4 weeks" : "1 week";
-  const code = "P" + randomBytes(3).toString("hex").toUpperCase();
-  const how = delivery ? "delivery requested" : "pickup";
-
-  try {
-    await savePlan(code, { plan: body.plan, period, delivery, choices, notes, referral });
-  } catch (err) {
-    console.error("savePlan failed", err);
-    throw new HttpError(`We couldn't save your choices, so you haven't been charged. Please call us at ${PHONE}.`, 503);
-  }
 
   // " | " separates the fields the counter screen reads, so it can't appear inside one.
   const flat = (s) => s.replace(/\|/g, "/");
-  const summary = choices.map((c) => `${c.qty}x ${c.name}`).join(", ");
   const note = [
-    "WEB ORDER", `Pickup Meal plan (${how})`, flat(name), flat(phone), `Plan ${code}`,
-    ...(referral ? [`Ref ${referral}`] : []), summary, ...(notes ? [flat(notes)] : []),
+    "WEB ORDER", `Pickup Meal plan from ${start}`, flat(name), flat(phone),
+    ...(referral ? [`Ref ${referral}`] : []), `${body.plan} ${period}, weekly picks`, ...(notes ? [flat(notes)] : []),
   ].join(" | ").slice(0, NOTE_MAX);
 
   const base = (process.env.SITE_URL || process.env.URL || new URL(req.url).origin).replace(/\/$/, "");
   const [firstName, ...rest] = name.split(" ");
   const checkout = await createHostedCheckout({
-    lines: [{ label: `Planet ${body.plan} meal plan (${period})`, qty: 1, cents }],
+    lines: planLines(choices, plan.bowls, cents, size, `${body.plan} plan, ${period}`),
     lv: live, note,
     customer: { firstName, lastName: rest.join(" ") || "-", phoneNumber: phone.replace(/\D/g, ""), ...(email ? { email } : {}) },
     successUrl: `${base}/order-status.html?s=paid&t=plan`,
@@ -70,9 +80,9 @@ export default handler(["POST"], async (req, context) => {
   const rows = choices.map((c) => `<li>${c.qty}x ${escapeHtml(c.name)} (${escapeHtml(c.group)})</li>`).join("");
   await sendEmail({
     to: process.env.SHOP_EMAIL,
-    subject: `Meal plan payment started (${code}): ${name}`,
+    subject: `Meal plan payment started: ${name}`,
     html: layout(`${body.plan} meal plan, ${period}`, `<p><b>${escapeHtml(name)}</b> · ${escapeHtml(phone)}${email ? ` · ${escapeHtml(email)}` : ""}<br>
-      ${price} before tax · ${how}${referral ? ` · referral <b>${referral}</b>` : ""} · code ${code}</p><ul>${rows}</ul>
+      ${price} before tax · first pickup ${start} · smoothies ${size}${referral ? ` · referral <b>${referral}</b>` : ""}</p><ul>${rows}</ul>
       ${notes ? `<p><b>Changes:</b> ${escapeHtml(notes)}</p>` : ""}
       <p style="color:#5D5968;font-size:12px">The customer is on Clover's payment page. Check Clover to confirm they paid.</p>`),
   });

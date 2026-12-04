@@ -26,7 +26,8 @@ globalThis.fetch = async (url, opts = {}) => {
 beforeEach(() => { checkout = null; posOrders = []; resetCache(); });
 
 const body = {
-  plan: "Lean", billing: "wk", name: "Test Person", phone: "734-555-0100", referral: "marwan", notes: "no onions",
+  plan: "Lean", billing: "wk", name: "Test Person", phone: "734-555-0100", referral: "marwan", notes: "no onions", size: "24oz",
+  start: new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10),
   choices: [{ group: "Power bowls", name: "Chicken Bowl", qty: 5 }, { group: "Açaí bowls", name: "Planet Açaí", qty: 3 }],
 };
 let n = 0;
@@ -36,16 +37,23 @@ test("charges the server's price and records the referral code", async () => {
   const res = await post({ ...body, price: 1 });
   assert.equal(res.status, 200);
   assert.equal((await res.json()).url, "https://www.clover.com/pay-checkout/fake");
-  const [line] = checkout.shoppingCart.lineItems;
-  assert.equal(line.price, 9600);
-  assert.equal(line.name, "Planet Lean meal plan (1 week)");
-  assert.match(line.note, /^WEB ORDER \| Pickup Meal plan \(pickup\) \| Test Person \| 734-555-0100 \| Plan P[0-9A-F]{6} \| Ref MARWAN \|/);
-  assert.ok(line.note.length <= 255);
+  const lines = checkout.shoppingCart.lineItems;
+  assert.equal(lines.length, 8); // one per bowl, so the POS lists each
+  assert.equal(lines.reduce((a, l) => a + l.price * l.unitQty, 0), 9600);
+  assert.equal(lines[0].name, "Chicken Bowl (Lean plan, 1 week)");
+  assert.match(lines[0].note, /^WEB ORDER \| Pickup Meal plan from \w{3}, \w{3} \d+ \| Test Person \| 734-555-0100 \| Ref MARWAN \| Lean 1 week, weekly picks \| no onions$/);
   assert.equal(checkout.redirectUrls.success, "https://example.test/order-status.html?s=paid&t=plan");
 });
 
-test("rejects the wrong number of choices and items that aren't on the menu", async () => {
-  for (const bad of [{ plan: "Build" }, { choices: [{ group: "Power bowls", name: "Free Lobster", qty: 8 }] }, { plan: "constructor" }]) {
+test("four-week prices add up to the cent and smoothies carry their size", async () => {
+  await post({ ...body, billing: "mo", choices: [{ group: "Protein smoothies", name: "Southgate", qty: 8 }] });
+  const lines = checkout.shoppingCart.lineItems;
+  assert.equal(lines.reduce((a, l) => a + l.price, 0), 33900);
+  assert.equal(lines[0].name, "Southgate protein smoothie 24oz (Lean plan, 4 weeks)");
+});
+
+test("rejects wrong counts, items off the menu and bad pickup days", async () => {
+  for (const bad of [{ plan: "Build" }, { choices: [{ group: "Power bowls", name: "Free Lobster", qty: 8 }] }, { plan: "constructor" }, { start: "2020-01-01" }]) {
     const res = await post({ ...body, ...bad });
     assert.equal(res.status, 400);
   }
@@ -57,12 +65,12 @@ test("an unknown referral code is left off", async () => {
   assert.doesNotMatch(checkout.shoppingCart.lineItems[0].note, /Ref /);
 });
 
-test("the counter screen shows the full choices for a paid plan", async () => {
+test("the counter screen lists every choice from the Clover order", async () => {
   await post(body);
-  const [line] = checkout.shoppingCart.lineItems;
-  posOrders = [{ id: "ORDER1234567", createdTime: Date.now(), total: 10176, paymentState: "PAID", lineItems: { elements: [{ name: line.name, note: line.note }] } }];
+  const lines = checkout.shoppingCart.lineItems;
+  posOrders = [{ id: "ORDER1234567", createdTime: Date.now(), total: 10176, paymentState: "PAID", lineItems: { elements: lines.map((l) => ({ name: l.name, note: l.note })) } }];
   const res = await staff(new Request("https://example.test/api/staff/orders", { headers: { authorization: "Bearer staff-test-password" } }), { ip: "3.3.3.3" });
   const [order] = (await res.json()).orders;
-  assert.deepEqual(order.items.map((i) => `${i.qty} ${i.name}`), ["1 Planet Lean meal plan (1 week)", "5 Chicken Bowl (Power bowls)", "3 Planet Açaí (Açaí bowls)"]);
-  assert.match(order.notes, /Ref MARWAN \| no onions/);
+  assert.deepEqual(order.items.map((i) => `${i.qty} ${i.name}`), ["5 Chicken Bowl (Lean plan, 1 week)", "3 Planet Açaí (Lean plan, 1 week)"]);
+  assert.match(order.notes, /Ref MARWAN \| Lean 1 week, weekly picks \| no onions/);
 });

@@ -10,6 +10,15 @@
   var picks = []; // { group, name, qty, row, out, minus, plus }
   var msg = $("pb-msg");
 
+  // First pickup day: any of the next 7 days.
+  for (var d = 1; d <= 7; d++) {
+    var day = new Date();
+    day.setDate(day.getDate() + d);
+    var opt = el("option", "", day.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }));
+    opt.value = day.getFullYear() + "-" + ("0" + (day.getMonth() + 1)).slice(-2) + "-" + ("0" + day.getDate()).slice(-2);
+    $("pb-start").appendChild(opt);
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -99,7 +108,7 @@
       plan: chosenPlan().value, billing: price().per,
       choices: picks.filter(function (p) { return p.qty; }).map(function (p) { return { group: p.group, name: p.name, qty: p.qty }; }),
       name: name, phone: f.phone.value, email: f.email.value, notes: f.notes.value, referral: f.referral.value,
-      fulfilment: f.fulfilment.value, company: f.company.value
+      size: f.size.value, start: f.start.value, company: f.company.value
     };
     btn.disabled = true; btn.textContent = "Opening payment\u2026";
     fetch("/api/plan-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
@@ -113,14 +122,14 @@
 
     function fail(text) {
       btn.disabled = false; btn.textContent = label;
-      say(text || "We couldn't start payment just now. Please call us at (734) 444-2819 or try again.");
+      say(text || "We couldn't start payment just now. Please try again.");
     }
   });
   // Coming back with the browser's Back button must not leave the pay button stuck.
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
     var btn = form.querySelector("[type=submit]");
-    btn.disabled = false; btn.textContent = "Pay online with Clover";
+    btn.disabled = false; btn.textContent = "Pay online";
   });
 
   update();
