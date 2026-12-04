@@ -507,6 +507,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
+<style>.ref-note{margin:6px 0 0;font-size:12.5px;font-weight:600}.magnet .ref-wide{grid-column:1/-1}@media (max-width:640px){#meal-form [type=submit]{order:1}}</style>
 </head>
 <body id="top">
 
@@ -728,6 +729,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
           <label><input type="radio" name="goal" value="Train online" id="g4"><span>Train online</span></label>
         </div>
       </fieldset>
+      <div class="field"><label for="bc-ref">Referral code (optional)</label><input id="bc-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
       <button class="btn btn-purple btn-lg btn-block" type="submit">Request My Free Consultation</button>
       <p class="fineprint">We'll reach out by phone or email, whichever you entered.</p>
       <p class="form-msg" role="status" id="call-msg" hidden></p>
@@ -788,6 +790,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
       <div class="field"><label for="mp-name">First name</label><input id="mp-name" name="first_name" placeholder="Jordan" autocomplete="given-name" required></div>
       <div class="field"><label for="mp-email">Email address</label><input id="mp-email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required></div>
       <button class="btn btn-ink btn-lg" type="submit">Send My Free Plan</button>
+      <div class="field ref-wide"><label for="mp-ref">Referral code (optional)</label><input id="mp-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
     </form>
     <p class="fineprint">No spam. Unsubscribe anytime.</p>
     <p class="form-msg" role="status" id="meal-msg" hidden></p>
@@ -1254,5 +1257,6 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 })();
 </script>
 
+<script src="referral.js"></script>
 </body>
 </html>

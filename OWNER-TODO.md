@@ -7,7 +7,7 @@ Your Netlify screenshot shows production deploys come from `main` (last deploy `
 After the deploy, open these and check they load: `/`, `/menu`, `/build-your-own-acai-bowl`, `/free-meal-plan`, `/meal-plans`.
 
 ## 2. Netlify forms (5 minutes, Project → Forms)
-Form detection is already enabled. For **each** form (`free-call` and `meal-plan`): **Add notification → Email notification**, choose "New form submission", pick the form, and enter the email that should get leads. (Use "HTTP POST request" only if you later connect Zapier/Make or an email service.)
+Form detection is already enabled. For **each** form (`free-call`, `meal-plan` and `plan-request`): **Add notification → Email notification**, choose "New form submission", pick the form, and enter the email that should get leads. (Use "HTTP POST request" only if you later connect Zapier/Make or an email service.)
 
 ## 3. Search engines (I can't do these, they need your Google/Bing login)
 - **Google Search Console**: add `https://planetjuice.shop/` as a property (Domain property via DNS is easiest), verify, then Sitemaps → submit `sitemap.xml`. `robots.txt` already points to it.

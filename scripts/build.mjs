@@ -85,6 +85,13 @@ put("index.html", idx);
 
 let mp = cur("meal-plans.html");
 mp = region(mp, "footer-hours", footerHours(), { inline: true });
+// Choices offered in the meal-plan builder.
+const planGroups = [["Power Bowls", "Power bowls"], ["Açaí Bowls", "Açaí bowls"], ["Smoothies", "Smoothies"], ["Protein", "Protein smoothies"]].map(([cat, label]) => {
+  const c = menu.categories.find((x) => x.name === cat);
+  if (!c) throw new Error("meal-plan builder: menu category missing: " + cat);
+  return { label, items: c.items.map((i) => ({ name: i.name, desc: i.desc || "" })) };
+});
+mp = region(mp, "plan-options", '<script type="application/json" id="plan-options">' + jsonSafe(planGroups) + "</script>");
 put("meal-plans.html", mp);
 
 /* ================= shell shared by the generated pages (taken from meal-plans.html) ================= */
