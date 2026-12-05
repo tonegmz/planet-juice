@@ -69,8 +69,9 @@ ${PRODUCTS.map((p) => "    " + jsonSafe(p)).join(",\n")}
 const extrasHtml = (() => {
   const n = menu.addons.nutrition, p = menu.addons.preWorkout;
   const pics = p.levels.map((l) => `<figure><img src="assets/${l.img}.webp" alt="" loading="lazy"><figcaption>${esc(l.name)}</figcaption></figure>`).join("");
-  return `      <div class="extra" data-extra="addons"><div class="extra-top"><h3>${esc(n.name)}</h3><b>${money(n.price)} each</b></div><p>${esc(n.text)}</p></div>
-      <div class="extra" id="extra-pre" data-cats="${[...PRE_CATS, "All"].join(",")}"><div class="extra-top"><h3>${esc(p.name)}</h3><b>${money(p.price)}</b></div><p>${esc(p.text)}</p><div class="extra-pics">${pics}</div></div>`;
+  const add = `<button class="btn btn-line addon-btn" type="button" data-addons>Add to my drink</button>`;
+  return `      <div class="extra" data-extra="addons"><div class="extra-top"><h3>${esc(n.name)}</h3><b>${money(n.price)} each</b></div><p>${esc(n.text)}</p>${add}</div>
+      <div class="extra" id="extra-pre" data-cats="${[...PRE_CATS, "All"].join(",")}"><div class="extra-top"><h3>${esc(p.name)}</h3><b>${money(p.price)}</b></div><p>${esc(p.text)}</p><div class="extra-pics">${pics}</div>${add}</div>`;
 })();
 
 put("menu-data.js", `// Menu, prices, hours and links for the cart. Generated from data/*.json by npm run build. Do not edit.\n${dataJs.replace(/^  /gm, "")}\n`);
@@ -241,8 +242,8 @@ for (const c of menu.categories) {
 {
   const n = menu.addons.nutrition, p = menu.addons.preWorkout;
   menuSections += `<section class="menu-cat" id="add-ons"><h2 class="h-display">Add-ons</h2><p class="lead">Boost any drink. ${esc(p.name)} goes in ${PRE_CATS.map((c) => c.toLowerCase() === "protein" ? "protein smoothies" : c.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")}.</p><div class="menu-grid">
-<article class="menu-item"><div><h3>${esc(n.name)} · ${money(n.price)} each</h3><p>${esc(n.text)}</p></div></article>
-<article class="menu-item"><div><h3>${esc(p.name)} · ${money(p.price)}</h3><p>${p.levels.map((l) => esc(l.name)).join(", ")}. Ask at the counter which one fits your training.</p></div></article></div></section>`;
+<article class="menu-item"><div><h3>${esc(n.name)} · ${money(n.price)} each</h3><p>${esc(n.text)}</p><button class="btn btn-line addon-btn" type="button" data-addons>Add to my drink</button></div></article>
+<article class="menu-item"><div><h3>${esc(p.name)} · ${money(p.price)}</h3><p>${p.levels.map((l) => esc(l.name)).join(", ")}. Ask at the counter which one fits your training.</p><button class="btn btn-line addon-btn" type="button" data-addons>Add to my drink</button></div></article></div></section>`;
   menuLd.push({ "@type": "MenuSection", name: "Add-ons", hasMenuItem: [
     { "@type": "MenuItem", name: n.name, offers: { "@type": "Offer", price: n.price.toFixed(2), priceCurrency: "USD" } },
     { "@type": "MenuItem", name: p.name, description: p.levels.map((l) => l.name).join(", "), offers: { "@type": "Offer", price: p.price.toFixed(2), priceCurrency: "USD" } }] });
