@@ -454,6 +454,18 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 @media (max-width:380px){.hero-actions{grid-template-columns:1fr}}
 /* stacked layout: the action boxes sit right under the hero photo, above the headline */
 @media (max-width:1100px){.hero-copy{display:flex;flex-direction:column;align-items:flex-start}.hero-actions{order:-1;margin:0 0 26px;width:100%;max-width:640px}}
+/* phones: headline and actions first, then the photo, then the stats */
+@media (max-width:700px){
+  .hero{display:flex;flex-direction:column}
+  .hero>.wrap{display:contents}
+  .hero-grid,.stats{width:min(100% - 40px,640px);margin-inline:auto}
+  .hero-grid{order:1}
+  .hero-actions{order:0;margin:24px 0 0}
+  .hero-media{order:2;margin-top:20px}
+  .hero-media img{aspect-ratio:4/3}
+  .hero-media::before{content:"";position:absolute;inset:0 0 auto;height:30%;z-index:1;background:linear-gradient(180deg,var(--hero-bg),rgba(16,1,55,0))}
+  .stats{order:3;margin-top:0}
+}
 /* quick bar on phones */
 .qbar{display:none}
 @media (max-width:760px){
@@ -588,7 +600,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Planet Juice home"><img class="logo-img" src="assets/logo.png" alt="" width="259" height="216">PLANET JUICE</a>
     <nav class="nav" aria-label="Main">
-      <a href="#services">Coaching</a><a href="meal-plans.html">Meals</a><a href="#results">Results</a><a href="#packages">Pricing</a><a href="#menu">Menu</a><a href="#about">About</a><a href="#visit">Visit</a>
+      <a href="#menu">Menu</a><a href="meal-plans.html">Meals</a><a href="#about">About</a><a href="#services">Coaching</a><a href="#results">Results</a><a href="#packages">Pricing</a><a href="#visit">Visit</a>
     </nav>
     <div class="hdr-actions">
       <button class="icon-btn" type="button" id="cart-open" aria-label="Open cart"><svg class="ico"><use href="#i-bag"/></svg><span class="cart-count" data-n="0" id="cart-count">0</span></button>
@@ -599,7 +611,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
   </div>
   <div class="mobile-nav" id="mobile-nav" hidden>
     <nav class="wrap" aria-label="Mobile">
-      <a href="#services">Coaching</a><a href="meal-plans.html">Meals</a><a href="#results">Results</a><a href="#packages">Pricing</a><a href="#menu">Menu</a><a href="#about">About</a><a href="#visit">Visit</a>
+      <a href="#menu">Menu</a><a href="meal-plans.html">Meals</a><a href="#about">About</a><a href="#services">Coaching</a><a href="#results">Results</a><a href="#packages">Pricing</a><a href="#visit">Visit</a>
       <a class="btn btn-purple btn-lg" href="#book" style="border:0">Book Your Free Consultation</a>
     </nav>
   </div>
@@ -632,6 +644,87 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 </section>
 
 <div class="strip" aria-hidden="true"><div class="wrap"><span>Real Fruit.</span><span>Real Nutrition.</span><span>Real Coaching.</span><span>Planet Juice.</span></div></div>
+
+<section class="has-deco section mist" id="menu">
+  <span class="deco beam hide-sm" style="width:560px;top:96px;right:-120px" aria-hidden="true"></span>
+  <div class="wrap">
+    <p class="eyebrow">Smoothie bar</p>
+    <div class="menu-head">
+      <h2 class="h-display">Real fruit, made to order.</h2>
+      <button class="btn btn-line" type="button" id="cart-open-2">View Cart · <span id="cart-count-2">0</span></button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Menu categories"></div>
+    <p class="menu-note" id="menu-note">Smoothies and Planet Picks are $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $8.99 (16oz) or $9.99 (24oz). Swap in almond or oat milk for $0.50. Want it as a juice? Just ask at the counter.</p>
+    <div class="prod-grid" id="products"></div>
+    <p class="menu-note" style="margin-top:20px"><a class="u" href="build-your-own-acai-bowl.html#build">Build your own açaí bowl →</a> &nbsp;·&nbsp; <a class="u" href="menu.html">See the full menu →</a></p>
+    <div class="extras">
+<!-- BEGIN GENERATED:extras -->
+      <div class="extra" data-extra="addons"><div class="extra-top"><h3>Nutrition Add-Ons</h3><b>$1.99 each</b></div><p>Boost any drink with Fat Burner, Caffeine, Recovery, Immune, Vitamin C, Collagen, Creatine, Pump or Omega-3. Protein options in store.</p></div>
+      <div class="extra" id="extra-pre" data-cats="Smoothies,Protein,Refreshers,Shots,All"><div class="extra-top"><h3>Pre-Workout</h3><b>$3.49</b></div><p>Three strength levels. Ask at the counter which one fits your training.</p><div class="extra-pics"><figure><img src="assets/pre-level1.webp" alt="" loading="lazy"><figcaption>Level 1 · Focus</figcaption></figure><figure><img src="assets/pre-level2.webp" alt="" loading="lazy"><figcaption>Level 2 · Intense</figcaption></figure><figure><img src="assets/pre-level3.webp" alt="" loading="lazy"><figcaption>Level 3 · Extreme</figcaption></figure></div></div>
+<!-- END GENERATED:extras -->
+    </div>
+  </div>
+</section>
+
+<section class="has-deco section dark" id="meals">
+  <div class="wrap center">
+    <p class="eyebrow">Real food. Your goals.</p>
+    <h2 class="h-display">Fuel your next move.</h2>
+    <p class="lead">Building muscle, maintaining your weight or working toward weight loss? Find meals that fit your goal, your schedule and the foods you actually enjoy.</p>
+    <div class="tier-grid" style="text-align:left">
+      <article class="tier"><div class="tier-img"><img src="assets/bowl-steak.webp" alt="Steak meal bowl" width="1000" height="667" loading="lazy" style="object-position:50% 50%"></div><div class="tier-body"><p class="tier-name">Planet Build</p><h3>Fuel your growth.</h3><p>Generous portions for bigger training days and muscle-building goals.</p><a class="btn btn-white" href="meal-plans.html#plans">Explore Build Meals <svg class="ico"><use href="#i-arrow"/></svg></a></div></article>
+      <article class="tier"><div class="tier-img"><img src="assets/bowl-chicken.webp" alt="Chicken meal bowl" width="1000" height="667" loading="lazy" style="object-position:50% 50%"></div><div class="tier-body"><p class="tier-name">Planet Balance</p><h3>Keep your rhythm.</h3><p>Everyday meals to help you eat well, stay consistent and maintain your weight.</p><a class="btn btn-white" href="meal-plans.html#plans">Explore Balance Meals <svg class="ico"><use href="#i-arrow"/></svg></a></div></article>
+      <article class="tier"><div class="tier-img"><img src="assets/bowl-falafel.webp" alt="Falafel meal bowl" width="1000" height="667" loading="lazy" style="object-position:50% 50%"></div><div class="tier-body"><p class="tier-name">Planet Lean</p><h3>Make progress. Stay fueled.</h3><p>Satisfying, portion-conscious meals to support your weight-loss goals.</p><a class="btn btn-white" href="meal-plans.html#plans">Explore Lean Meals <svg class="ico"><use href="#i-arrow"/></svg></a></div></article>
+    </div>
+    <p class="tier-foot">Three ways to fuel. One Planet.</p>
+    <div class="mprep" id="mealprep">
+      <p class="eyebrow">Meal prep to go</p>
+      <h3 class="h-display">Order tonight's dinner. Or this week's lunches.</h3>
+      <p class="lead">Fresh, high-protein meals made in the shop. Add them to your cart and pick up on Eureka Road.</p>
+      <div class="mprep-grid" id="mprep-grid" style="text-align:left"></div>
+      <div class="mprep-cta"><a class="btn btn-white btn-lg" href="#menu" data-cat="Meal Prep">See all meal prep<svg class="ico"><use href="#i-arrow"/></svg></a><a class="btn btn-line btn-lg" href="meal-plans.html">Build a weekly meal plan</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="has-deco section" id="about">
+  <span class="deco orbit hide-sm" style="width:420px;height:170px;top:-30px;left:54%;--tilt:-8deg;--p:8px;--px:88%;--py:20%" aria-hidden="true"></span>
+  <div class="wrap">
+    <p class="eyebrow">Inside the shop</p>
+    <div class="shop-head">
+      <h2 class="h-display">Simple food that fits your day.</h2>
+      <p>Walk in on Eureka Road and the mural is the first thing you'll see. Everything behind the counter starts with real fruit.</p>
+    </div>
+    <figure class="mural">
+      <img src="assets/mural.jpg" alt="Graffiti mural spelling Planet Juice in yellow and purple letters on a red and yellow background" loading="lazy" width="1800" height="599">
+      <figcaption>The wall at Planet Juice, Southgate.</figcaption>
+    </figure>
+    <div class="pillars">
+      <div class="pillar"><h3>Real Ingredients</h3><p>Real fruit is the starting point for every cup we make.</p></div>
+      <div class="pillar"><h3>Fits Your Routine</h3><p>Before work, after a workout or anytime in between.</p></div>
+      <div class="pillar"><h3>Certified Coaching</h3><p>We build your plan around your life, in person or online.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="has-deco section magnet" id="meal-plan">
+  <span class="deco orbit ring2" style="width:520px;height:520px;top:50%;left:-200px;margin-top:-260px" aria-hidden="true"></span><span class="deco orbit hide-sm" style="width:360px;height:360px;top:50%;left:-120px;margin-top:-180px;--p:10px;--px:92%;--py:40%" aria-hidden="true"></span><span class="deco orbit hide-sm" style="width:420px;height:420px;top:-160px;right:-160px;--tilt:20deg;--p:8px;--px:10%;--py:70%" aria-hidden="true"></span>
+  <div class="wrap center">
+    <p class="eyebrow">Free download</p>
+    <h2 class="h-display">Get your 7-day meal plan, free.</h2>
+    <p class="lead">A simple week of meals built around Planet Juice favorites. Enter your name and email and your plan opens right away.</p>
+    <form name="meal-plan" method="POST" data-netlify="true" netlify-honeypot="company" class="js-form" id="meal-form">
+      <input type="hidden" name="form-name" value="meal-plan">
+      <p class="sr"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field"><label for="mp-name">First name</label><input id="mp-name" name="first_name" placeholder="Jordan" autocomplete="given-name" required></div>
+      <div class="field"><label for="mp-email">Email address</label><input id="mp-email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required></div>
+      <button class="btn btn-ink btn-lg" type="submit">Send My Free Plan</button>
+      <div class="field ref-wide"><label for="mp-ref">Referral code (optional)</label><input id="mp-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
+    </form>
+    <p class="fineprint">No spam. Unsubscribe anytime.</p>
+    <p class="form-msg" role="status" id="meal-msg" hidden></p>
+  </div>
+</section>
 
 <section class="has-deco section" id="why">
   <span class="deco orbit" style="width:520px;height:220px;top:40px;right:-160px;--tilt:-14deg" aria-hidden="true"></span><span class="deco dots hide-sm" style="width:220px;height:220px;top:24px;right:180px" aria-hidden="true"></span>
@@ -673,27 +766,6 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
       <article class="svc"><div class="svc-img"><img src="assets/nutri-meal-plans.webp" alt="Steak, chicken and falafel meal bowls side by side" width="1000" height="347" loading="lazy"></div><div class="svc-body"><h3>Custom Meal Plans</h3><p>Meals built around your goal, your schedule and the foods you actually like.</p><div class="price-tag">From $75 / plan</div><a class="btn btn-line" href="meal-plans.html">See Meal Plans</a></div></article>
       <article class="svc"><div class="svc-img"><img src="assets/nutri-consulting.webp" alt="Nutrition planner on a clipboard beside a chicken bowl" width="1000" height="347" loading="lazy"></div><div class="svc-body"><h3>Nutrition Consulting</h3><p>One focused session to review how you eat now and map out exactly what to change.</p><div class="price-tag">$120</div><a class="btn btn-line" href="#book" data-goal="Eat better">Book a Consult</a></div></article>
       <article class="svc"><div class="svc-img"><img src="assets/nutri-transformation.webp" alt="Dumbbells, a progress journal, a steak bowl and protein powder" width="1000" height="347" loading="lazy"></div><div class="svc-body"><h3>Transformation Packages</h3><p>8 or 12 weeks of training, nutrition, check-ins and supplements, all included.</p><div class="price-tag">From $149 / year</div><a class="btn btn-line" href="#packages">Compare Packages</a></div></article>
-    </div>
-  </div>
-</section>
-
-<section class="has-deco section dark" id="meals">
-  <div class="wrap center">
-    <p class="eyebrow">Real food. Your goals.</p>
-    <h2 class="h-display">Fuel your next move.</h2>
-    <p class="lead">Building muscle, maintaining your weight or working toward weight loss? Find meals that fit your goal, your schedule and the foods you actually enjoy.</p>
-    <div class="tier-grid" style="text-align:left">
-      <article class="tier"><div class="tier-img"><img src="assets/bowl-steak.webp" alt="Steak meal bowl" width="1000" height="667" loading="lazy" style="object-position:50% 50%"></div><div class="tier-body"><p class="tier-name">Planet Build</p><h3>Fuel your growth.</h3><p>Generous portions for bigger training days and muscle-building goals.</p><a class="btn btn-white" href="meal-plans.html#plans">Explore Build Meals <svg class="ico"><use href="#i-arrow"/></svg></a></div></article>
-      <article class="tier"><div class="tier-img"><img src="assets/bowl-chicken.webp" alt="Chicken meal bowl" width="1000" height="667" loading="lazy" style="object-position:50% 50%"></div><div class="tier-body"><p class="tier-name">Planet Balance</p><h3>Keep your rhythm.</h3><p>Everyday meals to help you eat well, stay consistent and maintain your weight.</p><a class="btn btn-white" href="meal-plans.html#plans">Explore Balance Meals <svg class="ico"><use href="#i-arrow"/></svg></a></div></article>
-      <article class="tier"><div class="tier-img"><img src="assets/bowl-falafel.webp" alt="Falafel meal bowl" width="1000" height="667" loading="lazy" style="object-position:50% 50%"></div><div class="tier-body"><p class="tier-name">Planet Lean</p><h3>Make progress. Stay fueled.</h3><p>Satisfying, portion-conscious meals to support your weight-loss goals.</p><a class="btn btn-white" href="meal-plans.html#plans">Explore Lean Meals <svg class="ico"><use href="#i-arrow"/></svg></a></div></article>
-    </div>
-    <p class="tier-foot">Three ways to fuel. One Planet.</p>
-    <div class="mprep" id="mealprep">
-      <p class="eyebrow">Meal prep to go</p>
-      <h3 class="h-display">Order tonight's dinner. Or this week's lunches.</h3>
-      <p class="lead">Fresh, high-protein meals made in the shop. Add them to your cart and pick up on Eureka Road.</p>
-      <div class="mprep-grid" id="mprep-grid" style="text-align:left"></div>
-      <div class="mprep-cta"><a class="btn btn-white btn-lg" href="#menu" data-cat="Meal Prep">See all meal prep<svg class="ico"><use href="#i-arrow"/></svg></a><a class="btn btn-line btn-lg" href="meal-plans.html">Build a weekly meal plan</a></div>
     </div>
   </div>
 </section>
@@ -768,66 +840,6 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
   </div>
 </section>
 
-<section class="has-deco section mist" id="menu">
-  <span class="deco beam hide-sm" style="width:560px;top:96px;right:-120px" aria-hidden="true"></span>
-  <div class="wrap">
-    <p class="eyebrow">Smoothie bar</p>
-    <div class="menu-head">
-      <h2 class="h-display">Real fruit, made to order.</h2>
-      <button class="btn btn-line" type="button" id="cart-open-2">View Cart · <span id="cart-count-2">0</span></button>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="Menu categories"></div>
-    <p class="menu-note" id="menu-note">Smoothies and Planet Picks are $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $8.99 (16oz) or $9.99 (24oz). Swap in almond or oat milk for $0.50. Want it as a juice? Just ask at the counter.</p>
-    <div class="prod-grid" id="products"></div>
-    <p class="menu-note" style="margin-top:20px"><a class="u" href="build-your-own-acai-bowl.html#build">Build your own açaí bowl →</a> &nbsp;·&nbsp; <a class="u" href="menu.html">See the full menu →</a></p>
-    <div class="extras">
-<!-- BEGIN GENERATED:extras -->
-      <div class="extra" data-extra="addons"><div class="extra-top"><h3>Nutrition Add-Ons</h3><b>$1.99 each</b></div><p>Boost any drink with Fat Burner, Caffeine, Recovery, Immune, Vitamin C, Collagen, Creatine, Pump or Omega-3. Protein options in store.</p></div>
-      <div class="extra" id="extra-pre" data-cats="Smoothies,Protein,Refreshers,Shots,All"><div class="extra-top"><h3>Pre-Workout</h3><b>$3.49</b></div><p>Three strength levels. Ask at the counter which one fits your training.</p><div class="extra-pics"><figure><img src="assets/pre-level1.webp" alt="" loading="lazy"><figcaption>Level 1 · Focus</figcaption></figure><figure><img src="assets/pre-level2.webp" alt="" loading="lazy"><figcaption>Level 2 · Intense</figcaption></figure><figure><img src="assets/pre-level3.webp" alt="" loading="lazy"><figcaption>Level 3 · Extreme</figcaption></figure></div></div>
-<!-- END GENERATED:extras -->
-    </div>
-  </div>
-</section>
-
-<section class="has-deco section" id="about">
-  <span class="deco orbit hide-sm" style="width:420px;height:170px;top:-30px;left:54%;--tilt:-8deg;--p:8px;--px:88%;--py:20%" aria-hidden="true"></span>
-  <div class="wrap">
-    <p class="eyebrow">Inside the shop</p>
-    <div class="shop-head">
-      <h2 class="h-display">Simple food that fits your day.</h2>
-      <p>Walk in on Eureka Road and the mural is the first thing you'll see. Everything behind the counter starts with real fruit.</p>
-    </div>
-    <figure class="mural">
-      <img src="assets/mural.jpg" alt="Graffiti mural spelling Planet Juice in yellow and purple letters on a red and yellow background" loading="lazy" width="1800" height="599">
-      <figcaption>The wall at Planet Juice, Southgate.</figcaption>
-    </figure>
-    <div class="pillars">
-      <div class="pillar"><h3>Real Ingredients</h3><p>Real fruit is the starting point for every cup we make.</p></div>
-      <div class="pillar"><h3>Fits Your Routine</h3><p>Before work, after a workout or anytime in between.</p></div>
-      <div class="pillar"><h3>Certified Coaching</h3><p>We build your plan around your life, in person or online.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="has-deco section magnet" id="meal-plan">
-  <span class="deco orbit ring2" style="width:520px;height:520px;top:50%;left:-200px;margin-top:-260px" aria-hidden="true"></span><span class="deco orbit hide-sm" style="width:360px;height:360px;top:50%;left:-120px;margin-top:-180px;--p:10px;--px:92%;--py:40%" aria-hidden="true"></span><span class="deco orbit hide-sm" style="width:420px;height:420px;top:-160px;right:-160px;--tilt:20deg;--p:8px;--px:10%;--py:70%" aria-hidden="true"></span>
-  <div class="wrap center">
-    <p class="eyebrow">Free download</p>
-    <h2 class="h-display">Get your 7-day meal plan, free.</h2>
-    <p class="lead">A simple week of meals built around Planet Juice favorites. Enter your name and email and your plan opens right away.</p>
-    <form name="meal-plan" method="POST" data-netlify="true" netlify-honeypot="company" class="js-form" id="meal-form">
-      <input type="hidden" name="form-name" value="meal-plan">
-      <p class="sr"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
-      <div class="field"><label for="mp-name">First name</label><input id="mp-name" name="first_name" placeholder="Jordan" autocomplete="given-name" required></div>
-      <div class="field"><label for="mp-email">Email address</label><input id="mp-email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required></div>
-      <button class="btn btn-ink btn-lg" type="submit">Send My Free Plan</button>
-      <div class="field ref-wide"><label for="mp-ref">Referral code (optional)</label><input id="mp-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
-    </form>
-    <p class="fineprint">No spam. Unsubscribe anytime.</p>
-    <p class="form-msg" role="status" id="meal-msg" hidden></p>
-  </div>
-</section>
-
 <section class="has-deco section mist" id="faq">
   <span class="deco dots hide-sm" style="width:280px;height:280px;top:40px;right:6%" aria-hidden="true"></span>
   <div class="wrap center">
@@ -881,7 +893,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
   <div class="wrap">
     <div class="foot-grid">
       <div><img class="logo-img" src="assets/logo.png" alt="" width="259" height="216"><p class="foot-tag">Real Fruit.<br>Real Nutrition.</p><p>Planet Juice in Southgate, Michigan. Training, nutrition and real-fruit everyday favorites.</p></div>
-      <div><h4>Explore</h4><ul class="foot-links"><li><a href="#services">Coaching</a></li><li><a href="#packages">Pricing</a></li><li><a href="#menu">Smoothie Menu</a></li><li><a href="menu.html">Full Menu (all items)</a></li><li><a href="build-your-own-acai-bowl.html">Build Your Own Açaí Bowl</a></li><li><a href="#book">Book a Free Consultation</a></li></ul></div>
+      <div><h4>Explore</h4><ul class="foot-links"><li><a href="#menu">Smoothie Menu</a></li><li><a href="menu.html">Full Menu (all items)</a></li><li><a href="build-your-own-acai-bowl.html">Build Your Own Açaí Bowl</a></li><li><a href="#services">Coaching</a></li><li><a href="#packages">Pricing</a></li><li><a href="#book">Book a Free Consultation</a></li></ul></div>
       <div><h4>Visit Southgate</h4><p style="font-size:13px">13615 Eureka Rd<br>Southgate, MI 48195</p><p style="margin-top:10px;font-size:13px"><a class="u" href="tel:+17344442819">(734) 444-2819</a></p><p style="margin-top:10px;font-size:13px"><!-- BEGIN GENERATED:footer-hours -->Mon to Fri 9am to 10pm<br>Sat 9am to 9pm · Sun 10am to 7pm<!-- END GENERATED:footer-hours --></p></div>
       <div><h4>Stay Connected</h4><ul class="foot-links"><li><a class="u" href="https://www.instagram.com/planetjuiceee/" target="_blank" rel="noopener">Instagram · @planetjuiceee</a></li><li><a class="u" href="index.html#menu">Order for pickup</a></li></ul></div>
     </div>
@@ -920,7 +932,7 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
     <p id="foot-note">Pay securely online with Clover, then pick up at the counter. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
   </div>
 </aside>
-<nav class="qbar" id="qbar" aria-label="Quick actions"><a href="#menu"><svg class="ico"><use href="#i-cup"/></svg>Order</a><a href="meal-plans.html"><svg class="ico"><use href="#i-bowl"/></svg>Meal plan</a><a href="#services"><svg class="ico"><use href="#i-users"/></svg>Coaching</a></nav>
+<nav class="qbar" id="qbar" aria-label="Quick actions"><a href="#menu"><svg class="ico"><use href="#i-cup"/></svg>Order</a><a href="meal-plans.html"><svg class="ico"><use href="#i-bowl"/></svg>Meal plan</a><a href="#book"><svg class="ico"><use href="#i-users"/></svg>Book</a></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
