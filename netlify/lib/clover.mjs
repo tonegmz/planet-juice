@@ -9,7 +9,7 @@
 //   CLOVER_PRINT_ORDERS          optional; "1" sends a print job to the kitchen printer for pay-at-pickup orders
 
 import { HttpError } from "./util.mjs";
-import { BY_ID } from "./catalog.mjs";
+import { BY_ID, priceOptions } from "./catalog.mjs";
 
 const MAX_ITEMS = 30;
 const PHONE = "(734) 444-2819";
@@ -121,7 +121,11 @@ export async function resolveCart(rawItems) {
       throw new HttpError("Something in your cart is no longer on the menu. Please refresh the page.");
     }
     count += qty;
-    lines.push(priceLine(prod, sizeDef, qty, lv));
+    const line = priceLine(prod, sizeDef, qty, lv);
+    let extras = null;
+    try { extras = priceOptions(prod, it?.opts); } catch { throw new HttpError("One of your drink or meal choices is no longer available. Please refresh the page."); }
+    // Customized items go to the POS as one custom line: base price from Clover plus the extras.
+    lines.push(extras ? { kind: "custom", label: `${line.label} + ${extras.names.join(", ")}`.slice(0, 120), qty, size: line.size, cents: line.cents + extras.cents } : line);
   }
   if (count > MAX_ITEMS) throw new HttpError(`For orders over ${MAX_ITEMS} items, please call us at ${PHONE}.`);
   return { lines, live: lv };

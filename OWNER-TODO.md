@@ -27,6 +27,12 @@ Form detection is already enabled. For **each** form (`free-call` and `meal-plan
 5. **Service area** in the schema lists Southgate, Wyandotte, Taylor, Allen Park, Trenton. Remove any you don't serve.
 6. **Meal-plan page**: have Moses approve `free-meal-plan.html` (food choices and disclaimer). Source is in `scripts/build-pages.mjs`.
 
+## 4b. New this round: please confirm (placeholders I chose)
+1. **Meal Prep prices and macros.** Grilled Chicken Caesar Salad, Grilled Chicken Lean Burrito and Rice Salad Wrap are **$9.99** (same as the power bowls). Parfait Bowl is **$6.99**. The macros on those four items, and on the Kafta and Shrimp bowls, are my estimates, so adjust them with Moses in `data/menu.json`. Then run `npm run build`.
+2. **Customize options** (on every smoothie card): milk swap (almond/oat +$0.50, coconut on protein smoothies only, taken from the FAQ), nutrition add-ons ($1.99 each, up to 4) and pre-workout ($3.49), using the prices already on the site. The Grubhub screenshot was too small to read its own option lists, so please tell me if Grubhub offers anything different.
+3. **Clover:** customized items reach the POS as one line with the choices in the name (for example "Southgate (24oz) + Coconut milk, Caffeine"). Clover modifier IDs aren't mapped for the extras yet. The Parfait Bowl and the three new meal items also go in as custom lines until they're added to Clover inventory (then add their IDs to `CLOVER` in `netlify/lib/catalog.mjs`).
+4. **Parfait fruit:** pick 2 from strawberries, bananas, blueberries and kiwi (the açaí bowl fruits). It defaults to strawberries and bananas, like the photo.
+
 ## 5. Send me when you have it
 - Moses's certifications, years of experience, a photo and a short story (for an About section). Left out until you have real details.
 - Real before/after results with written permission.
