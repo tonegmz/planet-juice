@@ -1,12 +1,11 @@
-// Meal plans sold online, and referral codes. Prices are set here (the browser's price is ignored);
-// scripts/check.mjs fails the deploy if they differ from what meal-plans.html shows.
+// Meal plans sold online, and referral codes. Prices come from data/pricing.json (the browser's price is
+// ignored), the same file the build writes onto meal-plans.html.
 import menu from "../../data/menu.json" with { type: "json" };
+import pricing from "../../data/pricing.json" with { type: "json" };
 
-export const PLANS = {
-  Build: { bowls: 15, wk: 18000, mo: 67500 },
-  Balance: { bowls: 10, wk: 12000, mo: 43500 },
-  Lean: { bowls: 8, wk: 9600, mo: 33900 },
-};
+export const PLANS = Object.fromEntries(
+  Object.entries(pricing.mealPlans).map(([name, p]) => [name, { bowls: p.bowls, wk: p.week * 100, mo: p.month * 100 }]),
+);
 
 // Keep in step with CODES in referral.js. Codes are for tracking only: no discount.
 export const REFERRALS = ["MARWAN"];

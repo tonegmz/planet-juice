@@ -3,6 +3,7 @@
 //   data/site.json   name, phone, address, geo, hours, DoorDash link, service area
 //   data/menu.json   every menu item, price, note, the build-your-own bowl and add-ons
 //   data/free-meal-plan.json   the free 7-day plan
+//   data/pricing.json   meal-plan and coaching prices
 //
 // Run `npm run build` after editing any of those (Netlify also runs it on every deploy).
 // It rewrites the regions marked  GENERATED:<name>  in index.html and meal-plans.html and
@@ -13,6 +14,7 @@ import {
   read, json, esc, money, slug, site, menu, BASE, PRODUCTS, OPTIONS, CATS, NOTES, PRE_CATS, ALIASES,
   hoursJs, hoursTableRows, hoursSentence, footerHours, hoursSpec, imageSize,
 } from "./lib.mjs";
+const pricing = json("data/pricing.json");
 
 const CHECK = process.argv.includes("--check");
 const out = new Map();
@@ -77,6 +79,19 @@ idx = region(idx, "hours-table", hoursTableRows());
 idx = region(idx, "hours-sentence", hoursSentence(), { inline: true });
 idx = region(idx, "footer-hours", footerHours(), { inline: true });
 idx = region(idx, "extras", extrasHtml);
+// Coaching prices come from data/pricing.json.
+const coach = pricing.coaching;
+const annual = Object.entries(coach.annual);
+for (const [name, text] of [
+  ["price-session", `From $${coach.personalTraining} / session`],
+  ["price-class", `$${coach.groupClass} / class`],
+  ["price-online", `From $${coach.onlineMonthly} / month`],
+  ["price-mealplan", `From $${coach.customMealPlan} / plan`],
+  ["price-consult", `$${coach.nutritionConsult}`],
+  ["price-annual-from", `From $${Math.min(...Object.values(coach.annual))} / year`],
+  ...annual.map(([n, v]) => [`price-${n}`, `$${v}`]),
+  ["price-faq", `Group classes are $${coach.groupClass} and 1-on-1 sessions start at $${coach.personalTraining}. Annual plans are ${annual.map(([n, v]) => `$${v} (${n})`).join(", ").replace(/, ([^,]*)$/, " and $1")} per year. Online coaching starts at $${coach.onlineMonthly} a month.`],
+]) idx = region(idx, name, text, { inline: true });
 // FAQPage markup is generated from the visible FAQ so the two can never disagree
 const strip = (s) => s.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim();
 const faq = [...idx.matchAll(/<details[^>]*><summary>(.*?)<svg[\s\S]*?<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map((m) => [strip(m[1]), strip(m[2])]);
@@ -85,7 +100,18 @@ idx = region(idx, "faq-jsonld", ld({ "@context": "https://schema.org", "@type": 
 put("index.html", idx);
 
 let mp = cur("meal-plans.html");
-mp = region(mp, "footer-hours", footerHours(), { inline: true });
+// Icons, top bar, header and footer are written once, in index.html, and copied here with links pointed back at it.
+const fromHome = (re, what) => {
+  const found = idx.match(re);
+  if (!found) throw new Error("index.html: cannot find the " + what);
+  return found[0].replace(/class="brand" href="#top"/g, 'class="brand" href="index.html"').replace(/href="#(?!i-|top")/g, 'href="index.html#');
+};
+const homeHeader = fromHome(/<div class="topbar"[\s\S]*?<\/header>/, "header")
+  .replace(/[ \t]*<button[^>]*id="cart-open"[\s\S]*?<\/button>\n/, "") // the cart only exists on the home page
+  .replace(/<a href="meal-plans\.html">Meals<\/a>/g, '<a href="meal-plans.html" aria-current="page">Meals</a>');
+mp = region(mp, "sprite", fromHome(/<svg width="0"[\s\S]*?<\/svg>/, "icons"));
+mp = region(mp, "header", homeHeader);
+mp = region(mp, "footer", fromHome(/<footer[\s\S]*?<\/footer>/, "footer"));
 // Choices offered in the meal-plan builder.
 const planGroups = [["Power Bowls", "Power bowls"], ["Açaí Bowls", "Açaí bowls"], ["Smoothies", "Smoothies"], ["Protein", "Protein smoothies"]].map(([cat, label]) => {
   const c = menu.categories.find((x) => x.name === cat);
@@ -93,6 +119,20 @@ const planGroups = [["Power Bowls", "Power bowls"], ["Açaí Bowls", "Açaí bow
   return { label, items: c.items.map((i) => ({ name: i.name, desc: i.desc || "" })) };
 });
 mp = region(mp, "plan-options", '<script type="application/json" id="plan-options">' + jsonSafe(planGroups) + "</script>");
+// Meal-plan prices and bowl counts come from data/pricing.json (the payment function reads the same file).
+const savings = new Set(Object.values(pricing.mealPlans).map((p) => p.week * 4 - p.month));
+if (savings.size !== 1) throw new Error("data/pricing.json: the page advertises one monthly saving, so every plan must save the same amount");
+const [save] = savings;
+for (const [name, p] of Object.entries(pricing.mealPlans)) {
+  mp = region(mp, `amt-${name}`, `<div class="amt" data-wk="${p.week}" data-mo="${p.month}" data-was="${p.week * 4}"><b>$${p.week}</b><span>/ week</span><s class="was" hidden>$${p.week * 4}</s></div>`, { inline: true });
+  mp = region(mp, `bowls-${name}`, `${p.bowls} bowls across five days`, { inline: true });
+  mp = region(mp, `pill-${name}`, `<label><input type="radio" name="plan" value="${name}" data-bowls="${p.bowls}"${name === Object.keys(pricing.mealPlans)[0] ? " checked" : ""}><span>${name} · ${p.bowls} bowls</span></label>`, { inline: true });
+  // search-engine markup: the price and bowl count inside this plan's Product entry
+  const entry = new RegExp(`"name":"Planet ${name} weekly meal plan"[\\s\\S]*?(?="@type":"Product"|</script>)`);
+  if (!entry.test(mp)) throw new Error("meal-plans.html: no Product markup for " + name);
+  mp = mp.replace(entry, (t) => t.replace(/"price":"\d+"/g, `"price":"${p.week}"`).replace(/\d+ bowls/g, `${p.bowls} bowls`));
+}
+for (const n of ["save-toggle", "save-card", "save-how"]) mp = region(mp, n, String(save), { inline: true });
 put("meal-plans.html", mp);
 
 /* ================= shell shared by the generated pages (taken from meal-plans.html) ================= */
@@ -127,6 +167,7 @@ ${og}
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 ${extraHead}
 ${fonts}
+<link rel="stylesheet" href="${file === "404.html" ? "/" : ""}styles.css">
 ${style.replace("</style>", css + "\n</style>")}
 </head>
 <body id="top">

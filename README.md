@@ -9,7 +9,10 @@ Static site (no framework). Netlify deploys the repo root from `main`.
 | Menu items, prices, notes, açaí builder bases/toppings, add-ons | `data/menu.json` | `npm run build` |
 | Phone, address, geo, hours, DoorDash link, service area | `data/site.json` | `npm run build` |
 | The free 7-day meal plan | `data/free-meal-plan.json` | `npm run build` |
-| Coaching, packages, FAQ, testimonials, meal-plan prices (page copy) | `index.html`, `meal-plans.html` | `npm run check` |
+| Meal-plan and coaching prices (page, search markup and online charge) | `data/pricing.json` | `npm run build` |
+| Header, footer, navigation and icons | `index.html` (copied to every other page) | `npm run build` |
+| Styles used across pages | `styles.css` (one-page rules stay in that page's `<style>`) | `npm run build` |
+| Coaching, packages, FAQ, testimonials (page copy) | `index.html`, `meal-plans.html` | `npm run check` |
 | Menu photos | `assets/` (name = item `id`, or set `"img"` in the JSON) | `npm run check` |
 
 `npm run build` rewrites everything marked `GENERATED:` in `index.html` and `meal-plans.html` (menu data for the cart, hours table, footer hours, FAQ hours sentence, add-ons, business and FAQ schema) and regenerates `menu.html`, `build-your-own-acai-bowl.html`, `free-meal-plan.html` and `404.html`. Do not hand-edit inside those markers or those four files.
