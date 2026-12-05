@@ -10,7 +10,7 @@
 // `node scripts/build.mjs --check` writes nothing and fails if the files on disk are out of date.
 import { writeFileSync } from "node:fs";
 import {
-  read, json, esc, money, slug, site, menu, BASE, PRODUCTS, CATS, NOTES, PRE_CATS, ALIASES,
+  read, json, esc, money, slug, site, menu, BASE, PRODUCTS, OPTIONS, CATS, NOTES, PRE_CATS, ALIASES,
   hoursJs, hoursTableRows, hoursSentence, footerHours, hoursSpec, imageSize,
 } from "./lib.mjs";
 
@@ -57,6 +57,7 @@ const dataJs = `var DOORDASH_URL = ${JSON.stringify(DD)};
   var PRODUCTS = [
 ${PRODUCTS.map((p) => "    " + jsonSafe(p)).join(",\n")}
   ];
+  var OPTIONS = ${jsonSafe(OPTIONS)};
   var NOTES = ${jsonSafe(NOTES, 2).replace(/\n/g, "\n  ")};
   var CATS = ${jsonSafe(CATS)};
   var ALIASES = ${jsonSafe(ALIASES)};

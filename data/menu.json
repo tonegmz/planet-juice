@@ -75,6 +75,11 @@
           "name": "Avocado Dew",
           "desc": "Avocado · Banana · Honey"
         }
+      ],
+      "groups": [
+        "milk",
+        "boost",
+        "preworkout"
       ]
     },
     {
@@ -179,6 +184,11 @@
           "desc": "Chocolate protein · Peanut butter",
           "stats": "400 cal · 40g protein"
         }
+      ],
+      "groups": [
+        "milk-protein",
+        "boost",
+        "preworkout"
       ]
     },
     {
@@ -215,6 +225,9 @@
           "name": "Paradise Juice Blend",
           "desc": "Pineapple · Mango"
         }
+      ],
+      "groups": [
+        "milk"
       ]
     },
     {
@@ -305,7 +318,8 @@
           "desc": "Beef kafta · Rice · Vegetables",
           "aliases": [
             "power-kafta"
-          ]
+          ],
+          "stats": "590 cal · 34g protein · 50g carbs · 27g fat"
         },
         {
           "id": "bowl-shrimp",
@@ -313,6 +327,52 @@
           "desc": "Shrimp skewers · Rice · Vegetables",
           "aliases": [
             "power-shrimp"
+          ],
+          "stats": "480 cal · 32g protein · 52g carbs · 14g fat"
+        }
+      ]
+    },
+    {
+      "name": "Meal Prep",
+      "note": "Ready-to-go meals made fresh for the week. Salads, wraps, a protein parfait, and our rice and veg bowls. Grilled chicken, steak and kafta bowls are under Power Bowls.",
+      "sizes": [
+        [
+          "Regular",
+          9.99
+        ]
+      ],
+      "items": [
+        {
+          "id": "meal-chicken-caesar",
+          "name": "Grilled Chicken Caesar Salad",
+          "desc": "Grilled chicken · Romaine · Parmesan · Croutons · Caesar dressing",
+          "stats": "420 cal · 42g protein · 14g carbs · 22g fat"
+        },
+        {
+          "id": "meal-chicken-burrito",
+          "name": "Grilled Chicken Lean Burrito",
+          "desc": "Grilled chicken · Rice · Black beans · Tomato · Avocado · Whole-wheat wrap",
+          "stats": "540 cal · 42g protein · 56g carbs · 15g fat"
+        },
+        {
+          "id": "meal-rice-wrap",
+          "name": "Rice Salad Wrap",
+          "desc": "Grilled chicken · Rice · Lettuce · Tomato · Cucumber · Carrot · Whole-wheat wrap",
+          "stats": "480 cal · 38g protein · 54g carbs · 12g fat"
+        },
+        {
+          "id": "meal-parfait",
+          "name": "Parfait Bowl",
+          "desc": "Low-fat vanilla Greek yogurt · Granola · Your choice of 2 fruits",
+          "stats": "380 cal · 20g protein · 62g carbs · 7g fat",
+          "groups": [
+            "parfait-fruit"
+          ],
+          "sizes": [
+            [
+              "Regular",
+              6.99
+            ]
           ]
         }
       ]
@@ -358,6 +418,10 @@
           "desc": "Caffeinated refresher",
           "stats": "120mg caffeine · Vitamins B, C, E"
         }
+      ],
+      "groups": [
+        "boost",
+        "preworkout"
       ]
     },
     {
@@ -427,6 +491,10 @@
           "desc": "Vitamin C · Ginger · Lemon · Mint · Honey",
           "stats": "Immunity boost"
         }
+      ],
+      "groups": [
+        "boost",
+        "preworkout"
       ]
     }
   ],
@@ -504,6 +572,164 @@
           "name": "Level 3 · Extreme",
           "img": "pre-level3"
         }
+      ]
+    }
+  },
+  "options": {
+    "milk": {
+      "label": "Milk",
+      "type": "one",
+      "choices": [
+        [
+          "house",
+          "Regular · as listed",
+          0
+        ],
+        [
+          "almond",
+          "Almond milk",
+          0.5
+        ],
+        [
+          "oat",
+          "Oat milk",
+          0.5
+        ]
+      ]
+    },
+    "milk-protein": {
+      "label": "Milk",
+      "type": "one",
+      "choices": [
+        [
+          "house",
+          "Regular · as listed",
+          0
+        ],
+        [
+          "almond",
+          "Almond milk",
+          0.5
+        ],
+        [
+          "oat",
+          "Oat milk",
+          0.5
+        ],
+        [
+          "coconut",
+          "Coconut milk",
+          0.5
+        ]
+      ]
+    },
+    "boost": {
+      "label": "Nutrition add-ons",
+      "type": "many",
+      "max": 4,
+      "choices": [
+        [
+          "fat-burner",
+          "Fat Burner",
+          1.99
+        ],
+        [
+          "caffeine",
+          "Caffeine",
+          1.99
+        ],
+        [
+          "recovery",
+          "Recovery",
+          1.99
+        ],
+        [
+          "immune",
+          "Immune",
+          1.99
+        ],
+        [
+          "vitamin-c",
+          "Vitamin C",
+          1.99
+        ],
+        [
+          "collagen",
+          "Collagen",
+          1.99
+        ],
+        [
+          "creatine",
+          "Creatine",
+          1.99
+        ],
+        [
+          "pump",
+          "Pump",
+          1.99
+        ],
+        [
+          "omega-3",
+          "Omega-3",
+          1.99
+        ]
+      ]
+    },
+    "preworkout": {
+      "label": "Pre-workout",
+      "type": "one",
+      "choices": [
+        [
+          "none",
+          "None",
+          0
+        ],
+        [
+          "level-1",
+          "Level 1 · Focus",
+          3.49
+        ],
+        [
+          "level-2",
+          "Level 2 · Intense",
+          3.49
+        ],
+        [
+          "level-3",
+          "Level 3 · Extreme",
+          3.49
+        ]
+      ]
+    },
+    "parfait-fruit": {
+      "label": "Choose 2 fruits",
+      "type": "pick",
+      "count": 2,
+      "choices": [
+        [
+          "strawberries",
+          "Strawberries",
+          0
+        ],
+        [
+          "bananas",
+          "Bananas",
+          0
+        ],
+        [
+          "blueberries",
+          "Blueberries",
+          0
+        ],
+        [
+          "kiwi",
+          "Kiwi",
+          0
+        ]
+      ],
+      "default": [
+        "strawberries",
+        "bananas"
       ]
     }
   }

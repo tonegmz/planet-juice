@@ -73,8 +73,48 @@ for (const cat of menu.categories) {
       cat: cat.name,
       sizes: sizes.map(([label, dollars]) => [label, Math.round(dollars * 100)]),
       clover: CLOVER[item.id] || null,
+      groups: item.groups || cat.groups || [],
     });
   }
 }
 
 export const BY_ID = new Map(CATALOG.map((p) => [p.id, p]));
+
+// Customization choices (milk swap, add-ons, parfait fruit). Prices are in cents; the browser
+// only sends choice ids like "milk:almond" and the server adds up the price itself.
+export const OPTIONS = Object.fromEntries(Object.entries(menu.options || {}).map(([id, g]) => [id, {
+  type: g.type, max: g.max || 0, count: g.count || 0, def: g.default || [],
+  choices: new Map(g.choices.map(([cid, name, dollars]) => [cid, { name, cents: Math.round(dollars * 100) }])),
+}]));
+
+// Checks the choices sent for one cart line against the groups that product allows.
+// Returns { names: [...], cents } or null when the line has no customizations.
+// Throws a plain Error (turned into a friendly message by the caller) for anything that doesn't fit.
+export function priceOptions(prod, raw) {
+  const picked = new Map(); // group -> [choice ids]
+  for (const entry of Array.isArray(raw) ? raw.slice(0, 20) : []) {
+    const [gid, cid] = String(entry).split(":");
+    const g = OPTIONS[gid];
+    if (!g || !prod.groups.includes(gid) || !g.choices.has(cid)) throw new Error("bad option");
+    const list = picked.get(gid) || [];
+    if (list.includes(cid)) throw new Error("duplicate option");
+    picked.set(gid, [...list, cid]);
+  }
+  const names = [];
+  let cents = 0;
+  for (const gid of prod.groups) {
+    const g = OPTIONS[gid];
+    let ids = picked.get(gid) || [];
+    if (g.type === "pick") ids = ids.length ? ids : g.def; // fruit: default pair when none sent
+    if (g.type === "pick" && ids.length !== g.count) throw new Error("wrong number of choices");
+    if (g.type === "one" && ids.length > 1) throw new Error("only one choice allowed");
+    if (g.type === "many" && g.max && ids.length > g.max) throw new Error("too many choices");
+    for (const cid of ids) {
+      const c = g.choices.get(cid);
+      if (g.type === "one" && c.cents === 0) continue; // the plain, as-listed choice
+      names.push(c.name);
+      cents += c.cents;
+    }
+  }
+  return names.length ? { names, cents } : null;
+}
