@@ -92,6 +92,12 @@ for (const [name, text] of [
   ...annual.map(([n, v]) => [`price-${n}`, `$${v}`]),
   ["price-faq", `Group classes are $${coach.groupClass} and 1-on-1 sessions start at $${coach.personalTraining}. Annual plans are ${annual.map(([n, v]) => `$${v} (${n})`).join(", ").replace(/, ([^,]*)$/, " and $1")} per year. Online coaching starts at $${coach.onlineMonthly} a month.`],
 ]) idx = region(idx, name, text, { inline: true });
+// Smoothie prices in the rotating top bar.
+const sizesOf = (name) => menu.categories.find((c) => c.name === name).sizes.map((s) => s[1]);
+const [s16, s24] = sizesOf("Smoothies"), [p16, p24] = sizesOf("Protein");
+const more = Math.round((p16 - s16) * 100) / 100;
+if (more !== Math.round((p24 - s24) * 100) / 100) throw new Error("data/menu.json: the top bar says protein smoothies cost the same amount more in both sizes");
+idx = region(idx, "banner-prices", `Smoothies from ${money(s16)} (16oz) or ${money(s24)} (24oz). Protein smoothies are $${Number.isInteger(more) ? more : more.toFixed(2)} more`, { inline: true });
 // FAQPage markup is generated from the visible FAQ so the two can never disagree
 const strip = (s) => s.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim();
 const faq = [...idx.matchAll(/<details[^>]*><summary>(.*?)<svg[\s\S]*?<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map((m) => [strip(m[1]), strip(m[2])]);
@@ -135,6 +141,10 @@ for (const [name, p] of Object.entries(pricing.mealPlans)) {
 for (const n of ["save-toggle", "save-card", "save-how"]) mp = region(mp, n, String(save), { inline: true });
 put("meal-plans.html", mp);
 
+let header = cur("header.js");
+header = region(header, "hours", `  var TZ = ${JSON.stringify(site.timezone)};\n  var HOURS = ${hoursJs()};`, { js: true });
+put("header.js", header);
+
 /* ================= shell shared by the generated pages (taken from meal-plans.html) ================= */
 const shell = cur("meal-plans.html");
 const between = (s, a, b) => { const i = s.indexOf(a); const j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error("shell marker missing: " + a); return s.slice(i, j + b.length); };
@@ -142,8 +152,7 @@ const style = between(shell, "<style>", "</style>");
 const sprite = between(shell, '<svg width="0"', "</svg>");
 const top = between(shell, '<div class="topbar"', "</header>").replace(/ aria-current="page"/g, "");
 const footer = between(shell, "<footer", "</footer>");
-const scripts = [...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-const navScript = "<script>" + scripts[scripts.length - 1] + "</script>";
+const navScript = '<script src="header.js"></script>';
 const fonts = shell.match(/<link rel="preconnect" href="https:\/\/fonts.googleapis.com">[\s\S]*?display=swap">/)[0];
 
 function page({ file, title, desc, canonical, robots, extraHead = "", css = "", main, extraScript = "" }) {

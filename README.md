@@ -12,6 +12,7 @@ Static site (no framework). Netlify deploys the repo root from `main`.
 | The free 7-day meal plan (menu items written as `[[item-id]]`) | `data/free-meal-plan.json` | `npm run build` |
 | Meal-plan and coaching prices (page, search markup and online charge) | `data/pricing.json` | `npm run build` |
 | Header, footer, navigation and icons | `index.html` (copied to every other page) | `npm run build` |
+| Open status, rotating banner, phone menu | `header.js` | `npm run build` |
 | Styles used across pages | `styles.css` (one-page rules stay in that page's `<style>`) | `npm run build` |
 | Coaching, packages, FAQ, testimonials (page copy) | `index.html`, `meal-plans.html` | `npm run check` |
 | Menu photos | `assets/` (name = item `id`, or set `"img"` in the JSON) | `npm run check` |

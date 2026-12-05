@@ -10,5 +10,3 @@ Decisions and account tasks are in `OWNER-TODO.md`.
 | Trust | "Certified Personal Trainer" has no named bio or credentials. Needs details from the owner. |
 | Trust | Testimonials are hard-coded. Do not add `Review` schema: Google does not accept a business's reviews of itself. |
 | Speed | Fonts load from Google Fonts. Self-hosting them removes a render-blocking outside dependency. |
-| Upkeep | The top banner's smoothie prices are typed by hand, not read from `data/menu.json`. |
-| Upkeep | The phone menu script is written separately in `index.html` and `meal-plans.html`. |
