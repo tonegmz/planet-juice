@@ -15,7 +15,7 @@ Static site (no framework). Netlify deploys the repo root from `main`.
 | Open status, rotating banner, phone menu | `header.js` | `npm run build` |
 | Styles used across pages | `styles.css` (one-page rules stay in that page's `<style>`) | `npm run build` |
 | Coaching, packages, FAQ, testimonials (page copy) | `index.html`, `meal-plans.html` | `npm run check` |
-| Menu photos | `assets/` (name = item `id`, or set `"img"` in the JSON) | `npm run check` |
+| Menu photos (when replacing one, use a new file name: browsers keep images for a week) | `assets/` (name = item `id`, or set `"img"` in the JSON) | `npm run check` |
 
 `npm run build` rewrites everything marked `GENERATED:` in `index.html` and `meal-plans.html` (menu data for the cart, hours table, footer hours, FAQ hours sentence, add-ons, business and FAQ schema) and regenerates `menu.html`, `build-your-own-acai-bowl.html`, `free-meal-plan.html` and `404.html`. Do not hand-edit inside those markers or those four files.
 

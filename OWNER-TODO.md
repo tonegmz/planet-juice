@@ -2,6 +2,11 @@
 
 Only things that need your accounts, decisions or real-world details. Updated 2026-12-05.
 
+## Check first
+These need a real order on `planetjuice.shop`. Stop at the payment page; there is no need to pay.
+- **Bowl order**: a Chicken Bowl pickup order should show $11.99 before tax.
+- **Weekly plan order**: the Build plan for one week should show $180 before tax.
+
 ## Pricing decisions
 - **Meal plan bowl price.** Plans work out to $12 a bowl ($11.25 monthly). Online power bowls are $11.99, so a weekly plan is a cent more per bowl, and açaí bowls that can be swapped in are $9.99. Change `data/pricing.json` or say what the plan adds.
 - **Coaching prices clash.** Online coaching is from $199 a month, but the top annual plan is $497 a year.
@@ -21,14 +26,14 @@ Only things that need your accounts, decisions or real-world details. Updated 20
 - **Netlify has two projects building this repository.** Find the one with `planetjuice.shop`; check the other before removing it.
 - **Netlify forms** (`free-call`, `meal-plan`): make sure each has an email notification.
 - **Clover token name**: the code reads `CLOVER_REST_TOKEN`; your local `.env` has `CLOVER_API_TOKEN`. Check which name Netlify uses.
-- **Clover items**: add the meal prep items and shrimp bowl to inventory, if you want them tracked there,, then add their IDs in `netlify/lib/catalog.mjs`. Extras (milk, add-ons, pre-workout) also aren't mapped to Clover modifiers; they appear in the item name.
+- **Clover items**: add the meal prep items and shrimp bowl to inventory, if you want them tracked there, then add their IDs in `netlify/lib/catalog.mjs`. Extras (milk, add-ons, pre-workout) also aren't mapped to Clover modifiers; they appear in the item name.
 - **Google Search Console**: verify `planetjuice.shop` and submit `sitemap.xml`. Import into Bing Webmaster Tools.
 - **Google Business Profile**: claim it (Smoothie shop, Juice shop, Personal trainer) with hours, photos, menu and website.
 - **Listings**: same name, address and phone on Yelp, Apple Business Connect, Bing Places, Facebook and DoorDash.
 - **Primary domain**: pick bare or `www` in Netlify and redirect the other. The site uses the bare domain.
 
 ## Send when you have it
-- A new Grilled Chicken Lean Burrito photo, if you have one. The old one was cut off and the bottom of the plate was retouched.
+- A new Grilled Chicken Lean Burrito photo, if you have one. The old one was cut off, so the bottom of the plate on the site is retouched.
 - Moses's certifications, experience, photo and short story (for a trainer bio).
 - Your Google review link, for a "Leave a review" button.
 - Before and after results, with written permission.

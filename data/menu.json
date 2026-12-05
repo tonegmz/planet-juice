@@ -351,6 +351,7 @@
         },
         {
           "id": "meal-chicken-burrito",
+          "img": "meal-chicken-burrito-v2",
           "name": "Grilled Chicken Lean Burrito",
           "desc": "Grilled chicken · Rice · Black beans · Tomato · Avocado · Whole-wheat wrap",
           "stats": "540 cal · 42g protein · 56g carbs · 15g fat"
