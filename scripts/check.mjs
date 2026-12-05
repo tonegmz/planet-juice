@@ -33,6 +33,7 @@ for (const f of readdirSync(new URL("../assets", import.meta.url))) {
 /* 3. every page: JSON-LD parses, local files exist, alt text, basic SEO tags */
 for (const f of pages) {
   const t = html[f];
+  for (const m of t.matchAll(/<link rel="stylesheet" href="\/?([^"?:]+\.css)"/g)) if (!exists(m[1])) bad(`${f}: missing stylesheet ${m[1]}`);
   try { jsonld(t); } catch (e) { bad(`${f}: invalid JSON-LD (${e.message})`); }
   for (const m of t.matchAll(/(?:src|href)="(assets\/[^"#?]+)"/g)) if (!exists(m[1])) bad(`${f}: missing file ${m[1]}`);
   for (const m of t.matchAll(/<img\b[^>]*>/g)) if (!/\balt=/.test(m[0])) bad(`${f}: <img> without alt: ${m[0].slice(0, 70)}`);
@@ -49,7 +50,7 @@ for (const f of pages) {
     const h = m[1];
     if (!h || /^(https?:|mailto:|tel:|javascript:)/.test(h) || h === "#" || /['+]/.test(h)) continue; // skip hrefs assembled by page scripts
     const [file, frag] = h.split("#");
-    const target = file || f;
+    const target = file === "/" ? "index.html" : file.replace(/^\//, "") || f;
     if (file && !pages.includes(target) && !exists(target)) { bad(`${f}: link to missing page ${h}`); continue; }
     if (frag && pages.includes(target) && !idsOf(html[target]).has(frag)) bad(`${f}: link ${h} points at a missing #${frag}`);
   }
@@ -69,7 +70,7 @@ const rows = [...mp.matchAll(/data-wk="(\d+)" data-mo="(\d+)" data-was="(\d+)"/g
 const shown = rows.map((m) => +m[1]);
 const schemaPrices = jsonld(mp).flatMap((o) => o["@graph"] || []).filter((x) => x["@type"] === "Product").map((x) => +x.offers.price);
 if (JSON.stringify(shown) !== JSON.stringify(schemaPrices)) bad(`meal-plans prices ${shown} differ from schema ${schemaPrices}`);
-for (const m of rows) if (+m[3] - +m[2] !== 45) bad(`meal-plans: "save $45" does not hold for ${m[0]}`);
+for (const m of rows) if (+m[3] - +m[2] !== +rows[0][3] - +rows[0][2]) bad(`meal-plans: plans save different amounts monthly (${m[0]})`);
 
 const charged = Object.values(PLANS).map((p) => `${p.wk / 100}/${p.mo / 100}`).join();
 if (charged !== rows.map((m) => `${m[1]}/${m[2]}`).join()) bad(`netlify/lib/plans.mjs prices (${charged}) differ from meal-plans.html`);

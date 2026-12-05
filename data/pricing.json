@@ -1,0 +1,15 @@
+{
+  "mealPlans": {
+    "Build": { "bowls": 15, "week": 180, "month": 675 },
+    "Balance": { "bowls": 10, "week": 120, "month": 435 },
+    "Lean": { "bowls": 8, "week": 96, "month": 339 }
+  },
+  "coaching": {
+    "personalTraining": 75,
+    "groupClass": 25,
+    "onlineMonthly": 199,
+    "customMealPlan": 75,
+    "nutritionConsult": 120,
+    "annual": { "Starter": 149, "Elite": 297, "Champion": 497 }
+  }
+}
