@@ -7,16 +7,17 @@
 //
 // Run `npm run build` after editing any of those (Netlify also runs it on every deploy).
 // It rewrites the regions marked  GENERATED:<name>  in index.html and meal-plans.html and
-// generates menu.html, build-your-own-acai-bowl.html, free-meal-plan.html and 404.html.
+// generates menu-data.js, menu.html, build-your-own-acai-bowl.html, free-meal-plan.html and 404.html.
 // `node scripts/build.mjs --check` writes nothing and fails if the files on disk are out of date.
 import { writeFileSync } from "node:fs";
 import {
-  read, json, esc, money, slug, site, menu, BASE, PRODUCTS, OPTIONS, CATS, NOTES, PRE_CATS, ALIASES,
+  read, json, esc, money, slug, site, menu, BASE, PRODUCTS, OPTIONS, BYO, CATS, NOTES, PRE_CATS, ALIASES,
   hoursJs, hoursTableRows, hoursSentence, footerHours, hoursSpec, imageSize, menuText,
 } from "./lib.mjs";
 const pricing = json("data/pricing.json");
 
 const CHECK = process.argv.includes("--check");
+import { choiceId } from "../netlify/lib/byo.mjs";
 const out = new Map();
 const cur = (f) => out.get(f) ?? read(f);
 const put = (f, s) => out.set(f, s);
@@ -63,7 +64,7 @@ ${PRODUCTS.map((p) => "    " + jsonSafe(p)).join(",\n")}
   var NOTES = ${jsonSafe(NOTES, 2).replace(/\n/g, "\n  ")};
   var CATS = ${jsonSafe(CATS)};
   var ALIASES = ${jsonSafe(ALIASES)};
-  var BYO = ${jsonSafe({ price: byo.price, free: byo.freeToppings, extra: byo.extraTopping, bases: byo.bases.map(byoBase) })};`;
+  var BYO = ${jsonSafe({ price: byo.price, free: byo.freeToppings, extra: byo.extraTopping, bases: byo.bases.map(byoBase), item: BYO.item })};`;
 
 const extrasHtml = (() => {
   const n = menu.addons.nutrition, p = menu.addons.preWorkout;
@@ -72,9 +73,10 @@ const extrasHtml = (() => {
       <div class="extra" id="extra-pre" data-cats="${[...PRE_CATS, "All"].join(",")}"><div class="extra-top"><h3>${esc(p.name)}</h3><b>${money(p.price)}</b></div><p>${esc(p.text)}</p><div class="extra-pics">${pics}</div></div>`;
 })();
 
+put("menu-data.js", `// Menu, prices, hours and links for the cart. Generated from data/*.json by npm run build. Do not edit.\n${dataJs.replace(/^  /gm, "")}\n`);
+
 let idx = cur("index.html");
 idx = region(idx, "business-jsonld", ld(business));
-idx = region(idx, "data", "  " + dataJs, { js: true });
 idx = region(idx, "hours-table", hoursTableRows());
 idx = region(idx, "hours-sentence", hoursSentence(), { inline: true });
 idx = region(idx, "footer-hours", footerHours(), { inline: true });
@@ -112,8 +114,10 @@ const fromHome = (re, what) => {
   if (!found) throw new Error("index.html: cannot find the " + what);
   return found[0].replace(/class="brand" href="#top"/g, 'class="brand" href="index.html"').replace(/href="#(?!i-|top")/g, 'href="index.html#');
 };
-const homeHeader = fromHome(/<div class="topbar"[\s\S]*?<\/header>/, "header")
-  .replace(/[ \t]*<button[^>]*id="cart-open"[\s\S]*?<\/button>\n/, "") // the cart only exists on the home page
+const cartHeader = fromHome(/<div class="topbar"[\s\S]*?<\/header>/, "header");
+const cartDrawer = [fromHome(/<div class="scrim"[\s\S]*?<\/aside>/, "cart drawer"), fromHome(/<div class="toast"[^>]*><\/div>/, "toast")].join("\n");
+const homeHeader = cartHeader
+  .replace(/[ \t]*<button[^>]*id="cart-open"[\s\S]*?<\/button>\n/, "") // no cart on the meal-plan pages: plans have their own checkout
   .replace(/<a href="meal-plans\.html">Meals<\/a>/g, '<a href="meal-plans.html" aria-current="page">Meals</a>');
 mp = region(mp, "sprite", fromHome(/<svg width="0"[\s\S]*?<\/svg>/, "icons"));
 mp = region(mp, "header", homeHeader);
@@ -155,7 +159,21 @@ const footer = between(shell, "<footer", "</footer>");
 const navScript = '<script src="header.js"></script>';
 const fonts = shell.match(/<link rel="preconnect" href="https:\/\/fonts.googleapis.com">[\s\S]*?display=swap">/)[0];
 
-function page({ file, title, desc, canonical, robots, extraHead = "", css = "", main, extraScript = "" }) {
+/* Cart scripts for pages that take orders: every .menu-item with data-id gets size, options and Add. */
+const orderScript = `<script src="menu-data.js"></script>
+<script src="cart.js"></script>
+<script>
+(function(){
+  PJ.$$(".menu-item[data-id]").forEach(function(el){
+    var p=PJ.find(el.dataset.id); if(!p||!p.sizes) return;
+    el.insertAdjacentHTML("beforeend",'<div class="order">'+PJ.controls(p)+'</div>'); el.classList.add("can-order");
+  });
+  PJ.bind(document.querySelector("main"));
+})();
+</script>
+<script src="referral.js"></script>`;
+
+function page({ file, title, desc, canonical, robots, extraHead = "", css = "", main, extraScript = "", orders = false }) {
   const og = canonical
     ? `<link rel="canonical" href="${canonical}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${site.name}"><meta property="og:locale" content="en_US">
@@ -181,13 +199,13 @@ ${style.replace("</style>", css + "\n</style>")}
 </head>
 <body id="top">
 ${sprite}
-${top}
+${orders ? cartHeader.replace(/ aria-current="page"/g, "") : top}
 <main>
 ${main}
 </main>
-${footer}
+${footer}${orders ? "\n" + cartDrawer : ""}
 ${navScript}
-${extraScript}
+${orders ? orderScript + "\n" : ""}${extraScript}
 </body>
 </html>
 `);
@@ -196,15 +214,22 @@ const crumbs = (name, url) => ({ "@context": "https://schema.org", "@type": "Bre
 const priceText = (p) => (p.sizes ? p.sizes.map((s) => `${s[0]} ${money(s[1])}`).join(" · ") : "Price in store");
 const itemCard = (p, { price = true } = {}) => {
   const { w, h } = dims(p.img);
-  return `<article class="menu-item"><img src="${p.img}" alt="${esc(p.name)}" width="${w}" height="${h}" loading="lazy"><div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${p.stats ? `<p class="macros">${esc(p.stats)}</p>` : ""}${price ? `<p class="price">${esc(priceText(p))}</p>` : ""}</div></article>`;
+  return `<article class="menu-item" data-id="${p.id}"><img src="${p.img}" alt="${esc(p.name)}" width="${w}" height="${h}" loading="lazy"><div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${p.stats ? `<p class="macros">${esc(p.stats)}</p>` : ""}${price ? `<p class="price">${esc(priceText(p))}</p>` : ""}</div></article>`;
 };
+
+const orderCss = `
+.menu-item.can-order{flex-wrap:wrap;align-content:flex-start}
+.menu-item.can-order>div{flex:1;min-width:0}
+.menu-item.can-order>div>.price{display:none}
+.menu-item.can-order>.order{flex:0 0 100%;display:flex;flex-direction:column;margin-top:auto}
+.order .prod-foot{margin-top:10px}`;
 
 /* ================= menu.html ================= */
 let menuSections = "";
 const menuLd = [];
 for (const c of menu.categories) {
   const items = PRODUCTS.filter((p) => p.cat === c.name);
-  menuSections += `<section class="menu-cat" id="${slug(c.name)}"><h2 class="h-display">${esc(c.name)}</h2><p class="lead">${esc(NOTES[c.name] || "Prices for this part of the menu are in store and on DoorDash.")}</p>${c.name === "Açaí Bowls" ? `<a class="menu-byo" href="build-your-own-acai-bowl.html#build"><b>Build Your Own Açaí Bowl · ${money(byo.price)}</b><span>Choose a base and up to ${byo.freeToppings} free toppings. Build yours →</span></a>` : ""}<div class="menu-grid">${items.map((p) => itemCard(p)).join("")}</div></section>`;
+  menuSections += `<section class="menu-cat" id="${slug(c.name)}"><h2 class="h-display">${esc(c.name)}</h2><p class="lead">${esc(NOTES[c.name] || "Prices for this part of the menu are in store.")}</p>${c.name === "Açaí Bowls" ? `<a class="menu-byo" href="build-your-own-acai-bowl.html#build"><b>Build Your Own Açaí Bowl · ${money(byo.price)}</b><span>Choose a base and up to ${byo.freeToppings} free toppings. Build yours →</span></a>` : ""}<div class="menu-grid">${items.map((p) => itemCard(p)).join("")}</div></section>`;
   menuLd.push({
     "@type": "MenuSection", name: c.name,
     hasMenuItem: items.map((p) => ({
@@ -245,16 +270,16 @@ page({
   desc: "The full Planet Juice menu in Southgate, MI: real-fruit smoothies, protein shakes, açaí bowls, power bowls, refreshers, coffee and wellness shots, with prices.",
   canonical: BASE + "menu.html",
   extraHead: ld({ "@context": "https://schema.org", "@type": "Menu", "@id": BASE + "menu.html#menu", url: BASE + "menu.html", name: "Planet Juice menu", inLanguage: "en-US", hasMenuSection: menuLd }) + "\n" + ld(crumbs("Menu", BASE + "menu.html")),
-  css: menuCss,
+  css: menuCss + orderCss,
+  orders: true,
   main: `<section class="section menu-hero mist"><div class="wrap">
 <p class="eyebrow">Smoothie bar · ${site.address.city}, ${site.address.region}</p>
 <h1 class="h-display">Our full menu</h1>
-<p class="lead">Real-fruit smoothies, protein shakes, açaí bowls, power bowls, refreshers and coffee at ${site.address.street} in Southgate, Michigan. Order for pickup on our site, at the counter or by phone. Delivery is available through DoorDash.</p>
+<p class="lead">Real-fruit smoothies, protein shakes, açaí bowls, power bowls, refreshers and coffee at ${site.address.street} in Southgate, Michigan. Add items below and pay online for pickup, or order at the counter or by phone.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
-<a class="btn btn-purple btn-lg" href="index.html#menu">Order for pickup</a>
+<a class="btn btn-purple btn-lg" href="menu.html#smoothies">Start your order</a>
 <a class="btn btn-line btn-lg" href="tel:${TEL}">Call ${PHONE}</a></div>
 <nav class="menu-chips" aria-label="Menu categories">${chips}</nav>
-<p class="lead" style="font-size:14px">Want it delivered? Add items to your cart and choose Delivery. Delivery areas, prices and hours on DoorDash may differ from the shop.</p>
 </div></section>
 <div class="wrap">${menuSections}</div>`,
 });
@@ -262,9 +287,9 @@ page({
 /* ================= build-your-own-acai-bowl.html ================= */
 const bases = byo.bases.map((b, i) => {
   const src = byoBase(b), { w, h } = dims(src);
-  return `<label class="opt base"><input type="radio" name="base" value="${esc(b.name)}"${i === 0 ? " checked" : ""}><img src="${src}" alt="" width="${w}" height="${h}" loading="lazy"><span>${esc(b.name)}</span></label>`;
+  return `<label class="opt base"><input type="radio" name="base" value="${esc(b.name)}" data-c="${choiceId(b.name)}"${i === 0 ? " checked" : ""}><img src="${src}" alt="" width="${w}" height="${h}" loading="lazy"><span>${esc(b.name)}</span></label>`;
 }).join("");
-const toppingsHtml = Object.entries(byo.toppings).map(([g, list]) => `<fieldset class="tgroup"><legend>${esc(g)}</legend>${list.map((t) => `<label class="opt top"><input type="checkbox" name="topping" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}</fieldset>`).join("");
+const toppingsHtml = Object.entries(byo.toppings).map(([g, list]) => `<fieldset class="tgroup"><legend>${esc(g)}</legend>${list.map((t) => `<label class="opt top"><input type="checkbox" name="topping" value="${esc(t)}" data-c="${choiceId(t)}"><span>${esc(t)}</span></label>`).join("")}</fieldset>`).join("");
 const signature = PRODUCTS.filter((p) => p.cat === "Açaí Bowls");
 const byoCss = `
 .byo-focus{background:var(--purple);color:#fff;padding-block:clamp(44px,6vw,80px);scroll-margin-top:84px}
@@ -304,19 +329,19 @@ const byoCss = `
 const byoJs = `<script>
 (function(){
   var P=${byo.price},FREE=${byo.freeToppings},EX=${byo.extraTopping};
-  var tot=document.getElementById("tot"),note=document.getElementById("note"),copy=document.getElementById("copy"),msg=document.getElementById("copymsg");
+  var tot=document.getElementById("tot"),note=document.getElementById("note"),add=document.getElementById("byo-add");
+  function checked(name){return [].slice.call(document.querySelectorAll("input[name="+name+"]:checked"))}
   function state(){
-    var b=document.querySelector("input[name=base]:checked"), t=[].slice.call(document.querySelectorAll("input[name=topping]:checked")).map(function(x){return x.value});
-    var extra=Math.max(0,t.length-FREE), price=P+extra*EX;
-    tot.textContent="$"+price.toFixed(2);
+    var b=checked("base")[0], t=checked("topping");
+    var extra=Math.max(0,t.length-FREE);
+    tot.textContent="$"+(P+extra*EX).toFixed(2);
     note.textContent=(b?b.value:"Pick a base")+" · "+t.length+" topping"+(t.length===1?"":"s")+(t.length<=FREE?" ("+(FREE-t.length)+" free left)":" ("+extra+" extra at $"+EX.toFixed(2)+")");
-    return {base:b?b.value:"",toppings:t,price:price};
   }
   document.addEventListener("change",state); state();
-  copy.addEventListener("click",function(){
-    var s=state(), text="Build-your-own açaí bowl: "+s.base+" base"+(s.toppings.length?" with "+s.toppings.join(", "):"")+" ("+tot.textContent+")";
-    function done(m){msg.textContent=m}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done("Copied. Paste it into the DoorDash notes or read it to us on the phone.")},function(){done(text)})}else{done(text)}
+  add.addEventListener("click",function(e){
+    var b=checked("base")[0]; if(!b) return;
+    var ids=["byo-base:"+b.dataset.c].concat(checked("topping").map(function(x){return "byo-topping:"+x.dataset.c}));
+    PJ.add(BYO.item,0,PJ.optInfo(BYO.item,ids)); PJ.open(e);
   });
 })();
 </script>`;
@@ -327,20 +352,20 @@ page({
   desc: `Build your own açaí bowl at Planet Juice in Southgate, MI: choose a ${byo.bases.map((b) => b.name.toLowerCase()).slice(0, -1).join(", ")} or ${byo.bases[byo.bases.length - 1].name.toLowerCase()} base and up to ${byo.freeToppings} free toppings for ${money(byo.price)}.`,
   canonical: byoUrl,
   extraHead: ld({ "@context": "https://schema.org", "@type": "MenuItem", "@id": byoUrl + "#bowl", name: "Build Your Own Açaí Bowl", description: `Choose a base (${byo.bases.map((b) => b.name).join(", ")}) and up to ${byo.freeToppings} free toppings. Extra toppings ${money(byo.extraTopping)} each.`, image: BASE + signature[1].img, offers: { "@type": "Offer", price: byo.price.toFixed(2), priceCurrency: "USD" } }) + "\n" + ld(crumbs("Build Your Own Açaí Bowl", byoUrl)),
-  css: byoCss, extraScript: byoJs,
+  css: byoCss + orderCss, extraScript: byoJs, orders: true,
   main: `<section class="byo-focus" id="build"><div class="wrap">
 <p class="eyebrow">Açaí bar · ${site.address.city}, ${site.address.region}</p>
 <h1 class="h-display">Build your own açaí bowl</h1>
-<p class="lead">Pick a base, add up to ${byo.freeToppings} toppings free, and it's ${money(byo.price)} at the counter on Eureka Road. Extra toppings are ${money(byo.extraTopping)} each.</p>
+<p class="lead">Pick a base, add up to ${byo.freeToppings} toppings free, and it's ${money(byo.price)}. Extra toppings are ${money(byo.extraTopping)} each. Pay online and pick up on Eureka Road, or order at the counter.</p>
 <div class="byo-step"><h2><b>1</b>Choose a base</h2><p class="lead">Pick one.</p><div class="byo-grid" role="radiogroup" aria-label="Base">${bases}</div></div>
 <div class="byo-step"><h2><b>2</b>Choose your toppings</h2><p class="lead">Up to ${byo.freeToppings} free toppings. Extra toppings ${money(byo.extraTopping)} each.</p><div class="tgroups">${toppingsHtml}</div></div>
 <div class="byo-sum" id="sum"><div><p class="tot" id="tot">${money(byo.price)}</p><small id="note"></small></div>
-<div class="btns"><button class="btn btn-white" type="button" id="copy">Copy my bowl</button><a class="btn" style="background:#fff;color:var(--purple)" href="${DD}" target="_blank" rel="noopener">Order on DoorDash</a></div></div>
-<p class="byo-fine" id="copymsg" role="status">The builder shows your price. Order at the counter, call us, or paste your bowl into the notes when you order on DoorDash. Delivery prices on DoorDash may differ from the shop.</p>
+<div class="btns"><button class="btn btn-white" type="button" id="byo-add">Add to cart</button></div></div>
+<p class="byo-fine">Add your bowl to the cart, then pay online and pick it up at ${site.address.street}.</p>
 </div></section>
 <section class="byo-more"><div class="wrap">
 <h2>Or choose one of our options</h2><p class="lead" style="margin-top:6px">Every signature açaí bowl is ${money(byo.price)}.</p><div class="menu-grid">${signature.map((p) => itemCard(p, { price: false })).join("")}</div>
-<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px"><a class="btn btn-purple btn-lg" href="${DD}" target="_blank" rel="noopener">Order on DoorDash</a><a class="btn btn-line btn-lg" href="tel:${TEL}">Call ${PHONE}</a><a class="btn btn-line btn-lg" href="menu.html">See the full menu</a></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px"><a class="btn btn-line btn-lg" href="tel:${TEL}">Call ${PHONE}</a><a class="btn btn-line btn-lg" href="menu.html">See the full menu</a></div>
 </div></section>`,
 });
 

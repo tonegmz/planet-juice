@@ -16,7 +16,7 @@ function checkPickup(pickup, now) {
   const [open, close] = HOURS[now.day].map((h) => h * 60);
   const lastOrder = close - 15;
   if (now.minutes < open - 60 || now.minutes >= lastOrder) {
-    throw new HttpError("Online ordering is closed right now. Order on DoorDash or come by during store hours.");
+    throw new HttpError("Online ordering is closed right now. Please come by during store hours.");
   }
   if (pickup === "ASAP") {
     if (now.minutes < open) throw new HttpError("We're not open yet. Please pick a time after we open.");

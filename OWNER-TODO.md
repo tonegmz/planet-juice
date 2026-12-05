@@ -6,6 +6,7 @@ Only things that need your accounts, decisions or real-world details. Updated 20
 These need a real order on `planetjuice.shop`. Stop at the payment page; there is no need to pay.
 - **Bowl order**: a Chicken Bowl pickup order should show $11.99 before tax.
 - **Weekly plan order**: the Build plan for one week should show $180 before tax.
+- **Build-your-own bowl**: order one with six toppings. It should show $11.49 before tax, with every topping listed in Clover.
 
 ## Pricing decisions
 - **Meal plan bowl price.** Plans work out to $12 a bowl ($11.25 monthly). Online power bowls are $11.99, so a weekly plan is a cent more per bowl, and açaí bowls that can be swapped in are $9.99. Change `data/pricing.json` or say what the plan adds.

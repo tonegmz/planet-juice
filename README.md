@@ -13,11 +13,12 @@ Static site (no framework). Netlify deploys the repo root from `main`.
 | Meal-plan and coaching prices (page, search markup and online charge) | `data/pricing.json` | `npm run build` |
 | Header, footer, navigation and icons | `index.html` (copied to every other page) | `npm run build` |
 | Open status, rotating banner, phone menu | `header.js` | `npm run build` |
+| Cart, pickup checkout and item options (home, menu, build-your-own) | `cart.js`; the drawer markup is in `index.html` | `npm run build`, `npm test` |
 | Styles used across pages | `styles.css` (one-page rules stay in that page's `<style>`) | `npm run build` |
 | Coaching, packages, FAQ, testimonials (page copy) | `index.html`, `meal-plans.html` | `npm run check` |
 | Menu photos (when replacing one, use a new file name: browsers keep images for a week) | `assets/` (name = item `id`, or set `"img"` in the JSON) | `npm run check` |
 
-`npm run build` rewrites everything marked `GENERATED:` in `index.html` and `meal-plans.html` (menu data for the cart, hours table, footer hours, FAQ hours sentence, add-ons, business and FAQ schema) and regenerates `menu.html`, `build-your-own-acai-bowl.html`, `free-meal-plan.html` and `404.html`. Do not hand-edit inside those markers or those four files.
+`npm run build` rewrites everything marked `GENERATED:` in `index.html` and `meal-plans.html` (hours table, footer hours, FAQ hours sentence, add-ons, business and FAQ schema) and regenerates `menu-data.js` (menu data for the cart), `menu.html`, `build-your-own-acai-bowl.html`, `free-meal-plan.html` and `404.html`. Do not hand-edit inside those markers or those generated files.
 
 `npm run check` fails if: generated files are stale, the free meal plan names an item that isn't on the menu, a menu photo is missing or unused, a link or `#anchor` is broken, an image has no alt text, phone/address/DoorDash differ anywhere, meal-plan prices disagree with their schema, or the sitemap is wrong.
 
@@ -27,7 +28,9 @@ Netlify runs both on every deploy (`netlify.toml`). If they fail the deploy fail
 
 ```
 data/site.json ──► business schema, hours badge + table, footer hours, FAQ hours
-data/menu.json ──► cart + menu on index.html ──► menu.html
+data/menu.json ──► menu-data.js ──► cart.js on index.html, menu.html, build-your-own
+              ──► menu.html (the printed menu)
+              ──► netlify/lib/catalog.mjs (what /api/order will charge)
               └──► build-your-own-acai-bowl.html (bases, toppings, price, signature bowls)
               └──► add-ons row (Pre-Workout shows only under its drink categories)
 forms (Netlify) ──► free-call: consultation requests    meal-plan: signup ──► free-meal-plan.html

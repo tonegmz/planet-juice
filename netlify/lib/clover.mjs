@@ -107,6 +107,24 @@ function priceLine(prod, [size, catalogCents], qty, lv) {
   return { kind: "custom", label, qty, size, cents: catalogCents };
 }
 
+const LABEL_MAX = 120;
+
+// Customized items go to the POS as a custom line: base price from Clover plus the extras. Choices
+// too long for one line name (a loaded build-your-own bowl) continue on further lines, so the
+// kitchen never gets a cut-off list. The extras' price moves to the second line.
+function customLines(line, { names, cents }) {
+  const chunks = [`${line.label} +`];
+  const more = `More for ${names[0]} bowl:`;
+  names.forEach((name, n) => {
+    const sep = chunks.at(-1).endsWith("+") || chunks.at(-1).endsWith(":") ? " " : ", ";
+    if ((chunks.at(-1) + sep + name).length <= LABEL_MAX) chunks[chunks.length - 1] += sep + name;
+    else chunks.push(`${more} ${name}`);
+  });
+  const one = { kind: "custom", qty: line.qty, size: line.size };
+  if (chunks.length === 1 || !cents) return [{ ...one, label: chunks.join(" ").slice(0, LABEL_MAX), cents: line.cents + cents }];
+  return chunks.map((label, n) => ({ ...one, label, cents: n === 0 ? line.cents : n === 1 ? cents : 0 }));
+}
+
 // Turns what the browser sent into priced lines. Prices come from Clover or the catalog, never the browser.
 export async function resolveCart(rawItems) {
   if (!Array.isArray(rawItems) || rawItems.length === 0) throw new HttpError("Your cart is empty.");
@@ -124,8 +142,7 @@ export async function resolveCart(rawItems) {
     const line = priceLine(prod, sizeDef, qty, lv);
     let extras = null;
     try { extras = priceOptions(prod, it?.opts); } catch { throw new HttpError("One of your drink or meal choices is no longer available. Please refresh the page."); }
-    // Customized items go to the POS as one custom line: base price from Clover plus the extras.
-    lines.push(extras ? { kind: "custom", label: `${line.label} + ${extras.names.join(", ")}`.slice(0, 120), qty, size: line.size, cents: line.cents + extras.cents } : line);
+    lines.push(...(extras ? customLines(line, extras) : [line]));
   }
   if (count > MAX_ITEMS) throw new HttpError(`For orders over ${MAX_ITEMS} items, please call us at ${PHONE}.`);
   return { lines, live: lv };

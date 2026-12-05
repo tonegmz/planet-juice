@@ -149,3 +149,29 @@ test("power bowls charge the website's online price, not Clover's in-store price
   const lines = calls.find((c) => c.path === "/invoicingcheckoutservice/v1/checkouts").body.shoppingCart.lineItems;
   assert.deepEqual(lines.map((l) => l.price), [1199, 1199, 1199, 699]);
 });
+
+const checkoutLines = () => calls.find((c) => c.path === "/invoicingcheckoutservice/v1/checkouts").body.shoppingCart.lineItems;
+const byoLine = (opts) => ({ mode: "online", name: "Jane Doe", phone: "734-555-0100", pickup: "ASAP", items: [{ id: "byo-acai", size: "Regular", qty: 1, opts }] });
+const allToppings = ["blueberries", "bananas", "strawberries", "kiwi", "peanut-butter", "granola", "chia-seeds", "greek-yogurt", "nutella", "honey", "coco-flakes"].map((t) => `byo-topping:${t}`);
+
+test("build-your-own bowl: four toppings are free, extras are charged", async () => {
+  const res = await post(byoLine(["byo-base:ube", ...allToppings.slice(0, 6)]));
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).subtotal, 11.49); // 9.99 + 2 x 0.75
+  assert.deepEqual(checkoutLines().map((l) => l.name), ["Build Your Own Açaí Bowl + Ube base, Blueberries, Bananas, Strawberries, Kiwi, Peanut butter, Granola"]);
+});
+
+test("build-your-own bowl: a long topping list is continued, never cut off", async () => {
+  const res = await post(byoLine(["byo-base:blue-spirulina", ...allToppings]));
+  assert.equal((await res.json()).subtotal, 15.24); // 9.99 + 7 x 0.75
+  const lines = checkoutLines();
+  assert.ok(lines.length > 1 && lines.every((l) => l.name.length <= 120));
+  const text = lines.map((l) => l.name).join(" ");
+  for (const t of ["Blueberries", "Greek yogurt", "Nutella", "Honey", "Coco flakes"]) assert.ok(text.includes(t), t);
+  assert.equal(lines.reduce((a, l) => a + l.price * l.unitQty, 0), 1524);
+});
+
+test("build-your-own bowl rejects two bases or an unknown topping", async () => {
+  assert.equal((await post(byoLine(["byo-base:ube", "byo-base:mango"]))).status, 400);
+  assert.equal((await post(byoLine(["byo-topping:gold-leaf"]))).status, 400);
+});

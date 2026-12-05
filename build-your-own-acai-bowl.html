@@ -165,6 +165,11 @@
 .menu-item h3{margin:0 0 4px;font:700 17px/1.2 var(--body)}.menu-item p{margin:0 0 4px;color:var(--muted);font-size:14px}
 .menu-item .price{color:var(--ink);font-weight:700}
 .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
+.menu-item.can-order{flex-wrap:wrap;align-content:flex-start}
+.menu-item.can-order>div{flex:1;min-width:0}
+.menu-item.can-order>div>.price{display:none}
+.menu-item.can-order>.order{flex:0 0 100%;display:flex;flex-direction:column;margin-top:auto}
+.order .prod-foot{margin-top:10px}
 </style>
 </head>
 <body id="top">
@@ -205,6 +210,7 @@
       <a href="index.html#menu">Menu</a><a href="meal-plans.html">Meals</a><a href="index.html#about">About</a><a href="index.html#services">Coaching</a><a href="index.html#results">Results</a><a href="index.html#packages">Pricing</a><a href="index.html#visit">Visit</a>
     </nav>
     <div class="hdr-actions">
+      <button class="icon-btn" type="button" id="cart-open" aria-label="Open cart"><svg class="ico"><use href="#i-bag"/></svg><span class="cart-count" data-n="0" id="cart-count">0</span></button>
       <a class="btn btn-line" href="index.html#book">Book Free Consultation</a>
       <a class="btn btn-purple" href="index.html#menu">Order Now</a>
       <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu"><svg class="ico"><use href="#i-menu"/></svg></button>
@@ -221,16 +227,16 @@
 <section class="byo-focus" id="build"><div class="wrap">
 <p class="eyebrow">Açaí bar · Southgate, MI</p>
 <h1 class="h-display">Build your own açaí bowl</h1>
-<p class="lead">Pick a base, add up to 4 toppings free, and it's $9.99 at the counter on Eureka Road. Extra toppings are $0.75 each.</p>
-<div class="byo-step"><h2><b>1</b>Choose a base</h2><p class="lead">Pick one.</p><div class="byo-grid" role="radiogroup" aria-label="Base"><label class="opt base"><input type="radio" name="base" value="Organic Açaí" checked><img src="assets/base-acai.webp" alt="" width="256" height="260" loading="lazy"><span>Organic Açaí</span></label><label class="opt base"><input type="radio" name="base" value="Dragonfruit"><img src="assets/base-pitaya.webp" alt="" width="260" height="258" loading="lazy"><span>Dragonfruit</span></label><label class="opt base"><input type="radio" name="base" value="Ube"><img src="assets/base-ube.webp" alt="" width="258" height="260" loading="lazy"><span>Ube</span></label><label class="opt base"><input type="radio" name="base" value="Blue Spirulina"><img src="assets/base-spirulina.webp" alt="" width="260" height="252" loading="lazy"><span>Blue Spirulina</span></label><label class="opt base"><input type="radio" name="base" value="Mango"><img src="assets/base-mango.webp" alt="" width="248" height="260" loading="lazy"><span>Mango</span></label><label class="opt base"><input type="radio" name="base" value="Coconut"><img src="assets/base-coconut.webp" alt="" width="260" height="258" loading="lazy"><span>Coconut</span></label></div></div>
-<div class="byo-step"><h2><b>2</b>Choose your toppings</h2><p class="lead">Up to 4 free toppings. Extra toppings $0.75 each.</p><div class="tgroups"><fieldset class="tgroup"><legend>Fruits</legend><label class="opt top"><input type="checkbox" name="topping" value="Blueberries"><span>Blueberries</span></label><label class="opt top"><input type="checkbox" name="topping" value="Bananas"><span>Bananas</span></label><label class="opt top"><input type="checkbox" name="topping" value="Strawberries"><span>Strawberries</span></label><label class="opt top"><input type="checkbox" name="topping" value="Kiwi"><span>Kiwi</span></label></fieldset><fieldset class="tgroup"><legend>Power</legend><label class="opt top"><input type="checkbox" name="topping" value="Peanut butter"><span>Peanut butter</span></label><label class="opt top"><input type="checkbox" name="topping" value="Granola"><span>Granola</span></label><label class="opt top"><input type="checkbox" name="topping" value="Chia seeds"><span>Chia seeds</span></label><label class="opt top"><input type="checkbox" name="topping" value="Greek yogurt"><span>Greek yogurt</span></label></fieldset><fieldset class="tgroup"><legend>Extras</legend><label class="opt top"><input type="checkbox" name="topping" value="Nutella"><span>Nutella</span></label><label class="opt top"><input type="checkbox" name="topping" value="Honey"><span>Honey</span></label><label class="opt top"><input type="checkbox" name="topping" value="Coco flakes"><span>Coco flakes</span></label></fieldset></div></div>
+<p class="lead">Pick a base, add up to 4 toppings free, and it's $9.99. Extra toppings are $0.75 each. Pay online and pick up on Eureka Road, or order at the counter.</p>
+<div class="byo-step"><h2><b>1</b>Choose a base</h2><p class="lead">Pick one.</p><div class="byo-grid" role="radiogroup" aria-label="Base"><label class="opt base"><input type="radio" name="base" value="Organic Açaí" data-c="organic-acai" checked><img src="assets/base-acai.webp" alt="" width="256" height="260" loading="lazy"><span>Organic Açaí</span></label><label class="opt base"><input type="radio" name="base" value="Dragonfruit" data-c="dragonfruit"><img src="assets/base-pitaya.webp" alt="" width="260" height="258" loading="lazy"><span>Dragonfruit</span></label><label class="opt base"><input type="radio" name="base" value="Ube" data-c="ube"><img src="assets/base-ube.webp" alt="" width="258" height="260" loading="lazy"><span>Ube</span></label><label class="opt base"><input type="radio" name="base" value="Blue Spirulina" data-c="blue-spirulina"><img src="assets/base-spirulina.webp" alt="" width="260" height="252" loading="lazy"><span>Blue Spirulina</span></label><label class="opt base"><input type="radio" name="base" value="Mango" data-c="mango"><img src="assets/base-mango.webp" alt="" width="248" height="260" loading="lazy"><span>Mango</span></label><label class="opt base"><input type="radio" name="base" value="Coconut" data-c="coconut"><img src="assets/base-coconut.webp" alt="" width="260" height="258" loading="lazy"><span>Coconut</span></label></div></div>
+<div class="byo-step"><h2><b>2</b>Choose your toppings</h2><p class="lead">Up to 4 free toppings. Extra toppings $0.75 each.</p><div class="tgroups"><fieldset class="tgroup"><legend>Fruits</legend><label class="opt top"><input type="checkbox" name="topping" value="Blueberries" data-c="blueberries"><span>Blueberries</span></label><label class="opt top"><input type="checkbox" name="topping" value="Bananas" data-c="bananas"><span>Bananas</span></label><label class="opt top"><input type="checkbox" name="topping" value="Strawberries" data-c="strawberries"><span>Strawberries</span></label><label class="opt top"><input type="checkbox" name="topping" value="Kiwi" data-c="kiwi"><span>Kiwi</span></label></fieldset><fieldset class="tgroup"><legend>Power</legend><label class="opt top"><input type="checkbox" name="topping" value="Peanut butter" data-c="peanut-butter"><span>Peanut butter</span></label><label class="opt top"><input type="checkbox" name="topping" value="Granola" data-c="granola"><span>Granola</span></label><label class="opt top"><input type="checkbox" name="topping" value="Chia seeds" data-c="chia-seeds"><span>Chia seeds</span></label><label class="opt top"><input type="checkbox" name="topping" value="Greek yogurt" data-c="greek-yogurt"><span>Greek yogurt</span></label></fieldset><fieldset class="tgroup"><legend>Extras</legend><label class="opt top"><input type="checkbox" name="topping" value="Nutella" data-c="nutella"><span>Nutella</span></label><label class="opt top"><input type="checkbox" name="topping" value="Honey" data-c="honey"><span>Honey</span></label><label class="opt top"><input type="checkbox" name="topping" value="Coco flakes" data-c="coco-flakes"><span>Coco flakes</span></label></fieldset></div></div>
 <div class="byo-sum" id="sum"><div><p class="tot" id="tot">$9.99</p><small id="note"></small></div>
-<div class="btns"><button class="btn btn-white" type="button" id="copy">Copy my bowl</button><a class="btn" style="background:#fff;color:var(--purple)" href="https://www.doordash.com/store/planet-juice-southgate-30234389/39308575/" target="_blank" rel="noopener">Order on DoorDash</a></div></div>
-<p class="byo-fine" id="copymsg" role="status">The builder shows your price. Order at the counter, call us, or paste your bowl into the notes when you order on DoorDash. Delivery prices on DoorDash may differ from the shop.</p>
+<div class="btns"><button class="btn btn-white" type="button" id="byo-add">Add to cart</button></div></div>
+<p class="byo-fine">Add your bowl to the cart, then pay online and pick it up at 13615 Eureka Rd.</p>
 </div></section>
 <section class="byo-more"><div class="wrap">
-<h2>Or choose one of our options</h2><p class="lead" style="margin-top:6px">Every signature açaí bowl is $9.99.</p><div class="menu-grid"><article class="menu-item"><img src="assets/bowl-very-berry.webp" alt="Very Berry" width="144" height="119" loading="lazy"><div><h3>Very Berry</h3><p>Strawberry · Blueberry · Granola · Honey</p></div></article><article class="menu-item"><img src="assets/bowl-planet-acai.webp" alt="Planet Açaí" width="151" height="120" loading="lazy"><div><h3>Planet Açaí</h3><p>Strawberry · Banana · Granola · Honey</p></div></article><article class="menu-item"><img src="assets/bowl-nutella.webp" alt="Nutella Bowl" width="148" height="120" loading="lazy"><div><h3>Nutella Bowl</h3><p>Strawberry · Banana · Nutella · Granola</p></div></article><article class="menu-item"><img src="assets/bowl-peanut-butter.webp" alt="Peanut Butter" width="400" height="328" loading="lazy"><div><h3>Peanut Butter</h3><p>Banana · Blueberry · Granola · Honey</p></div></article></div>
-<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px"><a class="btn btn-purple btn-lg" href="https://www.doordash.com/store/planet-juice-southgate-30234389/39308575/" target="_blank" rel="noopener">Order on DoorDash</a><a class="btn btn-line btn-lg" href="tel:+17344442819">Call (734) 444-2819</a><a class="btn btn-line btn-lg" href="menu.html">See the full menu</a></div>
+<h2>Or choose one of our options</h2><p class="lead" style="margin-top:6px">Every signature açaí bowl is $9.99.</p><div class="menu-grid"><article class="menu-item" data-id="bowl-very-berry"><img src="assets/bowl-very-berry.webp" alt="Very Berry" width="144" height="119" loading="lazy"><div><h3>Very Berry</h3><p>Strawberry · Blueberry · Granola · Honey</p></div></article><article class="menu-item" data-id="bowl-planet-acai"><img src="assets/bowl-planet-acai.webp" alt="Planet Açaí" width="151" height="120" loading="lazy"><div><h3>Planet Açaí</h3><p>Strawberry · Banana · Granola · Honey</p></div></article><article class="menu-item" data-id="bowl-nutella"><img src="assets/bowl-nutella.webp" alt="Nutella Bowl" width="148" height="120" loading="lazy"><div><h3>Nutella Bowl</h3><p>Strawberry · Banana · Nutella · Granola</p></div></article><article class="menu-item" data-id="bowl-peanut-butter"><img src="assets/bowl-peanut-butter.webp" alt="Peanut Butter" width="400" height="328" loading="lazy"><div><h3>Peanut Butter</h3><p>Banana · Blueberry · Granola · Honey</p></div></article></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px"><a class="btn btn-line btn-lg" href="tel:+17344442819">Call (734) 444-2819</a><a class="btn btn-line btn-lg" href="menu.html">See the full menu</a></div>
 </div></section>
 </main>
 <footer class="has-deco footer">
@@ -245,23 +251,67 @@
     <div class="foot-bottom"><span>© <span id="yr">2026</span> Planet Juice. All rights reserved.</span><a class="u" href="#top">Back to top ↑</a></div>
   </div>
 </footer>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your cart" aria-hidden="true">
+  <div class="drawer-head"><h2>Your Cart</h2><button class="icon-btn" type="button" id="cart-close" aria-label="Close cart"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="cart-items" id="cart-items"></div>
+  <form class="checkout" id="checkout" hidden novalidate>
+    <button type="button" class="co-back" id="co-back">← Back to cart</button>
+    <h3>Pickup details</h3>
+    <div class="co-field"><label for="co-name">Name</label><input id="co-name" name="name" autocomplete="name" required maxlength="80"></div>
+    <div class="co-field"><label for="co-phone">Phone</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30"></div>
+    <div class="co-field"><label for="co-email">Email <span>(optional, for your receipt)</span></label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="120"></div>
+    <div class="co-field"><label for="co-pickup">Pickup time</label><select id="co-pickup" name="pickup"></select></div>
+    <div class="co-field"><label for="co-notes">Notes <span>(optional)</span></label><input id="co-notes" name="notes" maxlength="200"></div>
+    <div class="co-field"><label for="co-ref">Referral code <span>(optional)</span></label><input id="co-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
+    <div class="co-hp" aria-hidden="true"><label>Leave this empty<input name="pj_hp" tabindex="-1" autocomplete="off"></label></div>
+    <p class="co-msg" id="co-msg" role="alert" hidden></p>
+    <div class="co-total"><span>Subtotal</span><b id="co-subtotal">$0.00</b></div>
+    <p class="co-fine">Sales tax is added at payment. Pickup at 13615 Eureka Rd, Southgate.</p>
+    <button type="submit" class="btn btn-purple btn-lg" data-mode="online">Pay online</button>
+  </form>
+  <div class="checkout" id="co-done" hidden></div>
+  <div class="drawer-foot" id="cart-foot">
+    <div class="fulfil" role="group" aria-label="Pickup or delivery">
+      <button type="button" class="chip" data-f="pickup" aria-pressed="true">Pickup</button>
+      <button type="button" class="chip" data-f="delivery" aria-pressed="false">Delivery</button>
+    </div>
+    <div class="subtotal"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+    <button type="button" class="btn btn-purple btn-lg" id="co-start">Checkout for pickup</button>
+    <a class="btn btn-purple btn-lg js-doordash" id="dd-link" href="index.html#" target="_blank" rel="noopener" hidden>Continue on DoorDash</a>
+    <p id="foot-note">Pay securely online with Clover, then pick up at the counter. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.</p>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="header.js"></script>
+<script src="menu-data.js"></script>
+<script src="cart.js"></script>
+<script>
+(function(){
+  PJ.$$(".menu-item[data-id]").forEach(function(el){
+    var p=PJ.find(el.dataset.id); if(!p||!p.sizes) return;
+    el.insertAdjacentHTML("beforeend",'<div class="order">'+PJ.controls(p)+'</div>'); el.classList.add("can-order");
+  });
+  PJ.bind(document.querySelector("main"));
+})();
+</script>
+<script src="referral.js"></script>
 <script>
 (function(){
   var P=9.99,FREE=4,EX=0.75;
-  var tot=document.getElementById("tot"),note=document.getElementById("note"),copy=document.getElementById("copy"),msg=document.getElementById("copymsg");
+  var tot=document.getElementById("tot"),note=document.getElementById("note"),add=document.getElementById("byo-add");
+  function checked(name){return [].slice.call(document.querySelectorAll("input[name="+name+"]:checked"))}
   function state(){
-    var b=document.querySelector("input[name=base]:checked"), t=[].slice.call(document.querySelectorAll("input[name=topping]:checked")).map(function(x){return x.value});
-    var extra=Math.max(0,t.length-FREE), price=P+extra*EX;
-    tot.textContent="$"+price.toFixed(2);
+    var b=checked("base")[0], t=checked("topping");
+    var extra=Math.max(0,t.length-FREE);
+    tot.textContent="$"+(P+extra*EX).toFixed(2);
     note.textContent=(b?b.value:"Pick a base")+" · "+t.length+" topping"+(t.length===1?"":"s")+(t.length<=FREE?" ("+(FREE-t.length)+" free left)":" ("+extra+" extra at $"+EX.toFixed(2)+")");
-    return {base:b?b.value:"",toppings:t,price:price};
   }
   document.addEventListener("change",state); state();
-  copy.addEventListener("click",function(){
-    var s=state(), text="Build-your-own açaí bowl: "+s.base+" base"+(s.toppings.length?" with "+s.toppings.join(", "):"")+" ("+tot.textContent+")";
-    function done(m){msg.textContent=m}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done("Copied. Paste it into the DoorDash notes or read it to us on the phone.")},function(){done(text)})}else{done(text)}
+  add.addEventListener("click",function(e){
+    var b=checked("base")[0]; if(!b) return;
+    var ids=["byo-base:"+b.dataset.c].concat(checked("topping").map(function(x){return "byo-topping:"+x.dataset.c}));
+    PJ.add(BYO.item,0,PJ.optInfo(BYO.item,ids)); PJ.open(e);
   });
 })();
 </script>
