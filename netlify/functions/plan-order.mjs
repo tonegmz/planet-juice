@@ -33,7 +33,7 @@ function pickupDay(value) {
 
 export default handler(["POST"], async (req, context) => {
   const body = await readBody(req);
-  if (isBot(body)) return json({ ok: true, url: "/order-status.html?s=failed&t=plan" });
+  if (isBot(body)) throw new HttpError("We couldn't send that. Please refresh the page and try again.");
 
   const plan = Object.hasOwn(PLANS, body.plan) ? PLANS[body.plan] : null;
   const billing = body.billing === "mo" || body.billing === "wk" ? body.billing : null;

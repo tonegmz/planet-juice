@@ -85,8 +85,8 @@ test("refuses orders when the shop is closed and ignores bots", async () => {
   const res = await post({ ...base, mode: "store" });
   assert.equal(res.status, 400); assert.match((await res.json()).error, /closed/i);
   at(12);
-  const bot = await post({ ...base, mode: "store", company: "Spam Inc" });
-  assert.equal((await bot.json()).ref, "0000");
+  const bot = await post({ ...base, mode: "store", pj_hp: "Spam Inc" });
+  assert.equal(bot.status, 400);
   assert.equal(calls.length, 0);
 });
 

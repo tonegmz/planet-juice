@@ -36,7 +36,7 @@ function siteUrl(req) {
 
 export default handler(["POST"], async (req, context) => {
   const body = await readBody(req);
-  if (isBot(body)) return json({ ok: true, mode: "store", ref: "0000", total: 0 });
+  if (isBot(body)) throw new HttpError("We couldn't send that. Please refresh the page and try again.");
 
   const mode = body.mode === "online" ? "online" : body.mode === "store" ? "store" : null;
   if (!mode) throw new HttpError("Please choose how you'd like to pay.");

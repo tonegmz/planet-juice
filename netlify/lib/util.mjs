@@ -61,8 +61,9 @@ export function clean(value, max = 200) {
 export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 export const isPhone = (v) => (v.match(/\d/g) || []).length >= 10 && /^[\d\s()+.\-]+$/.test(v);
 
-// Bots fill in the hidden "company" field; people never see it.
-export const isBot = (body) => clean(body.company).length > 0;
+// Bots fill in the hidden "pj_hp" field; people never see it. Keep the name meaningless: browsers
+// autofill fields called things like "company", which would block real customers.
+export const isBot = (body) => clean(body.pj_hp).length > 0;
 
 export function clientIp(req, context) {
   return context?.ip || req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";

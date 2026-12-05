@@ -108,7 +108,7 @@
       plan: chosenPlan().value, billing: price().per,
       choices: picks.filter(function (p) { return p.qty; }).map(function (p) { return { group: p.group, name: p.name, qty: p.qty }; }),
       name: name, phone: f.phone.value, email: f.email.value, notes: f.notes.value, referral: f.referral.value,
-      size: f.size.value, start: f.start.value, company: f.company.value
+      size: f.size.value, start: f.start.value, pj_hp: f.pj_hp.value
     };
     btn.disabled = true; btn.textContent = "Opening payment\u2026";
     fetch("/api/plan-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
