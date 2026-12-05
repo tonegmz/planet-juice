@@ -61,25 +61,6 @@
 }
 .extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
 .extra[hidden]{display:none}
-.fulfil{display:flex;gap:8px}
-.fulfil .chip{flex:1}
-.drawer-foot[hidden],.cart-items[hidden],.btn[hidden]{display:none!important}
-.checkout{flex:1;overflow-y:auto;padding:14px 20px 20px;display:grid;gap:12px;align-content:start}
-.checkout[hidden]{display:none}
-.checkout h3{font:900 18px/1.1 var(--display);font-stretch:110%;letter-spacing:-.02em;margin:0}
-.co-back{justify-self:start;border:0;background:none;color:var(--purple);font:600 14px/1 var(--body);cursor:pointer;padding:6px 0;min-height:36px}
-.co-field label{display:block;font:600 12px/1 var(--body);margin-bottom:6px}
-.co-field label span{font-weight:500;color:var(--muted)}
-.co-field input,.co-field select{width:100%;height:46px;border-radius:9px;border:1.5px solid #CDBDE6;background:var(--white);color:var(--ink);padding:0 12px;font:15px var(--body)}
-.co-field input:focus,.co-field select:focus{outline:none;border-color:var(--surf)}
-.co-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.co-total{display:flex;justify-content:space-between;font-size:16px;font-variant-numeric:tabular-nums;margin-top:4px}
-.co-fine{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
-.co-msg{margin:0;padding:10px 12px;border-radius:9px;background:#FDECEC;color:#8A1C1C;font-weight:600;font-size:13.5px;line-height:1.4}
-.co-ok{background:var(--lav-soft);color:var(--purple-d)}
-.checkout .btn:disabled{opacity:.6;cursor:default}
-#co-done h3{font-size:24px}
-#co-done p{margin:0;line-height:1.55;font-size:14.5px}
 /* audience split */
 /* hero quick actions */
 .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px;max-width:560px}
@@ -116,24 +97,6 @@
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.qbar{transition:none}}
-/* customize drawer on each menu card */
-.opt-box{position:relative;margin-top:10px;border:1.5px solid var(--line);border-radius:8px}
-.opt-pop{position:absolute;z-index:4;left:-1.5px;right:-1.5px;bottom:calc(100% + 6px);max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding-top:2px;background:var(--white);border:1.5px solid var(--purple);border-radius:10px;box-shadow:0 14px 30px -10px rgba(60,40,100,.35)}
-.opt-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;font:700 12px/1.2 var(--body);color:var(--ink)}
-.opt-box summary::-webkit-details-marker{display:none}
-.opt-box summary::after{content:"+";margin-left:auto;font-size:17px;line-height:1;color:var(--purple)}
-.opt-box[open] summary::after{content:"\2212"}
-.opt-sum{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--purple-d);font-size:11px;font-weight:700;white-space:nowrap}
-@media (max-width:440px){.opt-box:has(.opt-g[data-t=pick]) .opt-sum{display:none}} /* no room for fruit names */
-.opt-g{padding:0 10px 10px}
-.opt-g h4{margin:8px 0 6px;font:800 10px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.opt-g h4 span{font-weight:600;letter-spacing:.04em;text-transform:none}
-.opt-row{display:flex;flex-wrap:wrap;gap:5px}
-.oc{min-height:34px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);font:600 12px/1 var(--body);color:var(--ink);cursor:pointer}
-.oc small{color:var(--muted);font-weight:600}
-.oc[aria-pressed="true"]{background:var(--lav-soft);border-color:var(--purple);color:var(--purple-d)}
-.opt-link{margin:0;padding:0 10px 10px;font-size:12px;color:var(--muted)}
-.line-opts{display:block;margin-top:2px}
 .chip-link{display:inline-flex;align-items:center;text-decoration:none;border-color:var(--purple);color:var(--purple-d)}
 /* meal prep to go (inside the dark meals section) */
 .mprep{margin-top:clamp(48px,6vw,72px);padding-top:clamp(40px,5vw,56px);border-top:1px solid var(--surf-line)}
@@ -551,89 +514,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="header.js"></script>
+<script src="menu-data.js"></script>
+<script src="cart.js"></script>
 <script>
 (function(){
-  /* Menu, prices, hours and links come from data/*.json. Edit those, then run: npm run build */
-  /* BEGIN GENERATED:data */
-  var DOORDASH_URL = "https://www.doordash.com/store/planet-juice-southgate-30234389/39308575/";
-  var TZ = "America/Detroit";
-  var HOURS = {0:[10,19],1:[9,22],2:[9,22],3:[9,22],4:[9,22],5:[9,22],6:[9,21]};
-  var PRODUCTS = [
-    {"id":"strawnana","name":"Strawnana","desc":"Strawberry · Banana","cat":"Smoothies","img":"assets/strawnana.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"planet-paradise","name":"Planet Paradise","desc":"Vanilla ice cream · Strawberry · Mango","cat":"Smoothies","img":"assets/planet-paradise.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"sunset-splash","name":"Sunset Splash","desc":"Mango · Strawberry","cat":"Smoothies","img":"assets/sunset-splash.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"heart-breaker","name":"Heart Breaker","desc":"Vanilla ice cream · Strawberry · Mango","cat":"Smoothies","img":"assets/heart-breaker.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"triple-berry","name":"Triple Berry","desc":"Blueberry · Raspberry · Strawberry · Banana","cat":"Smoothies","img":"assets/triple-berry.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"pom-berry-bliss","name":"Pom Berry Bliss","desc":"Mango · Pomegranate · Strawberry · Banana","cat":"Smoothies","img":"assets/pom-berry-bliss.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"razzle-dazzle","name":"Razzle Dazzle","desc":"Raspberries · Mango · Coconut milk · Pineapple","cat":"Smoothies","img":"assets/razzle-dazzle.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"mango-mania","name":"Mango Mania","desc":"Pure mango","cat":"Smoothies","img":"assets/mango-mania.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"pb-berry","name":"PB Berry","desc":"Peanut butter · Strawberry · Blueberry","cat":"Smoothies","img":"assets/pb-berry.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"banana-bread","name":"Banana Bread","desc":"Oats · Banana","cat":"Smoothies","img":"assets/banana-bread.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"green-galaxy","name":"Green Galaxy","desc":"Apple · Cucumber · Celery · Ginger","cat":"Smoothies","img":"assets/green-galaxy.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"avocado-dew","name":"Avocado Dew","desc":"Avocado · Banana · Honey","cat":"Smoothies","img":"assets/avocado-dew.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk","boost","preworkout"]},
-    {"id":"pro-southgate","name":"Southgate","desc":"Oats · Granola · Peanut butter · Milk","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-southgate.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-planet-power","name":"Planet Power","desc":"Almond milk · Vanilla protein","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-planet-power.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-strawburst","name":"Strawburst","desc":"Milk · Vanilla protein","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-strawburst.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-pb-lover","name":"PB Lover","desc":"Berries · Milk · Chocolate protein","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-pb-lover.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-pineberry","name":"Pineberry","desc":"Banana · Pineapple · Vanilla protein","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-pineberry.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-jamaica","name":"Jamaica","desc":"Almond milk · Honey · Vimto · Vanilla protein","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-jamaica.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-pina-colada","name":"Pina Colada","desc":"Coconut flakes · Vanilla protein","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-pina-colada.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-mango-muscle","name":"Mango Muscle","desc":"Milk · Vanilla protein","cat":"Protein","stats":"400 cal · 47g protein","img":"assets/pro-mango-muscle.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-vegan","name":"Vegan","desc":"Honey · Vegan protein powder","cat":"Protein","stats":"400 cal · 40g protein · Vegan","img":"assets/pro-vegan.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-berry-bulk","name":"Berry Bulk","desc":"Banana · Milk · Vanilla protein","cat":"Protein","stats":"400 cal · 47g protein","img":"assets/pro-berry-bulk.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-dubai-choco","name":"Dubai Choco","desc":"Dubai pistachio powder · Chocolate protein","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-dubai-choco.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pro-banana-fudge","name":"Banana Fudge","desc":"Chocolate protein · Peanut butter","cat":"Protein","stats":"400 cal · 40g protein","img":"assets/pro-banana-fudge.webp","sizes":[["16oz",8.99],["24oz",9.99]],"g":["milk-protein","boost","preworkout"]},
-    {"id":"pick-planet-caramel","name":"Planet Caramel","desc":"Caramel · Banana","cat":"Planet Picks","img":"assets/pick-planet-caramel.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk"]},
-    {"id":"pick-meteor-shower","name":"Meteor Shower","desc":"Cookies & cream","cat":"Planet Picks","img":"assets/pick-meteor-shower.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk"]},
-    {"id":"pick-mango-pom","name":"Mango Pom","desc":"Mango · Pomegranate","cat":"Planet Picks","img":"assets/pick-mango-pom.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk"]},
-    {"id":"pick-paradise-juice","name":"Paradise Juice Blend","desc":"Pineapple · Mango","cat":"Planet Picks","img":"assets/pick-paradise-juice.webp","sizes":[["16oz",7.99],["24oz",8.99]],"g":["milk"]},
-    {"id":"kids-strawberry-slush","name":"Strawberry Slush","desc":"Strawberry","cat":"Kids","img":"assets/kids-strawberry-slush.webp","sizes":[["Regular",7.99]]},
-    {"id":"kids-chocoberry","name":"Chocoberry","desc":"Chocolate · Raspberry · Blueberry","cat":"Kids","img":"assets/kids-chocoberry.webp","sizes":[["Regular",7.99]]},
-    {"id":"bowl-very-berry","name":"Very Berry","desc":"Strawberry · Blueberry · Granola · Honey","cat":"Açaí Bowls","img":"assets/bowl-very-berry.webp","sizes":[["Regular",9.99]]},
-    {"id":"bowl-planet-acai","name":"Planet Açaí","desc":"Strawberry · Banana · Granola · Honey","cat":"Açaí Bowls","img":"assets/bowl-planet-acai.webp","sizes":[["Regular",9.99]]},
-    {"id":"bowl-nutella","name":"Nutella Bowl","desc":"Strawberry · Banana · Nutella · Granola","cat":"Açaí Bowls","img":"assets/bowl-nutella.webp","sizes":[["Regular",9.99]]},
-    {"id":"bowl-peanut-butter","name":"Peanut Butter","desc":"Banana · Blueberry · Granola · Honey","cat":"Açaí Bowls","img":"assets/bowl-peanut-butter.webp","sizes":[["Regular",9.99]]},
-    {"id":"bowl-chicken","name":"Chicken Bowl","desc":"Chicken · Yellow rice · Vegetables","cat":"Power Bowls","stats":"510 cal · 45g protein · 52g carbs · 11g fat","img":"assets/bowl-chicken.webp","sizes":[["Regular",11.99]]},
-    {"id":"bowl-steak","name":"Steak Bowl","desc":"Steak · Yellow rice · Vegetables","cat":"Power Bowls","stats":"610 cal · 36g protein · 46g carbs · 20g fat","img":"assets/bowl-steak.webp","sizes":[["Regular",11.99]]},
-    {"id":"bowl-falafel","name":"Falafel Bowl","desc":"Vegetarian falafel · Yellow rice · Vegetables","cat":"Power Bowls","stats":"650 cal · 20g protein · 68g carbs · 18g fat","img":"assets/bowl-falafel.webp","sizes":[["Regular",11.99]]},
-    {"id":"bowl-kafta","name":"Kafta Bowl","desc":"Beef kafta · Rice · Vegetables","cat":"Power Bowls","stats":"590 cal · 34g protein · 50g carbs · 27g fat","img":"assets/bowl-kafta.webp","sizes":[["Regular",11.99]]},
-    {"id":"bowl-shrimp","name":"Shrimp Bowl","desc":"Shrimp skewers · Rice · Vegetables","cat":"Power Bowls","stats":"480 cal · 32g protein · 52g carbs · 14g fat","img":"assets/bowl-shrimp.webp","sizes":[["Regular",11.99]]},
-    {"id":"meal-chicken-caesar","name":"Grilled Chicken Caesar Salad","desc":"Grilled chicken · Romaine · Parmesan · Croutons · Caesar dressing","cat":"Meal Prep","stats":"420 cal · 42g protein · 14g carbs · 22g fat","img":"assets/meal-chicken-caesar.webp","sizes":[["Regular",11.99]]},
-    {"id":"meal-chicken-burrito","name":"Grilled Chicken Lean Burrito","desc":"Grilled chicken · Rice · Black beans · Tomato · Avocado · Whole-wheat wrap","cat":"Meal Prep","stats":"540 cal · 42g protein · 56g carbs · 15g fat","img":"assets/meal-chicken-burrito-v2.webp","sizes":[["Regular",11.99]]},
-    {"id":"meal-rice-wrap","name":"Rice Salad Wrap","desc":"Grilled chicken · Rice · Lettuce · Tomato · Cucumber · Carrot · Whole-wheat wrap","cat":"Meal Prep","stats":"480 cal · 38g protein · 54g carbs · 12g fat","img":"assets/meal-rice-wrap.webp","sizes":[["Regular",11.99]]},
-    {"id":"meal-parfait","name":"Parfait Bowl","desc":"Low-fat vanilla Greek yogurt · Granola · Your choice of 2 fruits","cat":"Meal Prep","stats":"380 cal · 20g protein · 62g carbs · 7g fat","img":"assets/meal-parfait.webp","sizes":[["Regular",6.99]],"g":["parfait-fruit"]},
-    {"id":"refresher-blue-razz","name":"Blue Razz","desc":"Caffeinated refresher","cat":"Refreshers","stats":"120mg caffeine · Vitamins B, C, E","img":"assets/refresher-blue-razz.webp","sizes":[["32oz",7.99]],"g":["boost","preworkout"]},
-    {"id":"refresher-strawberry-melon","name":"Strawberry Melon","desc":"Caffeinated refresher","cat":"Refreshers","stats":"120mg caffeine · Vitamins B, C, E","img":"assets/refresher-strawberry-melon.webp","sizes":[["32oz",7.99]],"g":["boost","preworkout"]},
-    {"id":"refresher-cherry-pom","name":"Cherry Pom","desc":"Caffeinated refresher","cat":"Refreshers","stats":"120mg caffeine · Vitamins B, C, E","img":"assets/refresher-cherry-pom.webp","sizes":[["32oz",7.99]],"g":["boost","preworkout"]},
-    {"id":"refresher-strawberry-pom","name":"Strawberry Pom","desc":"Caffeinated refresher","cat":"Refreshers","stats":"120mg caffeine · Vitamins B, C, E","img":"assets/refresher-strawberry-pom.webp","sizes":[["32oz",7.99]],"g":["boost","preworkout"]},
-    {"id":"refresher-melon-cherry","name":"Melon Cherry","desc":"Caffeinated refresher","cat":"Refreshers","stats":"120mg caffeine · Vitamins B, C, E","img":"assets/refresher-melon-cherry.webp","sizes":[["32oz",7.99]],"g":["boost","preworkout"]},
-    {"id":"cafe-frappuccino","name":"Frappuccino","desc":"Protein · Caramel","cat":"Café","img":"assets/cafe-frappuccino.webp","sizes":[["Regular",7.99]]},
-    {"id":"cafe-shaken-pluto","name":"Shaken Pluto","desc":"Brown sugar","cat":"Café","img":"assets/cafe-shaken-pluto.webp","sizes":[["Regular",7.99]]},
-    {"id":"cafe-matcha-latte","name":"Matcha Latte","desc":"Strawberry","cat":"Café","img":"assets/cafe-matcha-latte.webp","sizes":[["Regular",7.99]]},
-    {"id":"cafe-matcha-muscle","name":"Matcha Muscle","desc":"Strawberry · Add protein","cat":"Café","img":"assets/cafe-matcha-muscle.webp","sizes":[["Regular",7.99]]},
-    {"id":"shot-daily-reset","name":"Daily Reset Shot","desc":"Apple cider vinegar · Ginger · Lemon · Salt · Honey","cat":"Shots","stats":"Liver detox","img":"assets/shot-daily-reset.webp","sizes":[["Shot",3.99]],"g":["boost","preworkout"]},
-    {"id":"shot-beauty","name":"Beauty Shot","desc":"Green apple · Spinach · Lemon · Ginger · Cucumber","cat":"Shots","stats":"Anti-inflammatory","img":"assets/shot-beauty.webp","sizes":[["Shot",3.99]],"g":["boost","preworkout"]},
-    {"id":"shot-citrus-fat-burner","name":"Citrus Fat-Burner","desc":"Pineapple · Beet · Ginger · Turmeric · Peppers","cat":"Shots","stats":"Anti-inflammatory","img":"assets/shot-citrus-fat-burner.webp","sizes":[["Shot",3.99]],"g":["boost","preworkout"]},
-    {"id":"shot-golden-halo","name":"Golden Halo","desc":"Vitamin C · Ginger · Lemon · Mint · Honey","cat":"Shots","stats":"Immunity boost","img":"assets/shot-golden-halo.webp","sizes":[["Shot",3.99]],"g":["boost","preworkout"]}
-  ];
-  var OPTIONS = {"milk":{"label":"Milk","type":"one","choices":[["house","Regular · as listed",0],["almond","Almond milk",0.5],["oat","Oat milk",0.5]]},"milk-protein":{"label":"Milk","type":"one","choices":[["house","Regular · as listed",0],["almond","Almond milk",0.5],["oat","Oat milk",0.5],["coconut","Coconut milk",0.5]]},"boost":{"label":"Nutrition add-ons","type":"many","max":4,"choices":[["fat-burner","Fat Burner",1.99],["caffeine","Caffeine",1.99],["recovery","Recovery",1.99],["immune","Immune",1.99],["vitamin-c","Vitamin C",1.99],["collagen","Collagen",1.99],["creatine","Creatine",1.99],["pump","Pump",1.99],["omega-3","Omega-3",1.99]]},"preworkout":{"label":"Pre-workout","type":"one","choices":[["none","None",0],["level-1","Level 1 · Focus",3.49],["level-2","Level 2 · Intense",3.49],["level-3","Level 3 · Extreme",3.49]]},"parfait-fruit":{"label":"Choose 2 fruits","type":"pick","count":2,"def":["strawberries","bananas"],"choices":[["strawberries","Strawberries",0],["bananas","Bananas",0],["blueberries","Blueberries",0],["kiwi","Kiwi",0]]}};
-  var NOTES = {
-    "Smoothies": "Every smoothie is 16oz for $7.99 or 24oz for $8.99. Swap in almond or oat milk for $0.50. Want it as a juice? Just ask at the counter.",
-    "Protein": "Every protein smoothie is 16oz for $8.99 or 24oz for $9.99, with about 400 calories and 40g of protein (47g in Mango Muscle and Berry Bulk). Swap in almond, oat or coconut milk for $0.50. Choose your protein in store.",
-    "Planet Picks": "Every Planet Pick is 16oz for $7.99 or 24oz for $8.99. Swap in almond or oat milk for $0.50.",
-    "Kids": "Every kids' drink is $7.99.",
-    "Açaí Bowls": "Every açaí bowl is $9.99, whether you build your own or pick a signature bowl. On a build-your-own bowl, up to 4 toppings are free and extra toppings are $0.75 each.",
-    "Power Bowls": "Every power bowl is $11.99 online. Ask about a custom meal prep plan.",
-    "Meal Prep": "Ready-to-go meals made fresh for the week. Salads, wraps, a protein parfait, and our rice and veg bowls. Grilled chicken, steak and kafta bowls are under Power Bowls.",
-    "Refreshers": "Every caffeinated refresher is 32oz for $7.99. Includes 120mg of caffeine and vitamins B, C and E.",
-    "Café": "Every Planet Café drink is $7.99.",
-    "Shots": "Every detox shot is $3.99.",
-    "All": "Smoothies and Planet Picks are $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $8.99 (16oz) or $9.99 (24oz). Açaí bowls are $9.99. Power bowls and meal prep meals are $11.99 online. Milk swaps are $0.50."
-  };
-  var CATS = ["All","Smoothies","Protein","Planet Picks","Kids","Açaí Bowls","Power Bowls","Meal Prep","Refreshers","Café","Shots"];
-  var ALIASES = {"pro-southgate-bliss":"pro-southgate","pro-straw-burst":"pro-strawburst","pro-blue-pineapple":"pro-pineberry","pro-jamaican":"pro-jamaica","pro-dubai-choco-power":"pro-dubai-choco","power-kafta":"bowl-kafta","power-shrimp":"bowl-shrimp"};
-  var BYO = {"price":9.99,"free":4,"extra":0.75,"bases":["assets/base-acai.webp","assets/base-pitaya.webp","assets/base-ube.webp","assets/base-spirulina.webp","assets/base-mango.webp","assets/base-coconut.webp"]};
-/* END GENERATED:data */
+  /* Menu data is in menu-data.js (built from data/*.json); the cart and checkout are in cart.js. */
   var IMG = "assets/";
   var REVIEWS = [
     ["I lost 32 lbs in 3 months with Planet Juice. Moses’s meal plans are the real deal. I never felt hungry once.","Marcus T.","Detroit, MI","av-p"],
@@ -644,12 +529,7 @@
     ["Lost 18 lbs and gained so much muscle. The meal prep service changed my whole life.","Tanya L.","Cleveland, OH","av-i"]
   ];
 
-  var $ = function(s,r){return (r||document).querySelector(s)};
-  var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-  var money = function(n){return "$"+n.toFixed(2)};
-  var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-
-  $$(".js-doordash").forEach(function(a){a.href = DOORDASH_URL});
+  var $ = PJ.$, $$ = PJ.$$, money = PJ.money, esc = PJ.esc;
 
   /* reviews */
   var star = '<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>';
@@ -671,59 +551,6 @@
     $("#chips").innerHTML = CATS.map(function(c){return '<button class="chip" type="button" aria-pressed="'+(c===current)+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+
       '<a class="chip chip-link" href="meal-plans.html">Weekly Meal Plans →</a>';
   }
-  /* customizing: milk, add-ons, parfait fruit. Choice ids look like "milk:almond"; the server prices them again. */
-  function optsHtml(p){
-    if(!p.g) return "";
-    /* a "choose N" group has defaults, so show them on the closed row */
-    var picks = [];
-    p.g.forEach(function(g){ var G = OPTIONS[g]; if(G.type==="pick") G.choices.forEach(function(c){ if((G.def||[]).indexOf(c[0])>-1) picks.push(c[1]) }) });
-    return '<details class="opt-box"><summary>Customize<span class="opt-sum">'+esc(picks.join(", "))+'</span></summary><div class="opt-pop">'+p.g.map(function(g){
-      var G = OPTIONS[g], note = G.type==="many" ? ' <span>· up to '+G.max+', '+money(G.choices[0][2])+' each</span>' : '';
-      return '<div class="opt-g" data-g="'+g+'" data-t="'+G.type+'"><h4>'+esc(G.label)+note+'</h4><div class="opt-row">'+G.choices.map(function(c,i){
-        var on = G.type==="one" ? i===0 : (G.def||[]).indexOf(c[0])>-1;
-        return '<button class="oc" type="button" data-c="'+c[0]+'" data-p="'+c[2]+'" data-n="'+esc(c[1])+'" aria-pressed="'+on+'">'+esc(c[1])+(c[2]&&G.type==="one"?' <small>+'+money(c[2])+'</small>':'')+'</button>';
-      }).join("")+'</div></div>';
-    }).join("")+(p.g.indexOf("parfait-fruit")>-1?'<p class="opt-link">Want it your way? <a class="u" href="build-your-own-acai-bowl.html#build">Build your own açaí bowl →</a></p>':'')+'</div></details>';
-  }
-  /* what is selected on a card: ids to send, names to show, extra dollars */
-  function readOpts(box){
-    var r = {ids:[],names:[],extra:0,ok:true};
-    $$(".opt-g",box).forEach(function(g){
-      var t=g.dataset.t, on=$$(".oc[aria-pressed=true]",g);
-      if(t==="pick" && on.length!==OPTIONS[g.dataset.g].count) r.ok=false;
-      on.forEach(function(b){
-        var plain = t==="one" && +b.dataset.p===0;
-        if(plain) return;
-        r.ids.push(g.dataset.g+":"+b.dataset.c); r.names.push(b.dataset.n); r.extra += +b.dataset.p;
-      });
-    });
-    r.extra = Math.round(r.extra*100)/100; return r;
-  }
-  /* validates saved/default choices against the menu; fills the default fruit pair */
-  function optInfo(p, ids){
-    var picked = {}, r = {ids:[],names:[],extra:0};
-    for(var k=0;k<(ids||[]).length;k++){
-      var pr = String(ids[k]).split(":"), G = OPTIONS[pr[0]];
-      if(!G || !p.g || p.g.indexOf(pr[0])<0) return null;
-      var c = G.choices.filter(function(x){return x[0]===pr[1]})[0]; if(!c) return null;
-      (picked[pr[0]] = picked[pr[0]] || []).push(c);
-    }
-    var bad=false;
-    (p.g||[]).forEach(function(g){
-      var G = OPTIONS[g], list = picked[g] || [];
-      if(G.type==="pick" && !list.length) list = G.choices.filter(function(x){return (G.def||[]).indexOf(x[0])>-1});
-      if(G.type==="pick" && list.length!==G.count) bad=true;
-      if(G.type==="one" && list.length>1) bad=true;
-      list.forEach(function(c){ if(G.type==="one" && !c[2]) return; r.ids.push(g+":"+c[0]); r.names.push(c[1]); r.extra += c[2]; });
-    });
-    if(bad) return null; r.extra = Math.round(r.extra*100)/100; return r;
-  }
-  /* show the right price and summary on a card after a size or option change */
-  function refreshCard(box,p){
-    var i = +$(".size[aria-pressed=true]",box).dataset.i, o = readOpts(box);
-    $(".price",box).textContent = money(p.sizes[i][1]+o.extra);
-    var sum = $(".opt-sum",box); if(sum) sum.textContent = !o.names.length ? "" : $(".opt-g[data-t=pick]",box) ? o.names.join(", ") : o.names.length+" selected";
-  }
   function byoCard(){
     return '<article class="prod prod-info prod-byo"><div class="byo-body"><div class="byo-copy"><span class="cat-badge">Açaí Bowls</span><h3>Build Your Own Açaí Bowl</h3><p>Pick a base and up to '+BYO.free+' free toppings. Extra toppings are '+money(BYO.extra)+' each.</p></div><div class="byo-bases">'+
       BYO.bases.map(function(src){return '<span><img src="'+src+'" alt="" loading="lazy"></span>'}).join("")+
@@ -731,12 +558,8 @@
   }
   function card(p){
     var top = '<article class="prod'+(p.sizes?'':' prod-info')+'" data-id="'+p.id+'"><div class="prod-img"><span class="cat-badge">'+esc(p.cat)+'</span><img src="'+p.img+'" alt="'+esc(p.name)+'" loading="lazy"></div><div class="prod-body"><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p>'+(p.stats?'<span class="nutri">'+esc(p.stats)+'</span>':'');
-    if(!p.sizes) return top+'<div class="prod-foot"><span class="instore">Price in store</span><a class="btn btn-line add js-doordash" href="'+DOORDASH_URL+'" target="_blank" rel="noopener">Order</a></div></div></article>';
-    /* one "Regular" size needs no size button: the price is already beside Add */
-    var one = p.sizes.length===1 && p.sizes[0][0]==="Regular";
-    return top+'<div class="sizes'+(one?' one':'')+'" role="group" aria-label="Size">'+
-      p.sizes.map(function(s,i){return '<button class="size" type="button" aria-pressed="'+(i===0)+'" data-i="'+i+'">'+s[0]+'<span class="size-p"> · '+money(s[1])+'</span></button>'}).join("")+
-      '</div>'+optsHtml(p)+'<div class="prod-foot"><b class="price">'+money(p.sizes[0][1])+'</b><button class="btn btn-purple add" type="button"><svg class="ico"><use href="#i-plus"/></svg>Add</button></div></div></article>';
+    if(!p.sizes) return top+'<div class="prod-foot"><span class="instore">Price in store</span></div></div></article>';
+    return top+PJ.controls(p)+'</div></article>';
   }
   function mealPlanCard(){
     return '<article class="prod prod-info prod-byo"><div class="byo-body"><div class="byo-copy"><span class="cat-badge">Meal Plans</span><h3>Weekly Meal Plans</h3><p>Pick your bowls, smoothies and snacks for the week and pay online. Fresh meals ready for pickup.</p></div><div class="byo-bases">'+
@@ -748,7 +571,7 @@
   }
   function renderProducts(){
     var box = $("#products");
-    $("#menu-note").textContent = NOTES[current] || "Prices for this part of the menu are in store and on DoorDash.";
+    $("#menu-note").textContent = NOTES[current] || "Prices for this part of the menu are in store.";
     if(current==="All"){
       box.className = "prod-secs";
       box.innerHTML = CATS.filter(function(c){return c!=="All"}).map(function(c){
@@ -757,7 +580,7 @@
       }).join("");
     } else if(!PRODUCTS.some(function(p){return p.cat===current})){
       box.className = "prod-grid";
-      box.innerHTML = '<div class="empty-cat"><h3>'+esc(current)+': in store and on DoorDash</h3><p>This part of the menu isn\'t online yet. Order it at the counter on Eureka Road or through DoorDash.</p><a class="btn btn-purple js-doordash" href="'+DOORDASH_URL+'" target="_blank" rel="noopener">Order on DoorDash</a></div>';
+      box.innerHTML = '<div class="empty-cat"><h3>'+esc(current)+': in store</h3><p>This part of the menu isn\'t online yet. Order it at the counter on Eureka Road.</p></div>';
     } else {
       box.className = "prod-grid";
       box.innerHTML = cards(current);
@@ -765,37 +588,7 @@
     $$(".extra[data-cats]").forEach(function(x){ x.hidden = x.dataset.cats.split(",").indexOf(current)<0 });
   }
   $("#chips").addEventListener("click",function(e){var b=e.target.closest(".chip"); if(!b) return; current=b.dataset.cat; renderChips(); renderProducts();});
-  $("#products").addEventListener("click",function(e){
-    var card = e.target.closest(".prod"); if(!card || card.classList.contains("prod-info")) return;
-    var p = PRODUCTS.filter(function(x){return x.id===card.dataset.id})[0];
-    var sz = e.target.closest(".size");
-    if(sz){ $$(".size",card).forEach(function(b){b.setAttribute("aria-pressed",String(b===sz))}); refreshCard(card,p); return; }
-    var oc = e.target.closest(".oc");
-    if(oc){
-      var grp = oc.closest(".opt-g"), G = OPTIONS[grp.dataset.g], on = oc.getAttribute("aria-pressed")==="true";
-      if(G.type==="one"){ $$(".oc",grp).forEach(function(b){b.setAttribute("aria-pressed",String(b===oc))}); }
-      else if(on){ oc.setAttribute("aria-pressed","false"); }
-      else {
-        var now = $$(".oc[aria-pressed=true]",grp);
-        if(G.type==="pick" && now.length>=G.count) now[0].setAttribute("aria-pressed","false"); // swap out the oldest pick
-        if(G.type==="many" && now.length>=G.max) return toast("Up to "+G.max+" add-ons per drink");
-        oc.setAttribute("aria-pressed","true");
-      }
-      refreshCard(card,p); return;
-    }
-    var add = e.target.closest(".add");
-    if(add){
-      var i = +$(".size[aria-pressed=true]",card).dataset.i, o = readOpts(card);
-      if(!o.ok) return toast("Choose "+OPTIONS["parfait-fruit"].count+" fruits");
-      addToCart(p,i,o);
-      add.classList.add("added"); add.innerHTML='<svg class="ico"><use href="#i-check"/></svg>Added';
-      setTimeout(function(){add.classList.remove("added"); add.innerHTML='<svg class="ico"><use href="#i-plus"/></svg>Add'},1200);
-    }
-  });
-  /* an options panel closes on an outside tap, on Escape, or when another one opens */
-  function closeOpts(except){ $$(".opt-box[open]").forEach(function(d){ if(d!==except) d.open = false }) }
-  document.addEventListener("click",function(e){ closeOpts(e.target.closest(".opt-box")) });
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var d=$(".opt-box[open]"); if(d){ d.open=false; $("summary",d).focus() } } });
+  PJ.bind($("#products"));
   function goCat(c){ current=c; renderChips(); renderProducts(); var m=$("#menu"); if(m) m.scrollIntoView({behavior:"smooth"}); }
   /* meal prep showcase in the meals section */
   var MPREP = [["Chicken",["bowl-chicken","meal-chicken-caesar","meal-chicken-burrito","meal-rice-wrap"]],["Beef",["bowl-kafta","bowl-steak"]],["Vegetarian & breakfast",["bowl-falafel","meal-parfait"]]];
@@ -807,7 +600,7 @@
   }).join("");
   $("#mprep-grid").addEventListener("click",function(e){
     var b = e.target.closest(".btn"), row = b && b.closest(".mp-row"); if(!row) return;
-    addToCart(PRODUCTS.filter(function(x){return x.id===row.dataset.id})[0],0);
+    PJ.add(PJ.find(row.dataset.id),0);
   });
   $$("[data-cat]").forEach(function(a){ if(a.tagName==="A") a.addEventListener("click",function(e){ e.preventDefault(); goCat(a.dataset.cat) }) });
   /* phone quick bar appears once the hero has scrolled away */
@@ -816,125 +609,6 @@
     new IntersectionObserver(function(en){ bar.classList.toggle("show", !en[0].isIntersecting) }).observe(hero);
   })();
   renderChips(); renderProducts();
-
-  /* cart */
-  var cart = [];
-  try{ cart = JSON.parse(localStorage.getItem("pj-cart")||"[]") || [] }catch(e){ cart = [] }
-  cart = cart.map(function(l){
-    var id = ALIASES[l.id] || String(l.id||""), p = PRODUCTS.filter(function(x){return x.id===id})[0];
-    if(!p) return null;
-    var i = +String(l.key||"").split("|")[1] || 0, sz = p.sizes && p.sizes[i];
-    if(!sz) return null;
-    var o = optInfo(p, l.opts); if(!o) return null;
-    l.id = id; l.opts = o.ids; l.optNames = o.names; l.key = id+"|"+i+(o.ids.length?"|"+o.ids.join(","):""); l.name = p.name; l.img = p.img; l.size = sz[0]; l.price = sz[1]+o.extra; return l;
-  }).filter(Boolean);
-  function save(){ try{ localStorage.setItem("pj-cart",JSON.stringify(cart)) }catch(e){} }
-  function addToCart(p,i,o){
-    o = o || optInfo(p,[]) || {ids:[],names:[],extra:0};
-    var key = p.id+"|"+i+(o.ids.length?"|"+o.ids.join(","):""), line = cart.filter(function(l){return l.key===key})[0];
-    if(line) line.qty++; else cart.push({key:key,id:p.id,name:p.name,size:p.sizes[i][0],price:p.sizes[i][1]+o.extra,opts:o.ids,optNames:o.names,img:p.img,qty:1});
-    save(); renderCart(); toast(p.name+" ("+p.sizes[i][0]+") added to cart");
-  }
-  function renderCart(){
-    var n = cart.reduce(function(a,l){return a+l.qty},0), sub = cart.reduce(function(a,l){return a+l.qty*l.price},0);
-    var cc=$("#cart-count"); if(String(n)!==cc.textContent && n>0){cc.classList.remove("bump"); void cc.offsetWidth; cc.classList.add("bump");}
-    cc.textContent = n; cc.dataset.n = n; $("#cart-count-2").textContent = n;
-    $("#subtotal").textContent = money(sub);
-    $("#cart-items").innerHTML = cart.length ? cart.map(function(l){
-      return '<div class="line" data-key="'+l.key+'"><img src="'+l.img+'" alt=""><div><b>'+esc(l.name)+'</b><small>'+l.size+' · '+money(l.price)+'</small>'+(l.optNames&&l.optNames.length?'<small class="line-opts">+ '+esc(l.optNames.join(", "))+'</small>':'')+'<div class="qty"><button type="button" data-d="-1" aria-label="Remove one">−</button><span>'+l.qty+'</span><button type="button" data-d="1" aria-label="Add one">+</button></div></div><span class="line-price">'+money(l.qty*l.price)+'</span></div>';
-    }).join("") : '<p class="cart-empty">Your cart is empty. Add a smoothie from the menu to get started.</p>';
-  }
-  $("#cart-items").addEventListener("click",function(e){
-    var b = e.target.closest("button[data-d]"); if(!b) return;
-    var key = b.closest(".line").dataset.key;
-    cart.forEach(function(l){ if(l.key===key) l.qty += +b.dataset.d });
-    cart = cart.filter(function(l){return l.qty>0}); save(); renderCart();
-  });
-  var drawer=$("#drawer"), scrim=$("#scrim");
-  var cartOpener=null;
-  function openCart(e){cartOpener=(e&&e.currentTarget)||document.activeElement;drawer.classList.add("open");scrim.classList.add("open");drawer.setAttribute("aria-hidden","false");$("#cart-close").focus()}
-  function closeCart(){drawer.classList.remove("open");scrim.classList.remove("open");drawer.setAttribute("aria-hidden","true");if(cartOpener&&cartOpener.focus)cartOpener.focus()}
-  $("#cart-open").addEventListener("click",openCart); $("#cart-open-2").addEventListener("click",openCart);
-  $("#cart-close").addEventListener("click",closeCart); scrim.addEventListener("click",closeCart);
-  document.addEventListener("keydown",function(e){
-    if(!drawer.classList.contains("open")) return;
-    if(e.key==="Escape"){closeCart();return}
-    if(e.key!=="Tab") return;
-    var f=$$("a[href],button:not([disabled])",drawer); if(!f.length) return;
-    var first=f[0], last=f[f.length-1];
-    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
-    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
-  });
-  $$("[data-quick-add]").forEach(function(b){b.addEventListener("click",function(){var p=PRODUCTS.filter(function(x){return x.id===b.dataset.quickAdd})[0]; addToCart(p,0)})});
-  renderCart();
-
-  /* checkout: pickup orders go to /api/order, which puts them in Clover */
-  var co=$("#checkout"), coDone=$("#co-done"), coFoot=$("#cart-foot"), coMsg=$("#co-msg"), coMode="online";
-  function pad(n){return (n<10?"0":"")+n}
-  function tlabel(m){var h=Math.floor(m/60);return (h%12||12)+":"+pad(m%60)+" "+(h>=12?"pm":"am")}
-  function shopClock(){
-    var parts = new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
-    var g = function(t){return (parts.filter(function(p){return p.type===t})[0]||{}).value};
-    return {day:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")), min:(parseInt(g("hour"),10)%24)*60+parseInt(g("minute"),10)};
-  }
-  /* mirrors the server rules: orders open an hour before opening, last order 15 min before close */
-  function pickupOptions(){
-    var c=shopClock(), h=HOURS[c.day], open=h[0]*60, last=h[1]*60-15, opts=[];
-    if(c.min<open-60 || c.min>=last) return [];
-    if(c.min>=open) opts.push(["ASAP","As soon as possible"]);
-    for(var t=Math.max(open,Math.ceil((c.min+15)/15)*15); t<=last; t+=15) opts.push([pad(Math.floor(t/60))+":"+pad(t%60),tlabel(t)]);
-    return opts;
-  }
-  function coShow(view){
-    $("#cart-items").hidden = view!=="cart"; coFoot.hidden = view!=="cart";
-    co.hidden = view!=="form"; coDone.hidden = view!=="done";
-  }
-  function coMessage(text,ok){ coMsg.textContent=text; coMsg.className="co-msg"+(ok?" co-ok":""); coMsg.hidden=!text }
-  $("#co-start").addEventListener("click",function(){
-    if(!cart.length) return toast("Your cart is empty");
-    var opts=pickupOptions(), sel=$("#co-pickup");
-    sel.innerHTML = opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("");
-    $("#co-subtotal").textContent = $("#subtotal").textContent;
-    var closed = !opts.length;
-    $$("button[type=submit]",co).forEach(function(b){b.disabled=closed});
-    coMessage(closed ? "Online ordering is closed right now. Choose Delivery in your cart to order through DoorDash, or come by during store hours." : "");
-    coShow("form"); $("#co-name").focus();
-  });
-  $("#co-back").addEventListener("click",function(){ coShow("cart") });
-  /* pickup goes through Clover; DoorDash only appears for delivery */
-  var NOTES_F = {
-    pickup:'Pay securely online with Clover, then pick up at the counter. Questions? Call <a class="u" href="tel:+17344442819">(734) 444-2819</a>.',
-    delivery:'Delivery is handled by DoorDash. You\'ll pick your items again on their page, and DoorDash adds its own delivery fees.'
-  };
-  $$(".fulfil .chip").forEach(function(b){b.addEventListener("click",function(){
-    var f=b.dataset.f;
-    $$(".fulfil .chip").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
-    $("#co-start").hidden = f!=="pickup"; $("#dd-link").hidden = f!=="delivery";
-    $("#foot-note").innerHTML = NOTES_F[f];
-  })});
-  $$("button[type=submit]",co).forEach(function(b){b.addEventListener("click",function(){ coMode=b.dataset.mode })});
-  co.addEventListener("submit",function(e){
-    e.preventDefault();
-    var fd=new FormData(co), btns=$$("button[type=submit]",co);
-    var payload={mode:coMode,name:fd.get("name"),phone:fd.get("phone"),email:fd.get("email"),pickup:fd.get("pickup"),notes:fd.get("notes"),referral:fd.get("referral"),pj_hp:fd.get("pj_hp"),
-      items:cart.map(function(l){return {id:l.id,size:l.size,qty:l.qty,opts:l.opts||[]}})};
-    btns.forEach(function(b){b.disabled=true});
-    coMessage(coMode==="online" ? "Taking you to secure payment…" : "Placing your order…", true);
-    var failed = function(m){ coMessage(m || "We couldn't place that order just now. Please try again or call (734) 444-2819."); btns.forEach(function(b){b.disabled=false}) };
-    fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
-      .then(function(r){ return r.json().then(function(d){return {ok:r.ok,d:d}}) })
-      .then(function(res){
-        if(!res.ok) return failed(res.d && res.d.error);
-        if(res.d.mode==="online"){ try{ sessionStorage.setItem("pj-name",String(payload.name).trim().split(" ")[0]) }catch(e){} window.location.href = res.d.url; return; }
-        cart=[]; save(); renderCart();
-        coDone.innerHTML = '<h3>Thank you, '+esc(String(payload.name).trim().split(" ")[0])+'. Your order is now in orbit!</h3><p>Order <b>#'+esc(res.d.ref)+'</b>. We\'ll have it ready '+(res.d.pickupLabel==="ASAP"?"as soon as possible":"at <b>"+esc(res.d.pickupLabel)+"</b>")+'.</p><p>Pay at the counter: <b>'+money(res.d.total)+'</b> with tax.</p><p>Planet Juice · 13615 Eureka Rd, Southgate · <a class="u" href="tel:+17344442819">(734) 444-2819</a></p><button type="button" class="btn btn-purple btn-lg" id="co-close">Done</button>';
-        $("#co-close").addEventListener("click",function(){ closeCart(); coShow("cart") });
-        co.reset(); coShow("done");
-      })
-      .catch(function(){ failed() });
-  });
-
-  var tt; function toast(m){var t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("show")},2000)}
 
   /* prefill the free-call form from buttons */
   $$("[data-goal],[data-plan]").forEach(function(a){a.addEventListener("click",function(){

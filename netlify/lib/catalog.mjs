@@ -9,6 +9,9 @@
 // Find IDs in Clover Dashboard > Inventory > Items, or GET /v3/merchants/{mId}/items.
 
 import menu from "../../data/menu.json" with { type: "json" };
+import { byoProduct } from "./byo.mjs";
+
+const byo = byoProduct(menu);
 
 export const CLOVER = {
   // Smoothies
@@ -81,12 +84,22 @@ for (const cat of menu.categories) {
   }
 }
 
+CATALOG.push({
+  id: byo.item.id,
+  name: byo.item.name,
+  cat: byo.item.cat,
+  sizes: byo.item.sizes.map(([label, dollars]) => [label, Math.round(dollars * 100)]),
+  clover: null,
+  chargeMenuPrice: true,
+  groups: byo.item.g,
+});
+
 export const BY_ID = new Map(CATALOG.map((p) => [p.id, p]));
 
 // Customization choices (milk swap, add-ons, parfait fruit). Prices are in cents; the browser
 // only sends choice ids like "milk:almond" and the server adds up the price itself.
-export const OPTIONS = Object.fromEntries(Object.entries(menu.options || {}).map(([id, g]) => [id, {
-  type: g.type, max: g.max || 0, count: g.count || 0, def: g.default || [],
+export const OPTIONS = Object.fromEntries(Object.entries({ ...menu.options, ...byo.options }).map(([id, g]) => [id, {
+  type: g.type, max: g.max || 0, free: g.free || 0, count: g.count || 0, def: g.default || [],
   choices: new Map(g.choices.map(([cid, name, dollars]) => [cid, { name, cents: Math.round(dollars * 100) }])),
 }]));
 
@@ -112,12 +125,12 @@ export function priceOptions(prod, raw) {
     if (g.type === "pick" && ids.length !== g.count) throw new Error("wrong number of choices");
     if (g.type === "one" && ids.length > 1) throw new Error("only one choice allowed");
     if (g.type === "many" && g.max && ids.length > g.max) throw new Error("too many choices");
-    for (const cid of ids) {
+    ids.forEach((cid, n) => {
       const c = g.choices.get(cid);
-      if (g.type === "one" && c.cents === 0) continue; // the plain, as-listed choice
+      if (g.type === "one" && c.cents === 0) return; // the plain, as-listed choice
       names.push(c.name);
-      cents += c.cents;
-    }
+      if (n >= g.free) cents += c.cents; // e.g. the first 4 build-your-own toppings are included
+    });
   }
   return names.length ? { names, cents } : null;
 }
