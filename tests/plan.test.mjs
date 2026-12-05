@@ -39,7 +39,7 @@ test("charges the server's price and records the referral code", async () => {
   assert.equal((await res.json()).url, "https://www.clover.com/pay-checkout/fake");
   const lines = checkout.shoppingCart.lineItems;
   assert.equal(lines.length, 8); // one per bowl, so the POS lists each
-  assert.equal(lines.reduce((a, l) => a + l.price * l.unitQty, 0), 9600);
+  assert.equal(lines.reduce((a, l) => a + l.price * l.unitQty, 0), 9592); // 8 bowls x $11.99
   assert.equal(lines[0].name, "Chicken Bowl (Lean plan, 1 week)");
   assert.match(lines[0].note, /^WEB ORDER \| Pickup Meal plan from \w{3}, \w{3} \d+ \| Test Person \| 734-555-0100 \| Ref MARWAN \| Lean 1 week, weekly picks \| no onions$/);
   assert.equal(checkout.redirectUrls.success, "https://example.test/order-status.html?s=paid&t=plan");
@@ -48,7 +48,7 @@ test("charges the server's price and records the referral code", async () => {
 test("four-week prices add up to the cent and smoothies carry their size", async () => {
   await post({ ...body, billing: "mo", choices: [{ group: "Protein smoothies", name: "Southgate", qty: 8 }] });
   const lines = checkout.shoppingCart.lineItems;
-  assert.equal(lines.reduce((a, l) => a + l.price, 0), 33900);
+  assert.equal(lines.reduce((a, l) => a + l.price, 0), 33868);
   assert.equal(lines[0].name, "Southgate protein smoothie 24oz (Lean plan, 4 weeks)");
 });
 

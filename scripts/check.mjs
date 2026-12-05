@@ -67,14 +67,14 @@ for (const f of pages) {
 
 /* 6. meal-plan prices on the page match the schema and the "save $45" claim */
 const mp = html["meal-plans.html"];
-const rows = [...mp.matchAll(/data-wk="(\d+)" data-mo="(\d+)" data-was="(\d+)"/g)];
+const rows = [...mp.matchAll(/data-wk="([\d.]+)" data-mo="([\d.]+)" data-was="([\d.]+)"/g)];
 const shown = rows.map((m) => +m[1]);
 const schemaPrices = jsonld(mp).flatMap((o) => o["@graph"] || []).filter((x) => x["@type"] === "Product").map((x) => +x.offers.price);
 if (JSON.stringify(shown) !== JSON.stringify(schemaPrices)) bad(`meal-plans prices ${shown} differ from schema ${schemaPrices}`);
-for (const m of rows) if (+m[3] - +m[2] !== +rows[0][3] - +rows[0][2]) bad(`meal-plans: plans save different amounts monthly (${m[0]})`);
+for (const m of rows) if (Math.round((m[3] - m[2]) * 100) !== Math.round((rows[0][3] - rows[0][2]) * 100)) bad(`meal-plans: plans save different amounts monthly (${m[0]})`);
 
 const charged = Object.values(PLANS).map((p) => `${p.wk / 100}/${p.mo / 100}`).join();
-if (charged !== rows.map((m) => `${m[1]}/${m[2]}`).join()) bad(`netlify/lib/plans.mjs prices (${charged}) differ from meal-plans.html`);
+if (charged !== rows.map((m) => `${+m[1]}/${+m[2]}`).join()) bad(`netlify/lib/plans.mjs prices (${charged}) differ from meal-plans.html`);
 for (const [name, p] of Object.entries(PLANS)) if (!mp.includes(`value="${name}" data-bowls="${p.bowls}"`)) bad(`meal-plans: ${name} bowl count differs from netlify/lib/plans.mjs`);
 if (!read("referral.js").includes(`var CODES = ${JSON.stringify(REFERRALS)};`)) bad("referral codes differ between referral.js and netlify/lib/plans.mjs");
 

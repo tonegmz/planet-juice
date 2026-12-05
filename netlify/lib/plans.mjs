@@ -3,8 +3,13 @@
 import menu from "../../data/menu.json" with { type: "json" };
 import pricing from "../../data/pricing.json" with { type: "json" };
 
+// Amounts are in cents. A week is the bowls at the bowl price; four weeks together save a fixed amount.
+const bowlCents = Math.round(pricing.bowlPrice * 100);
 export const PLANS = Object.fromEntries(
-  Object.entries(pricing.mealPlans).map(([name, p]) => [name, { bowls: p.bowls, wk: p.week * 100, mo: p.month * 100 }]),
+  Object.entries(pricing.mealPlans).map(([name, { bowls }]) => {
+    const wk = bowls * bowlCents;
+    return [name, { bowls, wk, mo: wk * 4 - Math.round(pricing.monthlySaving * 100) }];
+  }),
 );
 
 // Keep in step with CODES in referral.js. Codes are for tracking only: no discount.

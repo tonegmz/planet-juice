@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://planetjuice.shop/meal-plans.html#page","url":"https://planetjuice.shop/meal-plans.html","name":"Meal Plans | Planet Juice, Southgate MI","isPartOf":{"@id":"https://planetjuice.shop/#business"}},{"@type":"Product","name":"Planet Build weekly meal plan","description":"Planet Build (muscle gain): 15 bowls across five days with generous portions for bigger training days. Pickup in Southgate.","image":"https://planetjuice.shop/assets/bowl-steak.webp","brand":{"@type":"Brand","name":"Planet Juice"},"offers":{"@type":"Offer","price":"180","priceCurrency":"USD","url":"https://planetjuice.shop/meal-plans.html","availability":"https://schema.org/InStock","priceSpecification":{"@type":"UnitPriceSpecification","price":"180","priceCurrency":"USD","billingDuration":1,"billingIncrement":1,"unitCode":"WEE"}}},{"@type":"Product","name":"Planet Balance weekly meal plan","description":"Planet Balance (weight maintenance): 10 bowls across five days of everyday meals. Pickup in Southgate.","image":"https://planetjuice.shop/assets/bowl-chicken.webp","brand":{"@type":"Brand","name":"Planet Juice"},"offers":{"@type":"Offer","price":"120","priceCurrency":"USD","url":"https://planetjuice.shop/meal-plans.html","availability":"https://schema.org/InStock","priceSpecification":{"@type":"UnitPriceSpecification","price":"120","priceCurrency":"USD","billingDuration":1,"billingIncrement":1,"unitCode":"WEE"}}},{"@type":"Product","name":"Planet Lean weekly meal plan","description":"Planet Lean (weight loss): 8 bowls across five days of portion-conscious meals for weight loss. Pickup in Southgate.","image":"https://planetjuice.shop/assets/bowl-falafel.webp","brand":{"@type":"Brand","name":"Planet Juice"},"offers":{"@type":"Offer","price":"96","priceCurrency":"USD","url":"https://planetjuice.shop/meal-plans.html","availability":"https://schema.org/InStock","priceSpecification":{"@type":"UnitPriceSpecification","price":"96","priceCurrency":"USD","billingDuration":1,"billingIncrement":1,"unitCode":"WEE"}}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://planetjuice.shop/meal-plans.html#page","url":"https://planetjuice.shop/meal-plans.html","name":"Meal Plans | Planet Juice, Southgate MI","isPartOf":{"@id":"https://planetjuice.shop/#business"}},{"@type":"Product","name":"Planet Build weekly meal plan","description":"Planet Build (muscle gain): 15 bowls across five days with generous portions for bigger training days. Pickup in Southgate.","image":"https://planetjuice.shop/assets/bowl-steak.webp","brand":{"@type":"Brand","name":"Planet Juice"},"offers":{"@type":"Offer","price":"179.85","priceCurrency":"USD","url":"https://planetjuice.shop/meal-plans.html","availability":"https://schema.org/InStock","priceSpecification":{"@type":"UnitPriceSpecification","price":"179.85","priceCurrency":"USD","billingDuration":1,"billingIncrement":1,"unitCode":"WEE"}}},{"@type":"Product","name":"Planet Balance weekly meal plan","description":"Planet Balance (weight maintenance): 10 bowls across five days of everyday meals. Pickup in Southgate.","image":"https://planetjuice.shop/assets/bowl-chicken.webp","brand":{"@type":"Brand","name":"Planet Juice"},"offers":{"@type":"Offer","price":"119.90","priceCurrency":"USD","url":"https://planetjuice.shop/meal-plans.html","availability":"https://schema.org/InStock","priceSpecification":{"@type":"UnitPriceSpecification","price":"119.90","priceCurrency":"USD","billingDuration":1,"billingIncrement":1,"unitCode":"WEE"}}},{"@type":"Product","name":"Planet Lean weekly meal plan","description":"Planet Lean (weight loss): 8 bowls across five days of portion-conscious meals for weight loss. Pickup in Southgate.","image":"https://planetjuice.shop/assets/bowl-falafel.webp","brand":{"@type":"Brand","name":"Planet Juice"},"offers":{"@type":"Offer","price":"95.92","priceCurrency":"USD","url":"https://planetjuice.shop/meal-plans.html","availability":"https://schema.org/InStock","priceSpecification":{"@type":"UnitPriceSpecification","price":"95.92","priceCurrency":"USD","billingDuration":1,"billingIncrement":1,"unitCode":"WEE"}}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Planet Juice","item":"https://planetjuice.shop/"},{"@type":"ListItem","position":2,"name":"Meal Plans","item":"https://planetjuice.shop/meal-plans.html"}]}
@@ -97,9 +97,9 @@
 .tier-name{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--lav);margin:0 0 10px}
 .tier h3{font-size:22px;margin:0;color:var(--white)}
 .tier .mp-d{margin:10px 0 0;color:var(--on-dark-muted);font-size:14.5px;line-height:1.5}
-.tier .amt{display:flex;align-items:baseline;gap:6px;margin:18px 0}
-.tier .amt b{font:900 44px/1 var(--display);font-stretch:112%;letter-spacing:-.03em;color:var(--white)}
-.tier .amt span{color:var(--on-dark-muted);font-size:14px}
+.tier .amt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin:18px 0}
+.tier .amt b{font:900 clamp(36px,3.6vw,44px)/1 var(--display);font-stretch:112%;letter-spacing:-.03em;color:var(--white)}
+.tier .amt span{color:var(--on-dark-muted);font-size:14px;white-space:nowrap}
 .tier ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px;flex:1;font-size:14px;color:#ECE9F2}
 .tier li{display:flex;gap:10px;align-items:flex-start}
 .tier li .ico{width:15px;height:15px;margin-top:3px;color:var(--on-dark-muted)}
@@ -222,7 +222,7 @@
     <div class="tier-grid">
       <article class="tier mp"><div class="tier-img"><img src="assets/bowl-steak.webp" alt="Steak meal bowl" width="1000" height="667" loading="lazy"></div><div class="tier-body">
         <p class="tier-name">Planet Build</p><h3>Fuel your growth.</h3><p class="mp-d">Generous portions for bigger training days and muscle-building goals.</p>
-        <!-- BEGIN GENERATED:amt-Build --><div class="amt" data-wk="180" data-mo="675" data-was="720"><b>$180</b><span>/ week</span><s class="was" hidden>$720</s></div><!-- END GENERATED:amt-Build -->
+        <!-- BEGIN GENERATED:amt-Build --><div class="amt" data-wk="179.85" data-mo="674.40" data-was="719.40"><b>$179.85</b><span>/ week</span><s class="was" hidden>$719.40</s></div><!-- END GENERATED:amt-Build -->
         <p class="save" hidden>Monthly savings: $<!-- BEGIN GENERATED:save-card -->45<!-- END GENERATED:save-card --> off</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Build -->15 bowls across five days<!-- END GENERATED:bowls-Build --></li>
@@ -233,7 +233,7 @@
         <a class="btn btn-white btn-lg" href="#customize" data-pick="Build">Customize your bowls</a></div></article>
       <article class="tier mp"><div class="tier-img"><img src="assets/bowl-chicken.webp" alt="Chicken meal bowl" width="1000" height="667" loading="lazy"></div><div class="tier-body">
         <p class="tier-name">Planet Balance</p><h3>Keep your rhythm.</h3><p class="mp-d">Everyday meals to help you eat well, stay consistent and maintain your weight.</p>
-        <!-- BEGIN GENERATED:amt-Balance --><div class="amt" data-wk="120" data-mo="435" data-was="480"><b>$120</b><span>/ week</span><s class="was" hidden>$480</s></div><!-- END GENERATED:amt-Balance -->
+        <!-- BEGIN GENERATED:amt-Balance --><div class="amt" data-wk="119.90" data-mo="434.60" data-was="479.60"><b>$119.90</b><span>/ week</span><s class="was" hidden>$479.60</s></div><!-- END GENERATED:amt-Balance -->
         <p class="save" hidden>Monthly savings: $<!-- BEGIN GENERATED:save-card -->45<!-- END GENERATED:save-card --> off</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Balance -->10 bowls across five days<!-- END GENERATED:bowls-Balance --></li>
@@ -244,7 +244,7 @@
         <a class="btn btn-white btn-lg" href="#customize" data-pick="Balance">Customize your bowls</a></div></article>
       <article class="tier mp"><div class="tier-img"><img src="assets/bowl-falafel.webp" alt="Falafel meal bowl" width="1000" height="667" loading="lazy"></div><div class="tier-body">
         <p class="tier-name">Planet Lean</p><h3>Make progress. Stay fueled.</h3><p class="mp-d">Satisfying, portion-conscious meals to support your weight-loss goals.</p>
-        <!-- BEGIN GENERATED:amt-Lean --><div class="amt" data-wk="96" data-mo="339" data-was="384"><b>$96</b><span>/ week</span><s class="was" hidden>$384</s></div><!-- END GENERATED:amt-Lean -->
+        <!-- BEGIN GENERATED:amt-Lean --><div class="amt" data-wk="95.92" data-mo="338.68" data-was="383.68"><b>$95.92</b><span>/ week</span><s class="was" hidden>$383.68</s></div><!-- END GENERATED:amt-Lean -->
         <p class="save" hidden>Monthly savings: $<!-- BEGIN GENERATED:save-card -->45<!-- END GENERATED:save-card --> off</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Lean -->8 bowls across five days<!-- END GENERATED:bowls-Lean --></li>
