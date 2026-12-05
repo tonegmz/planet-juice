@@ -117,12 +117,14 @@
 }
 @media (prefers-reduced-motion:reduce){.qbar{transition:none}}
 /* customize drawer on each menu card */
-.opt-box{margin-top:10px;border:1.5px solid var(--line);border-radius:8px}
+.opt-box{position:relative;margin-top:10px;border:1.5px solid var(--line);border-radius:8px}
+.opt-pop{position:absolute;z-index:4;left:-1.5px;right:-1.5px;bottom:calc(100% + 6px);max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding-top:2px;background:var(--white);border:1.5px solid var(--purple);border-radius:10px;box-shadow:0 14px 30px -10px rgba(60,40,100,.35)}
 .opt-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;font:700 12px/1.2 var(--body);color:var(--ink)}
 .opt-box summary::-webkit-details-marker{display:none}
 .opt-box summary::after{content:"+";margin-left:auto;font-size:17px;line-height:1;color:var(--purple)}
 .opt-box[open] summary::after{content:"\2212"}
-.opt-sum{color:var(--purple-d);font-size:11px;font-weight:700;white-space:nowrap}
+.opt-sum{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--purple-d);font-size:11px;font-weight:700;white-space:nowrap}
+@media (max-width:440px){.opt-box:has(.opt-g[data-t=pick]) .opt-sum{display:none}} /* no room for fruit names */
 .opt-g{padding:0 10px 10px}
 .opt-g h4{margin:8px 0 6px;font:800 10px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .opt-g h4 span{font-weight:600;letter-spacing:.04em;text-transform:none}
@@ -595,9 +597,9 @@
     {"id":"bowl-falafel","name":"Falafel Bowl","desc":"Vegetarian falafel · Yellow rice · Vegetables","cat":"Power Bowls","stats":"650 cal · 20g protein · 68g carbs · 18g fat","img":"assets/bowl-falafel.webp","sizes":[["Regular",11.99]]},
     {"id":"bowl-kafta","name":"Kafta Bowl","desc":"Beef kafta · Rice · Vegetables","cat":"Power Bowls","stats":"590 cal · 34g protein · 50g carbs · 27g fat","img":"assets/bowl-kafta.webp","sizes":[["Regular",11.99]]},
     {"id":"bowl-shrimp","name":"Shrimp Bowl","desc":"Shrimp skewers · Rice · Vegetables","cat":"Power Bowls","stats":"480 cal · 32g protein · 52g carbs · 14g fat","img":"assets/bowl-shrimp.webp","sizes":[["Regular",11.99]]},
-    {"id":"meal-chicken-caesar","name":"Grilled Chicken Caesar Salad","desc":"Grilled chicken · Romaine · Parmesan · Croutons · Caesar dressing","cat":"Meal Prep","stats":"420 cal · 42g protein · 14g carbs · 22g fat","img":"assets/meal-chicken-caesar.webp","sizes":[["Regular",9.99]]},
-    {"id":"meal-chicken-burrito","name":"Grilled Chicken Lean Burrito","desc":"Grilled chicken · Rice · Black beans · Tomato · Avocado · Whole-wheat wrap","cat":"Meal Prep","stats":"540 cal · 42g protein · 56g carbs · 15g fat","img":"assets/meal-chicken-burrito.webp","sizes":[["Regular",9.99]]},
-    {"id":"meal-rice-wrap","name":"Rice Salad Wrap","desc":"Grilled chicken · Rice · Lettuce · Tomato · Cucumber · Carrot · Whole-wheat wrap","cat":"Meal Prep","stats":"480 cal · 38g protein · 54g carbs · 12g fat","img":"assets/meal-rice-wrap.webp","sizes":[["Regular",9.99]]},
+    {"id":"meal-chicken-caesar","name":"Grilled Chicken Caesar Salad","desc":"Grilled chicken · Romaine · Parmesan · Croutons · Caesar dressing","cat":"Meal Prep","stats":"420 cal · 42g protein · 14g carbs · 22g fat","img":"assets/meal-chicken-caesar.webp","sizes":[["Regular",11.99]]},
+    {"id":"meal-chicken-burrito","name":"Grilled Chicken Lean Burrito","desc":"Grilled chicken · Rice · Black beans · Tomato · Avocado · Whole-wheat wrap","cat":"Meal Prep","stats":"540 cal · 42g protein · 56g carbs · 15g fat","img":"assets/meal-chicken-burrito.webp","sizes":[["Regular",11.99]]},
+    {"id":"meal-rice-wrap","name":"Rice Salad Wrap","desc":"Grilled chicken · Rice · Lettuce · Tomato · Cucumber · Carrot · Whole-wheat wrap","cat":"Meal Prep","stats":"480 cal · 38g protein · 54g carbs · 12g fat","img":"assets/meal-rice-wrap.webp","sizes":[["Regular",11.99]]},
     {"id":"meal-parfait","name":"Parfait Bowl","desc":"Low-fat vanilla Greek yogurt · Granola · Your choice of 2 fruits","cat":"Meal Prep","stats":"380 cal · 20g protein · 62g carbs · 7g fat","img":"assets/meal-parfait.webp","sizes":[["Regular",6.99]],"g":["parfait-fruit"]},
     {"id":"refresher-blue-razz","name":"Blue Razz","desc":"Caffeinated refresher","cat":"Refreshers","stats":"120mg caffeine · Vitamins B, C, E","img":"assets/refresher-blue-razz.webp","sizes":[["32oz",7.99]],"g":["boost","preworkout"]},
     {"id":"refresher-strawberry-melon","name":"Strawberry Melon","desc":"Caffeinated refresher","cat":"Refreshers","stats":"120mg caffeine · Vitamins B, C, E","img":"assets/refresher-strawberry-melon.webp","sizes":[["32oz",7.99]],"g":["boost","preworkout"]},
@@ -625,7 +627,7 @@
     "Refreshers": "Every caffeinated refresher is 32oz for $7.99. Includes 120mg of caffeine and vitamins B, C and E.",
     "Café": "Every Planet Café drink is $7.99.",
     "Shots": "Every detox shot is $3.99.",
-    "All": "Smoothies and Planet Picks are $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $8.99 (16oz) or $9.99 (24oz). Açaí bowls are $9.99 and power bowls are $11.99 online. Milk swaps are $0.50."
+    "All": "Smoothies and Planet Picks are $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $8.99 (16oz) or $9.99 (24oz). Açaí bowls are $9.99. Power bowls and meal prep meals are $11.99 online. Milk swaps are $0.50."
   };
   var CATS = ["All","Smoothies","Protein","Planet Picks","Kids","Açaí Bowls","Power Bowls","Meal Prep","Refreshers","Café","Shots"];
   var ALIASES = {"pro-southgate-bliss":"pro-southgate","pro-straw-burst":"pro-strawburst","pro-blue-pineapple":"pro-pineberry","pro-jamaican":"pro-jamaica","pro-dubai-choco-power":"pro-dubai-choco","power-kafta":"bowl-kafta","power-shrimp":"bowl-shrimp"};
@@ -704,14 +706,16 @@
   /* customizing: milk, add-ons, parfait fruit. Choice ids look like "milk:almond"; the server prices them again. */
   function optsHtml(p){
     if(!p.g) return "";
-    var open = p.g.some(function(g){return OPTIONS[g].type==="pick"});
-    return '<details class="opt-box"'+(open?' open':'')+'><summary>Customize<span class="opt-sum"></span></summary>'+p.g.map(function(g){
+    /* a "choose N" group has defaults, so show them on the closed row */
+    var picks = [];
+    p.g.forEach(function(g){ var G = OPTIONS[g]; if(G.type==="pick") G.choices.forEach(function(c){ if((G.def||[]).indexOf(c[0])>-1) picks.push(c[1]) }) });
+    return '<details class="opt-box"><summary>Customize<span class="opt-sum">'+esc(picks.join(", "))+'</span></summary><div class="opt-pop">'+p.g.map(function(g){
       var G = OPTIONS[g], note = G.type==="many" ? ' <span>· up to '+G.max+', '+money(G.choices[0][2])+' each</span>' : '';
       return '<div class="opt-g" data-g="'+g+'" data-t="'+G.type+'"><h4>'+esc(G.label)+note+'</h4><div class="opt-row">'+G.choices.map(function(c,i){
         var on = G.type==="one" ? i===0 : (G.def||[]).indexOf(c[0])>-1;
         return '<button class="oc" type="button" data-c="'+c[0]+'" data-p="'+c[2]+'" data-n="'+esc(c[1])+'" aria-pressed="'+on+'">'+esc(c[1])+(c[2]&&G.type==="one"?' <small>+'+money(c[2])+'</small>':'')+'</button>';
       }).join("")+'</div></div>';
-    }).join("")+(p.g.indexOf("parfait-fruit")>-1?'<p class="opt-link">Want it your way? <a class="u" href="build-your-own-acai-bowl.html#build">Build your own açaí bowl →</a></p>':'')+'</details>';
+    }).join("")+(p.g.indexOf("parfait-fruit")>-1?'<p class="opt-link">Want it your way? <a class="u" href="build-your-own-acai-bowl.html#build">Build your own açaí bowl →</a></p>':'')+'</div></details>';
   }
   /* what is selected on a card: ids to send, names to show, extra dollars */
   function readOpts(box){
@@ -750,7 +754,7 @@
   function refreshCard(box,p){
     var i = +$(".size[aria-pressed=true]",box).dataset.i, o = readOpts(box);
     $(".price",box).textContent = money(p.sizes[i][1]+o.extra);
-    var sum = $(".opt-sum",box); if(sum) sum.textContent = o.names.length ? o.names.length+" selected" : "";
+    var sum = $(".opt-sum",box); if(sum) sum.textContent = !o.names.length ? "" : $(".opt-g[data-t=pick]",box) ? o.names.join(", ") : o.names.length+" selected";
   }
   function byoCard(){
     return '<article class="prod prod-info prod-byo"><div class="byo-body"><div class="byo-copy"><span class="cat-badge">Açaí Bowls</span><h3>Build Your Own Açaí Bowl</h3><p>Pick a base and up to '+BYO.free+' free toppings. Extra toppings are '+money(BYO.extra)+' each.</p></div><div class="byo-bases">'+
@@ -760,7 +764,9 @@
   function card(p){
     var top = '<article class="prod'+(p.sizes?'':' prod-info')+'" data-id="'+p.id+'"><div class="prod-img"><span class="cat-badge">'+esc(p.cat)+'</span><img src="'+p.img+'" alt="'+esc(p.name)+'" loading="lazy"></div><div class="prod-body"><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p>'+(p.stats?'<span class="nutri">'+esc(p.stats)+'</span>':'');
     if(!p.sizes) return top+'<div class="prod-foot"><span class="instore">Price in store</span><a class="btn btn-line add js-doordash" href="'+DOORDASH_URL+'" target="_blank" rel="noopener">Order</a></div></div></article>';
-    return top+'<div class="sizes" role="group" aria-label="Size">'+
+    /* one "Regular" size needs no size button: the price is already beside Add */
+    var one = p.sizes.length===1 && p.sizes[0][0]==="Regular";
+    return top+'<div class="sizes'+(one?' one':'')+'" role="group" aria-label="Size">'+
       p.sizes.map(function(s,i){return '<button class="size" type="button" aria-pressed="'+(i===0)+'" data-i="'+i+'">'+s[0]+'<span class="size-p"> · '+money(s[1])+'</span></button>'}).join("")+
       '</div>'+optsHtml(p)+'<div class="prod-foot"><b class="price">'+money(p.sizes[0][1])+'</b><button class="btn btn-purple add" type="button"><svg class="ico"><use href="#i-plus"/></svg>Add</button></div></div></article>';
   }
@@ -818,6 +824,10 @@
       setTimeout(function(){add.classList.remove("added"); add.innerHTML='<svg class="ico"><use href="#i-plus"/></svg>Add'},1200);
     }
   });
+  /* an options panel closes on an outside tap, on Escape, or when another one opens */
+  function closeOpts(except){ $$(".opt-box[open]").forEach(function(d){ if(d!==except) d.open = false }) }
+  document.addEventListener("click",function(e){ closeOpts(e.target.closest(".opt-box")) });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var d=$(".opt-box[open]"); if(d){ d.open=false; $("summary",d).focus() } } });
   function goCat(c){ current=c; renderChips(); renderProducts(); var m=$("#menu"); if(m) m.scrollIntoView({behavior:"smooth"}); }
   /* meal prep showcase in the meals section */
   var MPREP = [["Chicken",["bowl-chicken","meal-chicken-caesar","meal-chicken-burrito","meal-rice-wrap"]],["Beef",["bowl-kafta","bowl-steak"]],["Vegetarian & breakfast",["bowl-falafel","meal-parfait"]]];

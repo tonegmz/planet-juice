@@ -147,5 +147,5 @@ test("power bowls charge the website's online price, not Clover's in-store price
   ] });
   assert.equal(res.status, 200);
   const lines = calls.find((c) => c.path === "/invoicingcheckoutservice/v1/checkouts").body.shoppingCart.lineItems;
-  assert.deepEqual(lines.map((l) => l.price), [1199, 1199, 999, 699]);
+  assert.deepEqual(lines.map((l) => l.price), [1199, 1199, 1199, 699]);
 });
