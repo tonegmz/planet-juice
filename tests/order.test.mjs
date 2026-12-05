@@ -115,3 +115,25 @@ test("pay at pickup is refused by default; only online payment is accepted", asy
     assert.equal(online.status, 200);
   } finally { process.env.ALLOW_PAY_AT_PICKUP = "1"; }
 });
+
+test("customizations are priced by the server and sent as one custom line", async () => {
+  const res = await post({ ...base, mode: "store", items: [
+    { id: "pro-southgate", size: "24oz", qty: 1, opts: ["milk-protein:coconut", "boost:caffeine", "preworkout:level-1"] },
+    { id: "meal-parfait", size: "Regular", qty: 1, opts: ["parfait-fruit:kiwi", "parfait-fruit:blueberries"] },
+  ] });
+  assert.equal(res.status, 200);
+  const lines = calls.find((c) => c.path.endsWith("/atomic_order/orders")).body.orderCart.lineItems;
+  assert.equal(lines[0].name, "Southgate (24oz) + Coconut milk, Caffeine, Level 1 · Focus");
+  assert.equal(lines[0].price, 999 + 50 + 199 + 349);
+  assert.equal(lines[1].name, "Parfait Bowl + Kiwi, Blueberries");
+  assert.equal(lines[1].price, 699);
+});
+
+test("options that don't belong to the item, or the wrong number of fruits, are refused", async () => {
+  for (const opts of [["milk:oat"], ["milk-protein:almond", "milk-protein:oat"], ["boost:nope"], ["boost:caffeine", "boost:caffeine"]]) {
+    const res = await post({ ...base, mode: "store", items: [{ id: "pro-southgate", size: "16oz", qty: 1, opts }] });
+    assert.equal(res.status, 400, JSON.stringify(opts));
+  }
+  const res = await post({ ...base, mode: "store", items: [{ id: "meal-parfait", size: "Regular", qty: 1, opts: ["parfait-fruit:kiwi"] }] });
+  assert.equal(res.status, 400);
+});

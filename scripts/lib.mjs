@@ -22,8 +22,14 @@ export const PRODUCTS = menu.categories.flatMap((c) =>
     ...(i.stats ? { stats: i.stats } : {}),
     img: `assets/${i.img || i.id}.webp`,
     sizes: i.sizes || c.sizes || null,
+    ...((i.groups || c.groups) ? { g: i.groups || c.groups } : {}),
   })),
 );
+/** Customization choices (milk, add-ons, parfait fruit). The order function reads the same file. */
+export const OPTIONS = Object.fromEntries(Object.entries(menu.options).map(([k, o]) => [k, {
+  label: o.label, type: o.type, ...(o.max ? { max: o.max } : {}), ...(o.count ? { count: o.count } : {}), ...(o.default ? { def: o.default } : {}),
+  choices: o.choices.map(([id, name, price]) => [id, name, price]),
+}]));
 /** Old ids -> current id, so carts saved before a rename still work. */
 export const ALIASES = Object.fromEntries(menu.categories.flatMap((c) => c.items.flatMap((i) => (i.aliases || []).map((a) => [a, i.id]))));
 export const CATS = ["All", ...menu.categories.map((c) => c.name)];
