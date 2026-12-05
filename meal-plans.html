@@ -171,7 +171,7 @@
 <!-- BEGIN GENERATED:header -->
 <div class="topbar" id="topbar"><div class="wrap tb-track">
   <div class="tb-msg on">Real Fruit. Real Nutrition.<span class="dot">·</span>13615 Eureka Rd, Southgate<span class="dot">·</span><span id="open-status">Open today</span></div>
-  <div class="tb-msg" aria-hidden="true">Smoothies from $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $1 more<span class="dot">·</span><a href="index.html#menu" tabindex="-1">See the menu</a></div>
+  <div class="tb-msg" aria-hidden="true"><!-- BEGIN GENERATED:banner-prices -->Smoothies from $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $1 more<!-- END GENERATED:banner-prices --><span class="dot">·</span><a href="index.html#menu" tabindex="-1">See the menu</a></div>
   <div class="tb-msg" aria-hidden="true">Free 15-minute consultation to find your plan<span class="dot">·</span><a href="index.html#book" tabindex="-1">Book a free consultation</a></div>
   <div class="tb-msg" aria-hidden="true">Apparel coming soon</div>
 </div></div>
@@ -340,28 +340,5 @@
   btns.forEach(function(b){b.addEventListener("click",function(){set(b.dataset.per)})});
 })();
 </script>
-<script>
-(function(){var $=function(q,r){return document.querySelector(q)},$$=function(q,r){return Array.prototype.slice.call((r||document).querySelectorAll(q))};
-/* rotating top banner */
-  (function(){
-    var bar=$("#topbar"), msgs=$$("#topbar .tb-msg"), i=0, t=null;
-    if(!bar||msgs.length<2||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)) return;
-    bar.classList.add("rot");
-    function show(n){
-      msgs[i].classList.remove("on"); msgs[i].setAttribute("aria-hidden","true");
-      $$("a",msgs[i]).forEach(function(a){a.tabIndex=-1});
-      i=n; msgs[i].classList.add("on"); msgs[i].removeAttribute("aria-hidden");
-      $$("a",msgs[i]).forEach(function(a){a.removeAttribute("tabindex")});
-    }
-    function start(){ stop(); t=setInterval(function(){show((i+1)%msgs.length)},4500) }
-    function stop(){ if(t){clearInterval(t);t=null} }
-    bar.addEventListener("mouseenter",stop); bar.addEventListener("mouseleave",start);
-    bar.addEventListener("focusin",stop); bar.addEventListener("focusout",start);
-    document.addEventListener("visibilitychange",function(){document.hidden?stop():start()});
-    start();
-  })();
-})();
-(function(){var mt=document.getElementById("menu-toggle"),mn=document.getElementById("mobile-nav");
-if(mt&&mn)mt.addEventListener("click",function(){var o=mn.hidden;mn.hidden=!o;mt.setAttribute("aria-expanded",String(o))});})();
-</script>
+<script src="header.js"></script>
 </body></html>

@@ -34,6 +34,7 @@ for (const f of readdirSync(new URL("../assets", import.meta.url))) {
 for (const f of pages) {
   const t = html[f];
   for (const m of t.matchAll(/<link rel="stylesheet" href="\/?([^"?:]+\.css)"/g)) if (!exists(m[1])) bad(`${f}: missing stylesheet ${m[1]}`);
+  for (const m of t.matchAll(/<script src="([^"?:]+\.js)"/g)) if (!exists(m[1])) bad(`${f}: missing script ${m[1]}`);
   try { jsonld(t); } catch (e) { bad(`${f}: invalid JSON-LD (${e.message})`); }
   for (const m of t.matchAll(/(?:src|href)="(assets\/[^"#?]+)"/g)) if (!exists(m[1])) bad(`${f}: missing file ${m[1]}`);
   for (const m of t.matchAll(/<img\b[^>]*>/g)) if (!/\balt=/.test(m[0])) bad(`${f}: <img> without alt: ${m[0].slice(0, 70)}`);

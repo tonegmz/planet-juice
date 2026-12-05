@@ -60,7 +60,7 @@ test("pay online returns the Clover Hosted Checkout link", async () => {
   const res = await post({ ...base, mode: "online", email: "jane@example.com" });
   const data = await res.json();
   assert.equal(data.url, "https://www.clover.com/pay-checkout/fake");
-  assert.equal(data.subtotal, 35.96);
+  assert.equal(data.subtotal, 37.96); // chicken bowl at the online price, not Clover's 9.99
   const c = calls.find((x) => x.path === "/invoicingcheckoutservice/v1/checkouts");
   assert.equal(c.body.shoppingCart.lineItems[0].price, 899); assert.equal(c.body.shoppingCart.lineItems[0].unitQty, 2);
   assert.equal(c.body.redirectUrls.success, "https://example.test/order-status.html?s=paid");
@@ -136,4 +136,16 @@ test("options that don't belong to the item, or the wrong number of fruits, are 
   }
   const res = await post({ ...base, mode: "store", items: [{ id: "meal-parfait", size: "Regular", qty: 1, opts: ["parfait-fruit:kiwi"] }] });
   assert.equal(res.status, 400);
+});
+
+test("power bowls charge the website's online price, not Clover's in-store price", async () => {
+  const res = await post({ ...base, mode: "online", items: [
+    { id: "bowl-chicken", size: "Regular", qty: 1 },
+    { id: "bowl-shrimp", size: "Regular", qty: 1 },
+    { id: "meal-chicken-caesar", size: "Regular", qty: 1 },
+    { id: "meal-parfait", size: "Regular", qty: 1 },
+  ] });
+  assert.equal(res.status, 200);
+  const lines = calls.find((c) => c.path === "/invoicingcheckoutservice/v1/checkouts").body.shoppingCart.lineItems;
+  assert.deepEqual(lines.map((l) => l.price), [1199, 1199, 1199, 699]);
 });

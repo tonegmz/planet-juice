@@ -286,11 +286,12 @@
     },
     {
       "name": "Power Bowls",
-      "note": "Every power bowl is $9.99. Ask about a custom meal prep plan.",
+      "chargeMenuPrice": true,
+      "note": "Every power bowl is $11.99 online. Ask about a custom meal prep plan.",
       "sizes": [
         [
           "Regular",
-          9.99
+          11.99
         ]
       ],
       "items": [
@@ -338,7 +339,7 @@
       "sizes": [
         [
           "Regular",
-          9.99
+          11.99
         ]
       ],
       "items": [
@@ -498,7 +499,7 @@
       ]
     }
   ],
-  "allNote": "Smoothies and Planet Picks are $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $8.99 (16oz) or $9.99 (24oz). Açaí and power bowls are $9.99. Milk swaps are $0.50.",
+  "allNote": "Smoothies and Planet Picks are $7.99 (16oz) or $8.99 (24oz). Protein smoothies are $8.99 (16oz) or $9.99 (24oz). Açaí bowls are $9.99. Power bowls and meal prep meals are $11.99 online. Milk swaps are $0.50.",
   "byo": {
     "price": 9.99,
     "freeToppings": 4,

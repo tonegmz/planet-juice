@@ -36,6 +36,24 @@ export const CATS = ["All", ...menu.categories.map((c) => c.name)];
 export const NOTES = { ...Object.fromEntries(menu.categories.filter((c) => c.note).map((c) => [c.name, c.note])), All: menu.allNote };
 export const PRE_CATS = menu.categories.filter((c) => c.preWorkout).map((c) => c.name);
 
+/* ---------- free meal plan ---------- */
+/**
+ * Turns [[item-id]] (or [[item-id|words to show]]) into the item's current menu name.
+ * Throws if the id is not on the menu, or if a capitalised name was typed by hand after the
+ * first word of a meal: that is how renamed items used to stay on the page.
+ */
+export function menuText(text, where) {
+  const typed = text.replace(/\[\[[^\]]*\]\]/g, "·").trim().split(/\s+/).slice(1).filter((w) => /^[("]*\p{Lu}/u.test(w));
+  if (typed.length) throw new Error(`${where}: "${typed.join(" ")}" is typed by hand. Write menu items as [[item-id]] (ids are in data/menu.json).`);
+  const out = text.replace(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/g, (_, id, words) => {
+    const item = PRODUCTS.find((p) => p.id === id);
+    if (!item) throw new Error(`${where}: "${id}" is not on the menu (data/menu.json)`);
+    return words || item.name;
+  });
+  if (out.includes("[[") || out.includes("]]")) throw new Error(`${where}: unfinished [[item-id]] in "${text}"`);
+  return out;
+}
+
 /* ---------- hours ---------- */
 export const fmtHour = (h) => (h % 12 || 12) + (h < 12 ? "am" : "pm");
 export const hoursRange = (g) => `${fmtHour(g.open)} to ${fmtHour(g.close)}`;

@@ -93,7 +93,7 @@ function priceLine(prod, [size, catalogCents], qty, lv) {
   // 16oz/24oz choices use the matching size modifier.
   const single = prod.sizes.length === 1;
   const label = single ? prod.name : `${prod.name} (${size})`;
-  const item = prod.clover ? lv.items.get(prod.clover) : null;
+  const item = prod.clover && !prod.chargeMenuPrice ? lv.items.get(prod.clover) : null;
   if (item && !item.hidden && item.available) {
     if (single) {
       if (item.price > 0) return { kind: "item", label, qty, size, cents: item.price, itemId: item.id, mod: null };
@@ -103,11 +103,11 @@ function priceLine(prod, [size, catalogCents], qty, lv) {
       if (mod) return { kind: "item", label, qty, size, cents: item.price + mod.price, itemId: item.id, mod };
     }
   }
-  // Not matched in Clover (or hidden/sold out there): goes to the POS as a custom line.
+  // Sold at the website's price, or not matched in Clover (or hidden/sold out there): custom line.
   return { kind: "custom", label, qty, size, cents: catalogCents };
 }
 
-// Turns what the browser sent into priced lines. Prices always come from Clover or the catalog.
+// Turns what the browser sent into priced lines. Prices come from Clover or the catalog, never the browser.
 export async function resolveCart(rawItems) {
   if (!Array.isArray(rawItems) || rawItems.length === 0) throw new HttpError("Your cart is empty.");
   const lv = await live();

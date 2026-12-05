@@ -217,8 +217,10 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 .cat-badge{position:absolute;z-index:1;top:10px;left:10px;background:var(--lav-soft);color:var(--purple-d);border-radius:6px;padding:4px 7px;font:800 9.5px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
 .prod-body{display:flex;flex-direction:column;flex:1;padding:16px 14px 14px}
 .prod-body h3{font-size:16px}
-.prod-body p{margin:4px 0 14px;color:var(--muted);font-size:12.5px;line-height:1.45;flex:1}
-.sizes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.prod-body p{margin:4px 0 14px;color:var(--muted);font-size:12.5px;line-height:1.45}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.sizes.one{visibility:hidden;height:0;overflow:hidden}
+.prod-info .prod-body>.prod-foot{margin-top:auto}
 .size{min-height:36px;border-radius:8px;border:1.5px solid var(--line);background:var(--white);font:700 11.5px/1 var(--body);cursor:pointer;color:var(--ink);padding:0 4px}
 .size[aria-pressed="true"]{background:var(--surf);border-color:var(--surf);color:var(--white)}
 .prod-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}

@@ -4,6 +4,8 @@
 //
 // CLOVER maps a menu item id to its item ID in Clover inventory. Items without an entry
 // (or whose Clover item is hidden/sold out) go to the POS as a custom line at the menu price.
+// A category with "chargeMenuPrice": true in data/menu.json is sold online at the website's price even
+// though Clover has its own (in-store) price for it, so those also go through as custom lines.
 // Find IDs in Clover Dashboard > Inventory > Items, or GET /v3/merchants/{mId}/items.
 
 import menu from "../../data/menu.json" with { type: "json" };
@@ -73,6 +75,7 @@ for (const cat of menu.categories) {
       cat: cat.name,
       sizes: sizes.map(([label, dollars]) => [label, Math.round(dollars * 100)]),
       clover: CLOVER[item.id] || null,
+      chargeMenuPrice: !!cat.chargeMenuPrice,
       groups: item.groups || cat.groups || [],
     });
   }
