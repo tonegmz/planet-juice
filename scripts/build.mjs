@@ -12,7 +12,7 @@
 import { writeFileSync } from "node:fs";
 import {
   read, json, esc, money, slug, site, menu, BASE, PRODUCTS, OPTIONS, CATS, NOTES, PRE_CATS, ALIASES,
-  hoursJs, hoursTableRows, hoursSentence, footerHours, hoursSpec, imageSize,
+  hoursJs, hoursTableRows, hoursSentence, footerHours, hoursSpec, imageSize, menuText,
 } from "./lib.mjs";
 const pricing = json("data/pricing.json");
 
@@ -336,7 +336,7 @@ page({
 });
 
 /* ================= free-meal-plan.html ================= */
-const days = json("data/free-meal-plan.json").days;
+const days = json("data/free-meal-plan.json").days.map(([day, ...meals]) => [day, ...meals.map((m) => menuText(m, `data/free-meal-plan.json ${day}`))]);
 const dayHtml = days.map((d) => `<article class="mp-day"><h3>${esc(d[0])}</h3><dl><dt>Breakfast</dt><dd>${esc(d[1])}</dd><dt>Lunch</dt><dd>${esc(d[2])}</dd><dt>Snack</dt><dd>${esc(d[3])}</dd><dt>Dinner</dt><dd>${esc(d[4])}</dd></dl></article>`).join("");
 page({
   file: "free-meal-plan.html",

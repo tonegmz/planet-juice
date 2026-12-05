@@ -8,7 +8,7 @@ Static site (no framework). Netlify deploys the repo root from `main`.
 |---|---|---|
 | Menu items, prices, notes, açaí builder bases/toppings, add-ons | `data/menu.json` | `npm run build` |
 | Phone, address, geo, hours, DoorDash link, service area | `data/site.json` | `npm run build` |
-| The free 7-day meal plan | `data/free-meal-plan.json` | `npm run build` |
+| The free 7-day meal plan (menu items written as `[[item-id]]`) | `data/free-meal-plan.json` | `npm run build` |
 | Meal-plan and coaching prices (page, search markup and online charge) | `data/pricing.json` | `npm run build` |
 | Header, footer, navigation and icons | `index.html` (copied to every other page) | `npm run build` |
 | Styles used across pages | `styles.css` (one-page rules stay in that page's `<style>`) | `npm run build` |
@@ -17,7 +17,7 @@ Static site (no framework). Netlify deploys the repo root from `main`.
 
 `npm run build` rewrites everything marked `GENERATED:` in `index.html` and `meal-plans.html` (menu data for the cart, hours table, footer hours, FAQ hours sentence, add-ons, business and FAQ schema) and regenerates `menu.html`, `build-your-own-acai-bowl.html`, `free-meal-plan.html` and `404.html`. Do not hand-edit inside those markers or those four files.
 
-`npm run check` fails if: generated files are stale, a menu photo is missing or unused, a link or `#anchor` is broken, an image has no alt text, phone/address/DoorDash differ anywhere, meal-plan prices disagree with their schema, or the sitemap is wrong.
+`npm run check` fails if: generated files are stale, the free meal plan names an item that isn't on the menu, a menu photo is missing or unused, a link or `#anchor` is broken, an image has no alt text, phone/address/DoorDash differ anywhere, meal-plan prices disagree with their schema, or the sitemap is wrong.
 
 Netlify runs both on every deploy (`netlify.toml`). If they fail the deploy fails and the previous site stays live, so a bad edit cannot go public.
 
