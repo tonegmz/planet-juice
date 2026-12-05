@@ -18,6 +18,7 @@ const pricing = json("data/pricing.json");
 
 const CHECK = process.argv.includes("--check");
 import { choiceId } from "../netlify/lib/byo.mjs";
+import { PLANS } from "../netlify/lib/plans.mjs";
 const out = new Map();
 const cur = (f) => out.get(f) ?? read(f);
 const put = (f, s) => out.set(f, s);
@@ -43,7 +44,7 @@ const business = {
   name: site.name, url: BASE, hasMenu: BASE + "menu.html",
   geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude },
   image: BASE + "assets/og-share.jpg", logo: BASE + "assets/logo.png",
-  description: "Real-fruit smoothies, açaí bowls, power bowls, personal training, custom meal plans and online coaching on Eureka Road in Southgate, Michigan.",
+  description: "Real-fruit smoothies, açaí bowls, power bowls, personal training and custom meal plans on Eureka Road in Southgate, Michigan.",
   servesCuisine: ["Smoothies", "Juice", "Açaí bowls", "Power bowls"],
   address: { "@type": "PostalAddress", streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.region, postalCode: site.address.zip, addressCountry: site.address.country },
   hasMap: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.address.street).replace(/%20/g, "+")},+${site.address.city},+${site.address.region}+${site.address.zip}`,
@@ -88,12 +89,11 @@ const annual = Object.entries(coach.annual);
 for (const [name, text] of [
   ["price-session", `From $${coach.personalTraining} / session`],
   ["price-class", `$${coach.groupClass} / class`],
-  ["price-online", `From $${coach.onlineMonthly} / month`],
   ["price-mealplan", `From $${coach.customMealPlan} / plan`],
   ["price-consult", `$${coach.nutritionConsult}`],
   ["price-annual-from", `From $${Math.min(...Object.values(coach.annual))} / year`],
   ...annual.map(([n, v]) => [`price-${n}`, `$${v}`]),
-  ["price-faq", `Group classes are $${coach.groupClass} and 1-on-1 sessions start at $${coach.personalTraining}. Annual plans are ${annual.map(([n, v]) => `$${v} (${n})`).join(", ").replace(/, ([^,]*)$/, " and $1")} per year. Online coaching starts at $${coach.onlineMonthly} a month.`],
+  ["price-faq", `Group classes are $${coach.groupClass} and 1-on-1 sessions start at $${coach.personalTraining}. Annual plans are ${annual.map(([n, v]) => `$${v} (${n})`).join(", ").replace(/, ([^,]*)$/, " and $1")} per year.`],
 ]) idx = region(idx, name, text, { inline: true });
 // Smoothie prices in the rotating top bar.
 const sizesOf = (name) => menu.categories.find((c) => c.name === name).sizes.map((s) => s[1]);
@@ -130,18 +130,19 @@ const planGroups = [["Power Bowls", "Power bowls"], ["Açaí Bowls", "Açaí bow
   return { label, items: c.items.map((i) => ({ name: i.name, desc: i.desc || "" })) };
 });
 mp = region(mp, "plan-options", '<script type="application/json" id="plan-options">' + jsonSafe(planGroups) + "</script>");
-// Meal-plan prices and bowl counts come from data/pricing.json (the payment function reads the same file).
-const savings = new Set(Object.values(pricing.mealPlans).map((p) => p.week * 4 - p.month));
-if (savings.size !== 1) throw new Error("data/pricing.json: the page advertises one monthly saving, so every plan must save the same amount");
-const [save] = savings;
-for (const [name, p] of Object.entries(pricing.mealPlans)) {
-  mp = region(mp, `amt-${name}`, `<div class="amt" data-wk="${p.week}" data-mo="${p.month}" data-was="${p.week * 4}"><b>$${p.week}</b><span>/ week</span><s class="was" hidden>$${p.week * 4}</s></div>`, { inline: true });
+// Meal-plan prices follow data/pricing.json (a price per bowl and a monthly saving), worked out in
+// netlify/lib/plans.mjs, which the payment function also charges from.
+const save = pricing.monthlySaving;
+const dollars = (cents) => (cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100));
+for (const [name, p] of Object.entries(PLANS)) {
+  const wk = dollars(p.wk), mo = dollars(p.mo), was = dollars(p.wk * 4);
+  mp = region(mp, `amt-${name}`, `<div class="amt" data-wk="${wk}" data-mo="${mo}" data-was="${was}"><b>$${wk}</b><span>/ week</span><s class="was" hidden>$${was}</s></div>`, { inline: true });
   mp = region(mp, `bowls-${name}`, `${p.bowls} bowls across five days`, { inline: true });
-  mp = region(mp, `pill-${name}`, `<label><input type="radio" name="plan" value="${name}" data-bowls="${p.bowls}"${name === Object.keys(pricing.mealPlans)[0] ? " checked" : ""}><span>${name} · ${p.bowls} bowls</span></label>`, { inline: true });
+  mp = region(mp, `pill-${name}`, `<label><input type="radio" name="plan" value="${name}" data-bowls="${p.bowls}"${name === Object.keys(PLANS)[0] ? " checked" : ""}><span>${name} · ${p.bowls} bowls</span></label>`, { inline: true });
   // search-engine markup: the price and bowl count inside this plan's Product entry
   const entry = new RegExp(`"name":"Planet ${name} weekly meal plan"[\\s\\S]*?(?="@type":"Product"|</script>)`);
   if (!entry.test(mp)) throw new Error("meal-plans.html: no Product markup for " + name);
-  mp = mp.replace(entry, (t) => t.replace(/"price":"\d+"/g, `"price":"${p.week}"`).replace(/\d+ bowls/g, `${p.bowls} bowls`));
+  mp = mp.replace(entry, (t) => t.replace(/"price":"[\d.]+"/g, `"price":"${wk}"`).replace(/\d+ bowls/g, `${p.bowls} bowls`));
 }
 for (const n of ["save-toggle", "save-card", "save-how"]) mp = region(mp, n, String(save), { inline: true });
 put("meal-plans.html", mp);
