@@ -3,9 +3,9 @@
 Only things that need your accounts, decisions or real-world details. Updated 2026-12-05.
 
 ## Pricing decisions
-- **Meal plans cost more per bowl than the menu.** Plans work out to $12 a bowl ($11.25 monthly); power and açaí bowls are $9.99. Change the prices (`data/pricing.json`) or say what plan bowls include.
+- **Meal plan bowl price.** Plans work out to $12 a bowl ($11.25 monthly). Online power bowls are $11.99, so a weekly plan is a cent more per bowl, and açaí bowls that can be swapped in are $9.99. Change `data/pricing.json` or say what the plan adds.
 - **Coaching prices clash.** Online coaching is from $199 a month, but the top annual plan is $497 a year.
-- **Meal prep at $11.99.** Requested, not applied: decide which items. The Caesar salad, burrito, rice wrap, parfait and shrimp bowl are not linked to Clover, so they charge the website price. The other four power bowls charge Clover's price, so change those in Clover first.
+- **In-store vs online bowl price.** The website charges $11.99 for the five power bowls; meal prep meals stay $9.99 (parfait $6.99). Clover still has $9.99 in store, and DoorDash prices are set separately.
 
 ## Please confirm
 - **Testimonials** are real and you have permission, and "500+ clients coached" is accurate. "Ewah" was changed to "Moses" inside two quotes.
@@ -21,7 +21,7 @@ Only things that need your accounts, decisions or real-world details. Updated 20
 - **Netlify has two projects building this repository.** Find the one with `planetjuice.shop`; check the other before removing it.
 - **Netlify forms** (`free-call`, `meal-plan`): make sure each has an email notification.
 - **Clover token name**: the code reads `CLOVER_REST_TOKEN`; your local `.env` has `CLOVER_API_TOKEN`. Check which name Netlify uses.
-- **Clover items**: add the meal prep items and shrimp bowl to inventory, then add their IDs in `netlify/lib/catalog.mjs`. Extras (milk, add-ons, pre-workout) also aren't mapped to Clover modifiers; they appear in the item name.
+- **Clover items**: add the meal prep items and shrimp bowl to inventory, if you want them tracked there,, then add their IDs in `netlify/lib/catalog.mjs`. Extras (milk, add-ons, pre-workout) also aren't mapped to Clover modifiers; they appear in the item name.
 - **Google Search Console**: verify `planetjuice.shop` and submit `sitemap.xml`. Import into Bing Webmaster Tools.
 - **Google Business Profile**: claim it (Smoothie shop, Juice shop, Personal trainer) with hours, photos, menu and website.
 - **Listings**: same name, address and phone on Yelp, Apple Business Connect, Bing Places, Facebook and DoorDash.
