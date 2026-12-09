@@ -53,3 +53,15 @@ export async function setOrderStatus(id, status) {
   await s.setJSON("all", all);
   return all;
 }
+
+// A small JSON key-value store for things that must survive between requests (loyalty points).
+export function kv(name) {
+  if (process.env.PJ_MEMORY_STORE === "1") {
+    return {
+      async get(key) { const v = memory.get(name + "/" + key); return v === undefined ? null : JSON.parse(v); },
+      async setJSON(key, value) { memory.set(name + "/" + key, JSON.stringify(value)); },
+    };
+  }
+  const s = getStore({ name, consistency: "strong" });
+  return { get: (key) => s.get(key, { type: "json" }), setJSON: (key, value) => s.setJSON(key, value) };
+}

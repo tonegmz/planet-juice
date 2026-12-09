@@ -2,6 +2,7 @@
 // ignored), the same file the build writes onto meal-plans.html.
 import menu from "../../data/menu.json" with { type: "json" };
 import pricing from "../../data/pricing.json" with { type: "json" };
+import { shopNow, HOURS } from "./util.mjs";
 
 // Amounts are in cents. A week is the bowls at the bowl price; four weeks together save a fixed amount.
 const bowlCents = Math.round(pricing.bowlPrice * 100);
@@ -34,4 +35,12 @@ export function readChoices(raw) {
     out.set(key, { name: c.name, group: c.group, qty: (out.get(key)?.qty || 0) + qty });
   }
   return [...out.values()];
+}
+
+// Meal plans need 48 hours' notice. The first possible pickup day is the day 48 hours from now, or the
+// next day if that moment falls after the shop has closed. Returns "YYYY-MM-DD" in the shop's time zone.
+export function earliestPlanDay(now = new Date()) {
+  let at = shopNow(new Date(now.getTime() + 48 * 3_600_000));
+  if (at.minutes >= HOURS[at.day][1] * 60) at = shopNow(new Date(now.getTime() + 72 * 3_600_000));
+  return at.dateKey;
 }

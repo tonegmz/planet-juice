@@ -4,7 +4,7 @@ Only things that need your accounts, decisions or real-world details. Updated 20
 
 ## Check first
 These need a real order on `planetjuice.shop`. Stop at the payment page; there is no need to pay.
-- **Bowl order**: a Chicken Bowl pickup order should show $11.99 before tax.
+- **Bowl order**: a Grilled Chicken & Rice pickup order should show $11.99 before tax.
 - **Weekly plan order**: the Build plan for one week should show $179.85 before tax.
 - **Build-your-own bowl**: order one with six toppings. It should show $11.49 before tax, with every topping listed in Clover.
 
@@ -12,6 +12,10 @@ These need a real order on `planetjuice.shop`. Stop at the payment page; there i
 - **In-store vs online bowl price.** The website charges $11.99 for the five power bowls and the three meal prep meals (parfait $6.99). Clover still has $9.99 in store, and DoorDash prices are set separately.
 
 ## Please confirm
+- **Egg & Potato Bowl** was added under Meal Prep at $8.99 (placeholder) with no calorie/protein numbers. Set the real price in `data/menu.json` and add the macros if you want them shown.
+- **Planet Rewards (loyalty)**: 1 point per $1 spent, 100 points = $5 off (placeholders, edit `data/loyalty.json`). Customers type their phone number at checkout to see their points. Points are credited when staff tap **Done / picked up** on a paid order on the counter screen (`/orders`), and staff redeem a reward from the **Planet Rewards** box on that screen, then take $5 off at the register. Online discounts aren't built yet. This is separate from Clover's own loyalty app, so points do not sync with it.
+- **Meal plan emails**: the plan form already sends you an email when a customer starts paying. It needs `RESEND_API_KEY`, `EMAIL_FROM` and `SHOP_EMAIL` set in Netlify (see `.env.example`). Customers do not get a confirmation email yet.
+- **Bowl names** now read Grilled Chicken & Rice, Grilled Steak & Rice, Falafel & Rice, Beef Kafta & Rice and Grilled Shrimp & Rice. Açaí bowl names were left alone.
 - **Testimonials** are real and you have permission, and "500+ clients coached" is accurate. "Ewah" was changed to "Moses" inside two quotes. Online coaching was removed, but some reviewers are listed in other states (Atlanta, Houston, Cleveland).
 - **Free meal plan**: have Moses approve the food choices and disclaimer (`data/free-meal-plan.json`).
 - **Meal prep macros**, and the Kafta and Shrimp bowl macros, are estimates (`data/menu.json`).

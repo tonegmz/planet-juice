@@ -50,6 +50,11 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#5D5968;ma
 .empty{text-align:center;color:#5D5968;padding:40px 10px;font-size:18px}
 details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
 .sr{position:absolute;left:-9999px}
+.loyal{margin:0 0 14px;background:#fff;border:1px solid #e6e2ec;border-radius:12px;padding:10px 14px}
+.loyal summary{cursor:pointer;font-weight:800}
+.loyal-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.loyal-form input{flex:1 1 200px;min-height:48px;padding:0 12px;border:1.5px solid #cfc9d8;border-radius:10px;font-size:17px}
+.loyal-out{margin:10px 0 2px;font-size:16px}
 </style>
 </head>
 <body>
@@ -74,6 +79,16 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
   <section id="screen" hidden>
     <p class="msg" id="net-msg" role="alert" hidden>Can't reach the server. Retrying…</p>
     <div class="alert" id="alert" role="alert"></div>
+    <details class="loyal" id="loyal">
+      <summary>Planet Rewards (look up or redeem by phone)</summary>
+      <form id="loyal-form" class="loyal-form" novalidate>
+        <label class="sr" for="loyal-phone">Customer phone</label>
+        <input id="loyal-phone" type="tel" inputmode="tel" placeholder="Customer phone number" maxlength="30" autocomplete="off">
+        <button class="btn big" type="submit">Look up</button>
+        <button class="btn big ok" type="button" id="loyal-redeem" hidden></button>
+      </form>
+      <p class="loyal-out" id="loyal-out" role="status" aria-live="polite"></p>
+    </details>
     <h2>New</h2>
     <div id="list-new"></div>
     <h2>Accepted</h2>
@@ -191,6 +206,24 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
     var b = e.target.closest("button[data-id]"); if(!b) return;
     var o = orders.filter(function(x){return x.id===b.dataset.id})[0]; if(o){ o.status = b.dataset.s; render(); }
     api({method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:b.dataset.id,status:b.dataset.s})}).catch(function(){});
+  });
+  /* ---------- Planet Rewards lookup and redeem ---------- */
+  var loyalPhone = "";
+  function loyalApi(action){
+    return fetch("/api/staff/loyalty",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+pw},body:JSON.stringify({phone:$("#loyal-phone").value,action:action})})
+      .then(function(r){ return r.json().then(function(d){return {ok:r.ok,d:d}}) });
+  }
+  function loyalShow(res,redeemed){
+    var out = $("#loyal-out"), btn = $("#loyal-redeem");
+    if(!res.ok){ out.textContent = res.d.error || "Couldn't look that up."; btn.hidden = true; return; }
+    var d = res.d;
+    out.textContent = (redeemed ? "Redeemed. Take $"+d.rewardValue+" off at the register. " : "")+d.points+" points"+(d.rewardsAvailable ? " · "+d.rewardsAvailable+" reward"+(d.rewardsAvailable>1?"s":"")+" ready" : " · "+d.toNext+" to the next reward");
+    btn.hidden = !d.rewardsAvailable; btn.textContent = "Redeem $"+d.rewardValue+" reward ("+d.rewardPoints+" points)";
+  }
+  $("#loyal-form").addEventListener("submit",function(e){ e.preventDefault(); loyalApi("lookup").then(function(r){ loyalShow(r,false) }).catch(function(){ $("#loyal-out").textContent = "Can't reach the server." }); });
+  $("#loyal-redeem").addEventListener("click",function(){
+    if(!confirm("Redeem a reward for this customer? Their points go down now.")) return;
+    loyalApi("redeem").then(function(r){ loyalShow(r,true) }).catch(function(){ $("#loyal-out").textContent = "Can't reach the server." });
   });
   setInterval(function(){ if(orders.length && !$("#screen").hidden) render(); }, 30000);
   if(pw) start();

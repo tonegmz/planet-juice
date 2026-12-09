@@ -82,7 +82,7 @@ var PJ = (function(){
       if(oc){ return czToggle(oc.closest(".cz-sec").dataset.g, oc.dataset.c); }
       if(add && !add.disabled){
         var o = optInfo(czState.p, czIds()); if(!o) return;
-        var p = czState.p, i = czState.i, q = czState.q; closeCustomizer(true); addToCart(p,i,o,q);
+        var p = czState.p, i = czState.i, q = czState.q, line = czState.line; closeCustomizer(true); if(line) updateLine(line,p,i,o,q); else addToCart(p,i,o,q);
       }
     });
     document.addEventListener("keydown",function(e){
@@ -145,14 +145,19 @@ var PJ = (function(){
     var o = optInfo(p, czIds()), total = (o ? p.sizes[czState.i][1]+o.extra : p.sizes[czState.i][1]) * czState.q;
     var picks = groupsOf(p).filter(function(g){return groupFor(p,g).type==="pick"}).every(function(g){return czState.sel[g].length===groupFor(p,g).count});
     var ok = o && picks;
-    $(".cz-foot",cz).innerHTML = '<div class="cz-qty"><button type="button" data-q="-1" aria-label="Fewer"'+(czState.q<2?' disabled':'')+'>−</button><b aria-live="polite">'+czState.q+'</b><button type="button" data-q="1" aria-label="More">+</button></div><button class="cz-add" type="button"'+(ok?'':' disabled')+'><span>'+(ok?'Add to cart':'Choose '+OPTIONS["parfait-fruit"].count+' fruits')+'</span>'+(ok?'<span>'+money(total)+'</span>':'')+'</button>';
+    $(".cz-foot",cz).innerHTML = '<div class="cz-qty"><button type="button" data-q="-1" aria-label="Fewer"'+(czState.q<2?' disabled':'')+'>−</button><b aria-live="polite">'+czState.q+'</b><button type="button" data-q="1" aria-label="More">+</button></div><button class="cz-add" type="button"'+(ok?'':' disabled')+'><span>'+(ok?(czState.line?'Update order':'Add to cart'):'Choose '+OPTIONS["parfait-fruit"].count+' fruits')+'</span>'+(ok?'<span>'+money(total)+'</span>':'')+'</button>';
     body.scrollTop = top;
     if(focusId){ var pr = focusId.split(":"), again = $('.cz-sec[data-g="'+pr[0]+'"] .cz-row[data-c="'+pr[1]+'"]',cz); if(again) again.focus({preventScroll:true}); }
   }
-  function openCustomizer(p,i,opener){
+  function openCustomizer(p,i,opener,line){
     if(!cz) czBuild();
     czOpener = opener || document.activeElement;
-    czState = {p:p, i:i||0, q:1, sel:czDefaults(p)};
+    czState = {p:p, i:i||0, q:line?line.qty:1, sel:czDefaults(p), line:line||null};
+    if(line) groupsOf(p).forEach(function(g){
+      var mine = (line.opts||[]).filter(function(id){return id.split(":")[0]===g}).map(function(id){return id.split(":")[1]});
+      if(mine.length) czState.sel[g] = mine;
+      else if(groupFor(p,g).type==="many") czState.sel[g] = [];
+    });
     cz.hidden = false; document.documentElement.classList.add("cz-lock");
     czRender(); $(".cz-body",cz).scrollTop = 0;
     $(".cz-x",cz).focus({preventScroll:true});
@@ -163,9 +168,8 @@ var PJ = (function(){
     if(!skipFocus && czOpener && czOpener.focus) czOpener.focus({preventScroll:true});
   }
   /* cart, kept in this browser so it follows the customer from page to page */
-  var cart = [], editing = null, ADDONS = ["boost","preworkout"];
+  var cart = [], ADDONS = ["boost","preworkout"];
   function load(){
-  editing = null;
   try{ cart = JSON.parse(localStorage.getItem("pj-cart")||"[]") || [] }catch(e){ cart = [] }
   cart = cart.map(function(l){
     var id = ALIASES[l.id] || String(l.id||""), p = find(id);
@@ -191,66 +195,32 @@ var PJ = (function(){
     cc.textContent = n; cc.dataset.n = n; if($("#cart-count-2")) $("#cart-count-2").textContent = n;
     $("#subtotal").textContent = money(sub);
     $("#cart-items").innerHTML = cart.length ? cart.map(function(l,n){
-      var p = find(l.id), more = "";
-      if(takesAddons(p)){
-        more = l===editing ? addonEditor(p,l)
-          : '<button class="line-more" type="button" data-edit>'+(hasAddons(l)?'Change add-ons':'+ Add boosts or pre-workout')+'</button>';
-      }
+      var p = find(l.id), more = customizable(p) ? '<button class="line-more" type="button" data-edit>Edit order</button>' : "";
       return '<div class="line" data-n="'+n+'"><img src="'+l.img+'" alt=""><div><b>'+esc(l.name)+'</b><small>'+l.size+' · '+money(l.price)+'</small>'+(l.optNames&&l.optNames.length?'<small class="line-opts">+ '+esc(l.optNames.join(", "))+'</small>':'')+'<div class="qty"><button type="button" data-d="-1" aria-label="Remove one">−</button><span>'+l.qty+'</span><button type="button" data-d="1" aria-label="Add one">+</button></div></div><span class="line-price">'+money(l.qty*l.price)+'</span>'+more+'</div>';
     }).join("") : '<p class="cart-empty">Your cart is empty. Add something from the menu to get started.</p>';
   }
 
-  /* add-ons chosen or changed in the cart, for the drinks the menu allows them on */
+  /* a cart line can be reopened in the customizer to change its size, ingredients and extras */
   function takesAddons(p){ return !!(p && p.g && ADDONS.some(function(g){return p.g.indexOf(g)>-1})) }
-  function hasAddons(l){ return (l.opts||[]).some(function(id){return ADDONS.indexOf(id.split(":")[0])>-1}) }
-  function addonEditor(p,l){
-    return '<div class="line-edit">'+ADDONS.filter(function(g){return p.g.indexOf(g)>-1}).map(function(g){
-      var G = OPTIONS[g], note = G.type==="many" ? ' <span>· up to '+G.max+', '+money(G.choices[0][2])+' each</span>' : '';
-      var chosen = (l.opts||[]).filter(function(id){return id.split(":")[0]===g});
-      return '<div class="opt-g" data-g="'+g+'"><h4>'+esc(G.label)+note+'</h4><div class="opt-row">'+G.choices.map(function(c){
-        var on = chosen.indexOf(g+":"+c[0])>-1 || (G.type==="one" && !c[2] && !chosen.length);
-        return '<button class="oc" type="button" data-c="'+c[0]+'" aria-pressed="'+on+'">'+esc(c[1])+(c[2]&&G.type==="one"?' <small>+'+money(c[2])+'</small>':'')+'</button>';
-      }).join("")+'</div></div>';
-    }).join("")+(l.qty>1?'<p class="line-note">These apply to all '+l.qty+'.</p>':'')+'<button class="btn btn-purple" type="button" data-done>Done</button></div>';
-  }
-  function keyOf(l){ var i = String(l.key).split("|")[1] || 0; return l.id+"|"+i+(l.opts.length?"|"+l.opts.join(","):"") }
-  function toggleAddon(l,gid,cid){
-    var p = find(l.id), G = OPTIONS[gid], id = gid+":"+cid;
-    var mine = l.opts.filter(function(x){return x.split(":")[0]===gid}), on = mine.indexOf(id)>-1;
-    if(G.type==="one") mine = [id];
-    else if(on) mine = mine.filter(function(x){return x!==id});
-    else if(G.max && mine.length>=G.max) return toast("Up to "+G.max+" add-ons per drink");
-    else mine = mine.concat(id);
-    /* menu order, so the same choices always make the same cart line */
-    mine = G.choices.map(function(c){return gid+":"+c[0]}).filter(function(x){return mine.indexOf(x)>-1});
-    var i = +String(l.key).split("|")[1] || 0;
-    var o = optInfo(p, l.opts.filter(function(x){return x.split(":")[0]!==gid}).concat(mine)); if(!o) return;
-    l.opts = o.ids; l.optNames = o.names; l.price = p.sizes[i][1]+o.extra; l.key = keyOf(l);
-    save(); renderCart();
-  }
-  /* closing the choices also joins lines that have become identical */
-  function finishEditing(){
-    editing = null;
-    var seen = {};
-    cart = cart.filter(function(l){ if(seen[l.key]){ seen[l.key].qty += l.qty; return false } seen[l.key] = l; return true });
-    save(); renderCart();
+  function lineSize(l){ return +String(l.key).split("|")[1] || 0 }
+  function updateLine(l,p,i,o,q){
+    var key = p.id+"|"+i+(o.ids.length?"|"+o.ids.join(","):""), at = cart.indexOf(l);
+    if(at<0) return addToCart(p,i,o,q);
+    var twin = cart.filter(function(x){return x!==l && x.key===key})[0];
+    if(twin){ twin.qty += q; cart.splice(at,1); }
+    else { l.key=key; l.size=p.sizes[i][0]; l.price=p.sizes[i][1]+o.extra; l.opts=o.ids; l.optNames=o.names; l.qty=q; }
+    save(); renderCart(); toast(p.name+" updated");
   }
   $("#cart-items").addEventListener("click",function(e){
     var row = e.target.closest(".line"); if(!row) return;
     var l = cart[+row.dataset.n], box = $("#cart-items"), top = box.scrollTop;
-    var qty = e.target.closest("button[data-d]"), oc = e.target.closest(".oc");
-    if(qty){ l.qty += +qty.dataset.d; cart = cart.filter(function(x){return x.qty>0}); if(l===editing && l.qty<1) editing = null; save(); renderCart(); }
-    else if(e.target.closest("[data-edit]")){ finishEditing(); editing = cart.filter(function(x){return x.key===l.key})[0]; renderCart(); }
-    else if(oc){
-      var gid = oc.closest(".opt-g").dataset.g, cid = oc.dataset.c;
-      toggleAddon(l,gid,cid);
-      var again = $('.opt-g[data-g="'+gid+'"] .oc[data-c="'+cid+'"]',box); if(again) again.focus({preventScroll:true});
-    }
-    else if(e.target.closest("[data-done]")) finishEditing();
+    var qty = e.target.closest("button[data-d]");
+    if(qty){ l.qty += +qty.dataset.d; cart = cart.filter(function(x){return x.qty>0}); save(); renderCart(); }
+    else if(e.target.closest("[data-edit]")){ return openCustomizer(find(l.id), lineSize(l), e.target.closest("[data-edit]"), l); }
     else return;
     e.stopPropagation(); box.scrollTop = top;
   });
-  /* "add to my drink" buttons beside the add-on descriptions */
+  /* "add to my drink" buttons beside the add-on descriptions: reopen the newest drink in the customizer, at the add-ons */
   function addToDrink(btn){
     var drinks = cart.filter(function(l){return takesAddons(find(l.id))});
     if(!drinks.length){
@@ -258,10 +228,9 @@ var PJ = (function(){
       var to = $("#smoothies") || $("#menu"); if(to) to.scrollIntoView({behavior:"smooth"});
       return toast("Add a smoothie, shake, refresher or shot first");
     }
-    finishEditing();
-    editing = drinks[drinks.length-1];
-    coShow("cart"); renderCart(); openCart({currentTarget:btn});
-    var row = $(".line-edit",drawer); if(row) row.parentNode.scrollIntoView({block:"nearest"});
+    var l = drinks[drinks.length-1];
+    openCustomizer(find(l.id), lineSize(l), btn, l);
+    var sec = $('.cz-sec[data-g="'+(btn.closest("#extra-pre")?"preworkout":"boost")+'"]',cz); if(sec) sec.scrollIntoView({block:"start"});
   }
   $$("[data-addons]").forEach(function(b){ b.addEventListener("click",function(){ addToDrink(b) }) });
   var drawer=$("#drawer"), scrim=$("#scrim");
@@ -271,7 +240,7 @@ var PJ = (function(){
   $$("#cart-open,#cart-open-2").forEach(function(b){ b.addEventListener("click",openCart) });
   $("#cart-close").addEventListener("click",closeCart); scrim.addEventListener("click",closeCart);
   document.addEventListener("keydown",function(e){
-    if(!drawer.classList.contains("open")) return;
+    if(!drawer.classList.contains("open") || (cz && !cz.hidden)) return;
     if(e.key==="Escape"){closeCart();return}
     if(e.key!=="Tab") return;
     var f=$$("a[href],button:not([disabled])",drawer); if(!f.length) return;
@@ -310,7 +279,6 @@ var PJ = (function(){
   function coMessage(text,ok){ coMsg.textContent=text; coMsg.className="co-msg"+(ok?" co-ok":""); coMsg.hidden=!text }
   $("#co-start").addEventListener("click",function(){
     if(!cart.length) return toast("Your cart is empty");
-    finishEditing();
     var opts=pickupOptions(), sel=$("#co-pickup");
     sel.innerHTML = opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("");
     $("#co-subtotal").textContent = $("#subtotal").textContent;
