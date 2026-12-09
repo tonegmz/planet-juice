@@ -65,7 +65,7 @@ for (const f of pages) {
   for (const m of t.matchAll(/https:\/\/www\.doordash\.com\/[^"'\s<]+/g)) if (m[0] !== site.doordash) bad(`${f}: DoorDash link differs from data/site.json`);
 }
 
-/* 6. meal-plan prices on the page match the schema and the "save $45" claim */
+/* 6. meal-plan prices on the page match the schema and every plan saving the same amount monthly */
 const mp = html["meal-plans.html"];
 const rows = [...mp.matchAll(/data-wk="([\d.]+)" data-mo="([\d.]+)" data-was="([\d.]+)"/g)];
 const shown = rows.map((m) => +m[1]);

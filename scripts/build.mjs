@@ -132,7 +132,6 @@ const planGroups = [["Power Bowls", "Power bowls"], ["Açaí Bowls", "Açaí bow
 mp = region(mp, "plan-options", '<script type="application/json" id="plan-options">' + jsonSafe(planGroups) + "</script>");
 // Meal-plan prices follow data/pricing.json (a price per bowl and a monthly saving), worked out in
 // netlify/lib/plans.mjs, which the payment function also charges from.
-const save = pricing.monthlySaving;
 const dollars = (cents) => (cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100));
 for (const [name, p] of Object.entries(PLANS)) {
   const wk = dollars(p.wk), mo = dollars(p.mo), was = dollars(p.wk * 4);
@@ -144,7 +143,6 @@ for (const [name, p] of Object.entries(PLANS)) {
   if (!entry.test(mp)) throw new Error("meal-plans.html: no Product markup for " + name);
   mp = mp.replace(entry, (t) => t.replace(/"price":"[\d.]+"/g, `"price":"${wk}"`).replace(/\d+ bowls/g, `${p.bowls} bowls`));
 }
-for (const n of ["save-toggle", "save-card", "save-how"]) mp = region(mp, n, String(save), { inline: true });
 put("meal-plans.html", mp);
 
 let header = cur("header.js");
@@ -164,6 +162,7 @@ const fonts = shell.match(/<link rel="preconnect" href="https:\/\/fonts.googleap
 /* Cart scripts for pages that take orders: every .menu-item with data-id gets size, options and Add. */
 const orderScript = `<script src="menu-data.js"></script>
 <script src="cart.js"></script>
+<script src="loyalty.js"></script>
 <script>
 (function(){
   PJ.$$(".menu-item[data-id]").forEach(function(el){

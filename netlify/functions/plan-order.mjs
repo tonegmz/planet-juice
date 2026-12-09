@@ -6,7 +6,7 @@ import { rateLimit } from "../lib/store.mjs";
 import { sendEmail, layout } from "../lib/email.mjs";
 import { pushOrder } from "../lib/notify.mjs";
 import { liveData, createHostedCheckout } from "../lib/clover.mjs";
-import { PLANS, readChoices, referralCode } from "../lib/plans.mjs";
+import { PLANS, readChoices, referralCode, earliestPlanDay } from "../lib/plans.mjs";
 
 const NOTE_MAX = 255;
 
@@ -23,11 +23,11 @@ function planLines(choices, bowls, cents, size, label) {
   return lines;
 }
 
-// "2026-12-04" -> "Fri, Dec 4", only for one of the next 8 days.
+// "2026-12-04" -> "Fri, Dec 4". Plans need 48 hours' notice, so the day can't be before earliestPlanDay().
 function pickupDay(value) {
-  const today = Date.parse(shopNow().dateKey);
+  const first = Date.parse(earliestPlanDay());
   const t = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : NaN;
-  if (!(t >= today && t <= today + 8 * 86_400_000)) throw new HttpError("Please choose your first pickup day.");
+  if (!(t >= first && t <= first + 8 * 86_400_000)) throw new HttpError("Meal plans need 48 hours' notice. Please choose a pickup day from the list.");
   return new Date(t).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }
 

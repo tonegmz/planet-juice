@@ -11,6 +11,8 @@ process.env.STAFF_PASSWORD = "staff-test-password";
 const { default: planOrder } = await import("../netlify/functions/plan-order.mjs");
 const { default: staff } = await import("../netlify/functions/staff-orders.mjs");
 const { resetCache } = await import("../netlify/lib/clover.mjs");
+const { earliestPlanDay } = await import("../netlify/lib/plans.mjs");
+const { shopNow } = await import("../netlify/lib/util.mjs");
 
 let checkout = null;
 let posOrders = [];
@@ -27,8 +29,8 @@ beforeEach(() => { checkout = null; posOrders = []; resetCache(); });
 
 const body = {
   plan: "Lean", billing: "wk", name: "Test Person", phone: "734-555-0100", referral: "marwan", notes: "no onions", size: "24oz",
-  start: new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10),
-  choices: [{ group: "Power bowls", name: "Chicken Bowl", qty: 5 }, { group: "Açaí bowls", name: "Planet Açaí", qty: 3 }],
+  start: earliestPlanDay(),
+  choices: [{ group: "Power bowls", name: "Grilled Chicken & Rice", qty: 5 }, { group: "Açaí bowls", name: "Planet Açaí", qty: 3 }],
 };
 let n = 0;
 const post = (b) => planOrder(new Request("https://example.test/api/plan-order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }), { ip: "2.2.2." + n++ });
@@ -40,7 +42,7 @@ test("charges the server's price and records the referral code", async () => {
   const lines = checkout.shoppingCart.lineItems;
   assert.equal(lines.length, 8); // one per bowl, so the POS lists each
   assert.equal(lines.reduce((a, l) => a + l.price * l.unitQty, 0), 9592); // 8 bowls x $11.99
-  assert.equal(lines[0].name, "Chicken Bowl (Lean plan, 1 week)");
+  assert.equal(lines[0].name, "Grilled Chicken & Rice (Lean plan, 1 week)");
   assert.match(lines[0].note, /^WEB ORDER \| Pickup Meal plan from \w{3}, \w{3} \d+ \| Test Person \| 734-555-0100 \| Ref MARWAN \| Lean 1 week, weekly picks \| no onions$/);
   assert.equal(checkout.redirectUrls.success, "https://example.test/order-status.html?s=paid&t=plan");
 });
@@ -50,6 +52,15 @@ test("four-week prices add up to the cent and smoothies carry their size", async
   const lines = checkout.shoppingCart.lineItems;
   assert.equal(lines.reduce((a, l) => a + l.price, 0), 33868);
   assert.equal(lines[0].name, "Southgate protein smoothie 24oz (Lean plan, 4 weeks)");
+});
+
+test("meal plans need 48 hours' notice", async () => {
+  const day = (offset) => new Date(Date.parse(earliestPlanDay()) + offset * 86_400_000).toISOString().slice(0, 10);
+  assert.equal((await post({ ...body, start: day(-1) })).status, 400, "the day before the earliest is refused");
+  const today = Date.parse(shopNow().dateKey), iso = (t) => new Date(t).toISOString().slice(0, 10);
+  assert.equal((await post({ ...body, start: iso(today) })).status, 400, "today is refused");
+  assert.equal((await post({ ...body, start: iso(today + 86_400_000) })).status, 400, "tomorrow is refused");
+  assert.equal((await post({ ...body, start: day(0) })).status, 200);
 });
 
 test("rejects wrong counts, items off the menu and bad pickup days", async () => {
@@ -71,6 +82,6 @@ test("the counter screen lists every choice from the Clover order", async () => 
   posOrders = [{ id: "ORDER1234567", createdTime: Date.now(), total: 10176, paymentState: "PAID", lineItems: { elements: lines.map((l) => ({ name: l.name, note: l.note })) } }];
   const res = await staff(new Request("https://example.test/api/staff/orders", { headers: { authorization: "Bearer staff-test-password" } }), { ip: "3.3.3.3" });
   const [order] = (await res.json()).orders;
-  assert.deepEqual(order.items.map((i) => `${i.qty} ${i.name}`), ["5 Chicken Bowl (Lean plan, 1 week)", "3 Planet Açaí (Lean plan, 1 week)"]);
+  assert.deepEqual(order.items.map((i) => `${i.qty} ${i.name}`), ["5 Grilled Chicken & Rice (Lean plan, 1 week)", "3 Planet Açaí (Lean plan, 1 week)"]);
   assert.match(order.notes, /Ref MARWAN \| Lean 1 week, weekly picks \| no onions/);
 });

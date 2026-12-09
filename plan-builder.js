@@ -10,12 +10,20 @@
   var picks = []; // { group, name, qty, row, out, minus, plus }
   var msg = $("pb-msg");
 
-  // First pickup day: any of the next 7 days.
-  for (var d = 1; d <= 7; d++) {
-    var day = new Date();
-    day.setDate(day.getDate() + d);
-    var opt = el("option", "", day.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }));
-    opt.value = day.getFullYear() + "-" + ("0" + (day.getMonth() + 1)).slice(-2) + "-" + ("0" + day.getDate()).slice(-2);
+  // First pickup day: plans need 48 hours' notice, so the list starts 48 hours from now (moved to the
+  // next day if that moment is after closing) and runs for a week. The server enforces the same rule.
+  function shopParts(date) {
+    var p = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", hour: "numeric", minute: "numeric", hour12: false, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+    var g = function (t) { return (p.filter(function (x) { return x.type === t; })[0] || {}).value; };
+    return { day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday")), min: (parseInt(g("hour"), 10) % 24) * 60 + parseInt(g("minute"), 10), key: g("year") + "-" + g("month") + "-" + g("day") };
+  }
+  var t0 = new Date(Date.now() + 48 * 3600000), s0 = shopParts(t0);
+  if (s0.min >= HOURS[s0.day][1] * 60) { t0 = new Date(t0.getTime() + 86400000); s0 = shopParts(t0); }
+  var firstDay = Date.UTC.apply(null, s0.key.split("-").map(function (n, i) { return i === 1 ? +n - 1 : +n; }));
+  for (var d = 0; d < 8; d++) {
+    var day = new Date(firstDay + d * 86400000);
+    var opt = el("option", "", day.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }));
+    opt.value = day.toISOString().slice(0, 10);
     $("pb-start").appendChild(opt);
   }
 

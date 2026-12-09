@@ -306,25 +306,25 @@
       "items": [
         {
           "id": "bowl-chicken",
-          "name": "Chicken Bowl",
+          "name": "Grilled Chicken & Rice",
           "desc": "Chicken · Yellow rice · Vegetables",
           "stats": "510 cal · 45g protein · 52g carbs · 11g fat"
         },
         {
           "id": "bowl-steak",
-          "name": "Steak Bowl",
+          "name": "Grilled Steak & Rice",
           "desc": "Steak · Yellow rice · Vegetables",
           "stats": "610 cal · 36g protein · 46g carbs · 20g fat"
         },
         {
           "id": "bowl-falafel",
-          "name": "Falafel Bowl",
+          "name": "Falafel & Rice",
           "desc": "Vegetarian falafel · Yellow rice · Vegetables",
           "stats": "650 cal · 20g protein · 68g carbs · 18g fat"
         },
         {
           "id": "bowl-kafta",
-          "name": "Kafta Bowl",
+          "name": "Beef Kafta & Rice",
           "desc": "Beef kafta · Rice · Vegetables",
           "aliases": [
             "power-kafta"
@@ -333,7 +333,7 @@
         },
         {
           "id": "bowl-shrimp",
-          "name": "Shrimp Bowl",
+          "name": "Grilled Shrimp & Rice",
           "desc": "Shrimp skewers · Rice · Vegetables",
           "aliases": [
             "power-shrimp"
@@ -348,7 +348,7 @@
     },
     {
       "name": "Meal Prep",
-      "note": "Ready-to-go meals made fresh for the week. Salads, wraps, a protein parfait, and our rice and veg bowls. Grilled chicken, steak and kafta bowls are under Power Bowls.",
+      "note": "Ready-to-go meals made fresh for the week. Salads, wraps, a protein parfait, a breakfast egg & potato bowl, and our rice and veg bowls. Grilled chicken, steak and kafta bowls are under Power Bowls.",
       "sizes": [
         [
           "Regular",
@@ -387,6 +387,18 @@
             [
               "Regular",
               6.99
+            ]
+          ]
+        },
+        {
+          "id": "meal-egg-potato",
+          "name": "Egg & Potato Bowl",
+          "desc": "Scrambled eggs · Roasted seasoned potatoes",
+          "img": "meal-egg-potato",
+          "sizes": [
+            [
+              "Regular",
+              8.99
             ]
           ]
         }

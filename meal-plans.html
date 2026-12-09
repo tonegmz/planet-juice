@@ -218,12 +218,12 @@
     <div class="center" id="choose">
       <h2 class="h-display" style="font-size:clamp(30px,4.4vw,46px)">Choose your plan.</h2>
       <p class="lead" style="margin-inline:auto">Building muscle, maintaining your weight or working toward weight loss? Find the plan that fits your goal and your schedule.</p>
-<div class="seg" role="group" aria-label="Billing period"><button type="button" class="on" data-per="wk" aria-pressed="true">Weekly</button><button type="button" data-per="mo" aria-pressed="false">Monthly <em>Save $<!-- BEGIN GENERATED:save-toggle -->45<!-- END GENERATED:save-toggle --></em></button></div>
+<div class="seg" role="group" aria-label="Billing period"><button type="button" class="on" data-per="wk" aria-pressed="true">Weekly</button><button type="button" data-per="mo" aria-pressed="false">Monthly <em>Save</em></button></div>
     <div class="tier-grid">
       <article class="tier mp"><div class="tier-img"><img src="assets/bowl-steak.webp" alt="Steak meal bowl" width="1000" height="667" loading="lazy"></div><div class="tier-body">
         <p class="tier-name">Planet Build</p><h3>Fuel your growth.</h3><p class="mp-d">Generous portions for bigger training days and muscle-building goals.</p>
         <!-- BEGIN GENERATED:amt-Build --><div class="amt" data-wk="179.85" data-mo="674.40" data-was="719.40"><b>$179.85</b><span>/ week</span><s class="was" hidden>$719.40</s></div><!-- END GENERATED:amt-Build -->
-        <p class="save" hidden>Monthly savings: $<!-- BEGIN GENERATED:save-card -->45<!-- END GENERATED:save-card --> off</p>
+        <p class="save" hidden>Save on monthly plans</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Build -->15 bowls across five days<!-- END GENERATED:bowls-Build --></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
@@ -234,7 +234,7 @@
       <article class="tier mp"><div class="tier-img"><img src="assets/bowl-chicken.webp" alt="Chicken meal bowl" width="1000" height="667" loading="lazy"></div><div class="tier-body">
         <p class="tier-name">Planet Balance</p><h3>Keep your rhythm.</h3><p class="mp-d">Everyday meals to help you eat well, stay consistent and maintain your weight.</p>
         <!-- BEGIN GENERATED:amt-Balance --><div class="amt" data-wk="119.90" data-mo="434.60" data-was="479.60"><b>$119.90</b><span>/ week</span><s class="was" hidden>$479.60</s></div><!-- END GENERATED:amt-Balance -->
-        <p class="save" hidden>Monthly savings: $<!-- BEGIN GENERATED:save-card -->45<!-- END GENERATED:save-card --> off</p>
+        <p class="save" hidden>Save on monthly plans</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Balance -->10 bowls across five days<!-- END GENERATED:bowls-Balance --></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
@@ -245,7 +245,7 @@
       <article class="tier mp"><div class="tier-img"><img src="assets/bowl-falafel.webp" alt="Falafel meal bowl" width="1000" height="667" loading="lazy"></div><div class="tier-body">
         <p class="tier-name">Planet Lean</p><h3>Make progress. Stay fueled.</h3><p class="mp-d">Satisfying, portion-conscious meals to support your weight-loss goals.</p>
         <!-- BEGIN GENERATED:amt-Lean --><div class="amt" data-wk="95.92" data-mo="338.68" data-was="383.68"><b>$95.92</b><span>/ week</span><s class="was" hidden>$383.68</s></div><!-- END GENERATED:amt-Lean -->
-        <p class="save" hidden>Monthly savings: $<!-- BEGIN GENERATED:save-card -->45<!-- END GENERATED:save-card --> off</p>
+        <p class="save" hidden>Save on monthly plans</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Lean -->8 bowls across five days<!-- END GENERATED:bowls-Lean --></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
@@ -276,10 +276,10 @@
       <div class="pb-fields">
         <div class="field pb-wide"><label for="pb-notes">Make changes (toppings, bases, sauces, allergies)</label><textarea id="pb-notes" name="notes" rows="3" maxlength="120" placeholder="No onions on the chicken bowls, extra granola on the açaí bowls…"></textarea></div>
         <div class="field"><label for="pb-name">Name</label><input id="pb-name" name="name" autocomplete="name" maxlength="60" required></div>
-        <div class="field"><label for="pb-phone">Phone</label><input id="pb-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required></div>
+        <div class="field"><label for="pb-phone">Phone</label><input id="pb-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required data-loyalty="#pb-loyal" data-loyalty-amount="#pb-cost"><p class="loyal-note" id="pb-loyal" role="status" hidden></p></div>
         <div class="field"><label for="pb-email">Email (optional)</label><input id="pb-email" name="email" type="email" autocomplete="email" maxlength="80"></div>
         <div class="field"><label for="pb-ref">Referral code (optional)</label><input id="pb-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
-        <div class="field"><label for="pb-start">First pickup day</label><select id="pb-start" name="start"></select></div>
+        <div class="field"><label for="pb-start">First pickup day</label><select id="pb-start" name="start"></select><small style="color:var(--muted);font-size:12px">Meal plans need 48 hours' notice.</small></div>
         <fieldset class="pb-pills">
           <legend>Smoothie size</legend>
           <label><input type="radio" name="size" value="16oz" checked><span>16oz</span></label>
@@ -293,16 +293,18 @@
   </div>
 </section>
 <!-- BEGIN GENERATED:plan-options -->
-<script type="application/json" id="plan-options">[{"label":"Power bowls","items":[{"name":"Chicken Bowl","desc":"Chicken · Yellow rice · Vegetables"},{"name":"Steak Bowl","desc":"Steak · Yellow rice · Vegetables"},{"name":"Falafel Bowl","desc":"Vegetarian falafel · Yellow rice · Vegetables"},{"name":"Kafta Bowl","desc":"Beef kafta · Rice · Vegetables"},{"name":"Shrimp Bowl","desc":"Shrimp skewers · Rice · Vegetables"}]},{"label":"Açaí bowls","items":[{"name":"Very Berry","desc":"Strawberry · Blueberry · Granola · Honey"},{"name":"Planet Açaí","desc":"Strawberry · Banana · Granola · Honey"},{"name":"Nutella Bowl","desc":"Strawberry · Banana · Nutella · Granola"},{"name":"Peanut Butter","desc":"Banana · Blueberry · Granola · Honey"}]},{"label":"Smoothies","items":[{"name":"Strawnana","desc":"Strawberry · Banana"},{"name":"Planet Paradise","desc":"Vanilla ice cream · Strawberry · Mango"},{"name":"Sunset Splash","desc":"Mango · Strawberry"},{"name":"Heart Breaker","desc":"Vanilla ice cream · Strawberry · Mango"},{"name":"Triple Berry","desc":"Blueberry · Raspberry · Strawberry · Banana"},{"name":"Pom Berry Bliss","desc":"Mango · Pomegranate · Strawberry · Banana"},{"name":"Razzle Dazzle","desc":"Raspberries · Mango · Coconut milk · Pineapple"},{"name":"Mango Mania","desc":"Pure mango"},{"name":"PB Berry","desc":"Peanut butter · Strawberry · Blueberry"},{"name":"Banana Bread","desc":"Oats · Banana"},{"name":"Green Galaxy","desc":"Apple · Cucumber · Celery · Ginger"},{"name":"Avocado Dew","desc":"Avocado · Banana · Honey"}]},{"label":"Protein smoothies","items":[{"name":"Southgate","desc":"Oats · Granola · Peanut butter · Milk"},{"name":"Planet Power","desc":"Almond milk · Vanilla protein"},{"name":"Strawburst","desc":"Milk · Vanilla protein"},{"name":"PB Lover","desc":"Berries · Milk · Chocolate protein"},{"name":"Pineberry","desc":"Banana · Pineapple · Vanilla protein"},{"name":"Jamaica","desc":"Almond milk · Honey · Vimto · Vanilla protein"},{"name":"Pina Colada","desc":"Coconut flakes · Vanilla protein"},{"name":"Mango Muscle","desc":"Milk · Vanilla protein"},{"name":"Vegan","desc":"Honey · Vegan protein powder"},{"name":"Berry Bulk","desc":"Banana · Milk · Vanilla protein"},{"name":"Dubai Choco","desc":"Dubai pistachio powder · Chocolate protein"},{"name":"Banana Fudge","desc":"Chocolate protein · Peanut butter"}]}]</script>
+<script type="application/json" id="plan-options">[{"label":"Power bowls","items":[{"name":"Grilled Chicken & Rice","desc":"Chicken · Yellow rice · Vegetables"},{"name":"Grilled Steak & Rice","desc":"Steak · Yellow rice · Vegetables"},{"name":"Falafel & Rice","desc":"Vegetarian falafel · Yellow rice · Vegetables"},{"name":"Beef Kafta & Rice","desc":"Beef kafta · Rice · Vegetables"},{"name":"Grilled Shrimp & Rice","desc":"Shrimp skewers · Rice · Vegetables"}]},{"label":"Açaí bowls","items":[{"name":"Very Berry","desc":"Strawberry · Blueberry · Granola · Honey"},{"name":"Planet Açaí","desc":"Strawberry · Banana · Granola · Honey"},{"name":"Nutella Bowl","desc":"Strawberry · Banana · Nutella · Granola"},{"name":"Peanut Butter","desc":"Banana · Blueberry · Granola · Honey"}]},{"label":"Smoothies","items":[{"name":"Strawnana","desc":"Strawberry · Banana"},{"name":"Planet Paradise","desc":"Vanilla ice cream · Strawberry · Mango"},{"name":"Sunset Splash","desc":"Mango · Strawberry"},{"name":"Heart Breaker","desc":"Vanilla ice cream · Strawberry · Mango"},{"name":"Triple Berry","desc":"Blueberry · Raspberry · Strawberry · Banana"},{"name":"Pom Berry Bliss","desc":"Mango · Pomegranate · Strawberry · Banana"},{"name":"Razzle Dazzle","desc":"Raspberries · Mango · Coconut milk · Pineapple"},{"name":"Mango Mania","desc":"Pure mango"},{"name":"PB Berry","desc":"Peanut butter · Strawberry · Blueberry"},{"name":"Banana Bread","desc":"Oats · Banana"},{"name":"Green Galaxy","desc":"Apple · Cucumber · Celery · Ginger"},{"name":"Avocado Dew","desc":"Avocado · Banana · Honey"}]},{"label":"Protein smoothies","items":[{"name":"Southgate","desc":"Oats · Granola · Peanut butter · Milk"},{"name":"Planet Power","desc":"Almond milk · Vanilla protein"},{"name":"Strawburst","desc":"Milk · Vanilla protein"},{"name":"PB Lover","desc":"Berries · Milk · Chocolate protein"},{"name":"Pineberry","desc":"Banana · Pineapple · Vanilla protein"},{"name":"Jamaica","desc":"Almond milk · Honey · Vimto · Vanilla protein"},{"name":"Pina Colada","desc":"Coconut flakes · Vanilla protein"},{"name":"Mango Muscle","desc":"Milk · Vanilla protein"},{"name":"Vegan","desc":"Honey · Vegan protein powder"},{"name":"Berry Bulk","desc":"Banana · Milk · Vanilla protein"},{"name":"Dubai Choco","desc":"Dubai pistachio powder · Chocolate protein"},{"name":"Banana Fudge","desc":"Chocolate protein · Peanut butter"}]}]</script>
 <!-- END GENERATED:plan-options -->
 <script src="referral.js"></script>
+<script src="menu-data.js"></script>
 <script src="plan-builder.js"></script>
+<script src="loyalty.js"></script>
 <section class="section mist">
   <div class="wrap">
     <p class="eyebrow">How it works</p>
     <h2 class="h-display">Simple, five days at a time.</h2>
     <div class="mp-info">
-      <div class="card"><div class="ico-box"><svg class="ico"><use href="#i-bowl"/></svg></div><h3>Pick your plan</h3><p>Pick the plan that matches your goal, then choose your bowls and smoothies. Monthly is four weeks with $<!-- BEGIN GENERATED:save-how -->45<!-- END GENERATED:save-how --> off.</p></div>
+      <div class="card"><div class="ico-box"><svg class="ico"><use href="#i-bowl"/></svg></div><h3>Pick your plan</h3><p>Pick the plan that matches your goal, then choose your bowls and smoothies. Monthly is four weeks, and you save compared with paying week by week.</p></div>
       <div class="card"><div class="ico-box"><svg class="ico"><use href="#i-clock"/></svg></div><h3>Five-day schedule</h3><p>Bowls are prepared for a five-day week. Choose your first pickup day when you order.</p></div>
       <div class="card"><div class="ico-box"><svg class="ico"><use href="#i-users"/></svg></div><h3>Pick up in store</h3><p>Pay online, then pick up at 13615 Eureka Rd in Southgate.</p></div>
     </div>

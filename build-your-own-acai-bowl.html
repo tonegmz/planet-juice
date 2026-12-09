@@ -259,7 +259,7 @@
     <button type="button" class="co-back" id="co-back">← Back to cart</button>
     <h3>Pickup details</h3>
     <div class="co-field"><label for="co-name">Name</label><input id="co-name" name="name" autocomplete="name" required maxlength="80"></div>
-    <div class="co-field"><label for="co-phone">Phone</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30"></div>
+    <div class="co-field"><label for="co-phone">Phone</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" data-loyalty="#co-loyal" data-loyalty-amount="#co-subtotal"><p class="loyal-note" id="co-loyal" role="status" hidden></p></div>
     <div class="co-field"><label for="co-email">Email <span>(optional, for your receipt)</span></label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="120"></div>
     <div class="co-field"><label for="co-pickup">Pickup time</label><select id="co-pickup" name="pickup"></select></div>
     <div class="co-field"><label for="co-notes">Notes <span>(optional)</span></label><input id="co-notes" name="notes" maxlength="200"></div>
@@ -286,6 +286,7 @@
 <script src="header.js"></script>
 <script src="menu-data.js"></script>
 <script src="cart.js"></script>
+<script src="loyalty.js"></script>
 <script>
 (function(){
   PJ.$$(".menu-item[data-id]").forEach(function(el){

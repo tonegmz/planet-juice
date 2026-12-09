@@ -2,22 +2,11 @@
 //   GET   -> website orders from the last 14 hours, newest first, with their status
 //   POST  -> { id, status: "ack" | "done" | "new" } records what staff did with an order
 // Requires the STAFF_PASSWORD environment variable, sent as "Authorization: Bearer <password>".
-import { createHash, timingSafeEqual } from "node:crypto";
-import { handler, readBody, json, clientIp, HttpError } from "../lib/util.mjs";
-import { rateLimit, getOrderStatuses, setOrderStatus } from "../lib/store.mjs";
+import { handler, readBody, json, HttpError } from "../lib/util.mjs";
+import { getOrderStatuses, setOrderStatus } from "../lib/store.mjs";
 import { listWebOrders } from "../lib/clover.mjs";
-
-const digest = (s) => createHash("sha256").update(String(s)).digest();
-
-async function requireStaff(req, context) {
-  const expected = process.env.STAFF_PASSWORD;
-  if (!expected) throw new HttpError("The orders screen isn't set up yet.", 503);
-  const given = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (given && timingSafeEqual(digest(given), digest(expected))) return;
-  // Only wrong guesses count toward the limit, so the screen can poll freely.
-  if (!(await rateLimit("staff-auth", clientIp(req, context), 10, 15))) throw new HttpError("Too many attempts. Try again later.", 429);
-  throw new HttpError("Wrong password.", 401);
-}
+import { requireStaff } from "../lib/staff.mjs";
+import { earn, revoke } from "../lib/loyalty.mjs";
 
 export default handler(["GET", "POST"], async (req, context) => {
   await requireStaff(req, context);
@@ -26,8 +15,20 @@ export default handler(["GET", "POST"], async (req, context) => {
     const body = await readBody(req);
     const id = String(body.id || "");
     if (!/^[A-Z0-9]{8,20}$/i.test(id) || !["new", "ack", "done"].includes(body.status)) throw new HttpError("Bad request.");
+    const before = (await getOrderStatuses())[id]?.status;
     await setOrderStatus(id, body.status);
-    return json({ ok: true });
+    // Planet Rewards: a paid order earns points when it's marked done, and loses them if that's undone.
+    let earned = 0;
+    if (body.status === "done" || before === "done") {
+      try {
+        const order = (await listWebOrders()).find((o) => o.id === id);
+        if (order?.phone) {
+          if (body.status === "done" && order.paid) earned = (await earn(order.phone, id, Math.round(order.total * 100))).earned;
+          else if (before === "done") await revoke(order.phone, id);
+        }
+      } catch (err) { console.error("loyalty", err); }
+    }
+    return json({ ok: true, earned });
   }
 
   const [orders, statuses] = await Promise.all([listWebOrders(), getOrderStatuses()]);
