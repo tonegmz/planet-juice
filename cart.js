@@ -9,101 +9,149 @@ var PJ = (function(){
   function find(id){ return PRODUCTS.concat([BYO.item]).filter(function(p){return p.id===id})[0] }
   $$(".js-doordash").forEach(function(a){a.href = DOORDASH_URL});
 
-  /* customizing: milk, add-ons, parfait fruit. Choice ids look like "milk:almond"; the server prices them again. */
-  function optsHtml(p){
-    if(!p.g) return "";
-    /* a "choose N" group has defaults, so show them on the closed row */
-    var picks = [];
-    p.g.forEach(function(g){ var G = OPTIONS[g]; if(G.type==="pick") G.choices.forEach(function(c){ if((G.def||[]).indexOf(c[0])>-1) picks.push(c[1]) }) });
-    return '<details class="opt-box"><summary>Customize<span class="opt-sum">'+esc(picks.join(", "))+'</span></summary><div class="opt-pop">'+p.g.map(function(g){
-      var G = OPTIONS[g], note = G.type==="many" ? ' <span>· up to '+G.max+', '+money(G.choices[0][2])+' each</span>' : '';
-      return '<div class="opt-g" data-g="'+g+'" data-t="'+G.type+'"><h4>'+esc(G.label)+note+'</h4><div class="opt-row">'+G.choices.map(function(c,i){
-        var on = G.type==="one" ? i===0 : (G.def||[]).indexOf(c[0])>-1;
-        return '<button class="oc" type="button" data-c="'+c[0]+'" data-p="'+c[2]+'" data-n="'+esc(c[1])+'" aria-pressed="'+on+'">'+esc(c[1])+(c[2]&&G.type==="one"?' <small>+'+money(c[2])+'</small>':'')+'</button>';
-      }).join("")+'</div></div>';
-    }).join("")+(p.g.indexOf("parfait-fruit")>-1?'<p class="opt-link">Want it your way? <a class="u" href="build-your-own-acai-bowl.html#build">Build your own açaí bowl →</a></p>':'')+'</div></details>';
+  /* customizing: milk, take-outs, extra fruit, add-ons, parfait fruit. Choice ids look like "milk:almond"; the server prices them again. */
+  /* "remove" is built per item from its ingredient list; every other group is shared */
+  function groupFor(p,g){
+    if(g==="remove") return p.rm && p.rm.length>1 ? {label:"Take out",type:"many",max:p.rm.length-1,remove:true,choices:p.rm.map(function(r){return [r[0],"No "+r[1],0]})} : null;
+    return OPTIONS[g] || null;
   }
-  /* what is selected on a card: ids to send, names to show, extra dollars */
-  function readOpts(box){
-    var r = {ids:[],names:[],extra:0,ok:true};
-    $$(".opt-g",box).forEach(function(g){
-      var t=g.dataset.t, on=$$(".oc[aria-pressed=true]",g);
-      if(t==="pick" && on.length!==OPTIONS[g.dataset.g].count) r.ok=false;
-      on.forEach(function(b){
-        var plain = t==="one" && +b.dataset.p===0;
-        if(plain) return;
-        r.ids.push(g.dataset.g+":"+b.dataset.c); r.names.push(b.dataset.n); r.extra += +b.dataset.p;
-      });
-    });
-    r.extra = Math.round(r.extra*100)/100; return r;
-  }
+  function groupsOf(p){ return (p.g||[]).filter(function(g){return groupFor(p,g)}) }
+  function customizable(p){ return !!(p && p.sizes && groupsOf(p).length) }
   /* validates saved/default choices against the menu; fills the default fruit pair */
   function optInfo(p, ids){
     var picked = {}, r = {ids:[],names:[],extra:0};
     for(var k=0;k<(ids||[]).length;k++){
-      var pr = String(ids[k]).split(":"), G = OPTIONS[pr[0]];
-      if(!G || !p.g || p.g.indexOf(pr[0])<0) return null;
+      var pr = String(ids[k]).split(":"), G = p.g && p.g.indexOf(pr[0])>-1 ? groupFor(p,pr[0]) : null;
+      if(!G) return null;
       var c = G.choices.filter(function(x){return x[0]===pr[1]})[0]; if(!c) return null;
       (picked[pr[0]] = picked[pr[0]] || []).push(c);
     }
     var bad=false;
     (p.g||[]).forEach(function(g){
-      var G = OPTIONS[g], list = picked[g] || [];
+      var G = groupFor(p,g); if(!G) return;
+      var list = picked[g] || [];
       if(G.type==="pick" && !list.length) list = G.choices.filter(function(x){return (G.def||[]).indexOf(x[0])>-1});
       if(G.type==="pick" && list.length!==G.count) bad=true;
       if(G.type==="one" && list.length>1) bad=true;
+      if(G.type==="many" && G.max && list.length>G.max) bad=true;
       list.forEach(function(c,n){ if(G.type==="one" && !c[2]) return; r.ids.push(g+":"+c[0]); r.names.push(c[1]); if(!(n < (G.free||0))) r.extra += c[2]; });
     });
     if(bad) return null; r.extra = Math.round(r.extra*100)/100; return r;
   }
-  /* show the right price and summary on a card after a size or option change */
-  function refreshCard(box,p){
-    var i = +$(".size[aria-pressed=true]",box).dataset.i, o = readOpts(box);
-    $(".prod-foot .price",box).textContent = money(p.sizes[i][1]+o.extra);
-    var sum = $(".opt-sum",box); if(sum) sum.textContent = !o.names.length ? "" : $(".opt-g[data-t=pick]",box) ? o.names.join(", ") : o.names.length+" selected";
-  }
-  /* size buttons, options, price and Add button for one item */
+  /* size buttons, a Customize button, price and Add button for one item */
   function controls(p){
     /* one "Regular" size needs no size button: the price is already beside Add */
     var one = p.sizes.length===1 && p.sizes[0][0]==="Regular";
     return '<div class="sizes'+(one?' one':'')+'" role="group" aria-label="Size">'+
       p.sizes.map(function(s,i){return '<button class="size" type="button" aria-pressed="'+(i===0)+'" data-i="'+i+'">'+s[0]+'<span class="size-p"> · '+money(s[1])+'</span></button>'}).join("")+
-      '</div>'+optsHtml(p)+'<div class="prod-foot"><b class="price">'+money(p.sizes[0][1])+'</b><button class="btn btn-purple add" type="button"><svg class="ico"><use href="#i-plus"/></svg>Add</button></div>';
+      '</div>'+(customizable(p)?'<button class="cust-btn" type="button" data-custom aria-haspopup="dialog">Customize<span>Add or remove ingredients</span></button>':'')+
+      '<div class="prod-foot"><b class="price">'+money(p.sizes[0][1])+'</b><button class="btn btn-purple add" type="button"><svg class="ico"><use href="#i-plus"/></svg>Add</button></div>';
   }
+  function chosenSize(card){ var b=$(".size[aria-pressed=true]",card); return b ? +b.dataset.i : 0 }
 
-  /* wires up every card with controls() inside the container; each card carries data-id */
+  /* wires up every card with controls() inside the container; each card carries data-id.
+     Add puts the item in the cart as listed; Customize, or a tap anywhere else on the card, opens the big customizer. */
   function bind(container){ container.addEventListener("click",function(e){
     var card = e.target.closest("[data-id]"); if(!card) return;
     var p = find(card.dataset.id); if(!p) return;
     var sz = e.target.closest(".size");
-    if(sz){ $$(".size",card).forEach(function(b){b.setAttribute("aria-pressed",String(b===sz))}); refreshCard(card,p); return; }
-    var oc = e.target.closest(".oc");
-    if(oc){
-      var grp = oc.closest(".opt-g"), G = OPTIONS[grp.dataset.g], on = oc.getAttribute("aria-pressed")==="true";
-      if(G.type==="one"){ $$(".oc",grp).forEach(function(b){b.setAttribute("aria-pressed",String(b===oc))}); }
-      else if(on){ oc.setAttribute("aria-pressed","false"); }
-      else {
-        var now = $$(".oc[aria-pressed=true]",grp);
-        if(G.type==="pick" && now.length>=G.count) now[0].setAttribute("aria-pressed","false"); // swap out the oldest pick
-        if(G.type==="many" && now.length>=G.max) return toast("Up to "+G.max+" add-ons per drink");
-        oc.setAttribute("aria-pressed","true");
-      }
-      refreshCard(card,p); return;
-    }
+    if(sz){ $$(".size",card).forEach(function(b){b.setAttribute("aria-pressed",String(b===sz))}); $(".prod-foot .price",card).textContent = money(p.sizes[+sz.dataset.i][1]); return; }
     var add = e.target.closest(".add");
     if(add){
-      var i = +$(".size[aria-pressed=true]",card).dataset.i, o = readOpts(card);
-      if(!o.ok) return toast("Choose "+OPTIONS["parfait-fruit"].count+" fruits");
-      addToCart(p,i,o);
+      var i = chosenSize(card);
+      addToCart(p,i);
       add.classList.add("added"); add.innerHTML='<svg class="ico"><use href="#i-check"/></svg>Added';
       setTimeout(function(){add.classList.remove("added"); add.innerHTML='<svg class="ico"><use href="#i-plus"/></svg>Add'},1200);
+      return;
     }
+    if(e.target.closest("a,button,.sizes,.prod-foot")&&!e.target.closest("[data-custom]")) return;
+    if(customizable(p)) openCustomizer(p, chosenSize(card), card.querySelector("[data-custom]")||card);
   }); }
 
-  /* an options panel closes on an outside tap, on Escape, or when another one opens */
-  function closeOpts(except){ $$(".opt-box[open]").forEach(function(d){ if(d!==except) d.open = false }) }
-  document.addEventListener("click",function(e){ closeOpts(e.target.closest(".opt-box")) });
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var d=$(".opt-box[open]"); if(d){ d.open=false; $("summary",d).focus() } } });
+  /* the customizer: a large dialog with every choice for one item */
+  var cz = null, czState = null, czOpener = null;
+  function czBuild(){
+    cz = document.createElement("div"); cz.className = "cz"; cz.hidden = true;
+    cz.innerHTML = '<div class="cz-scrim" data-cz-close></div><div class="cz-box" role="dialog" aria-modal="true" aria-labelledby="cz-title"><div class="cz-head"></div><div class="cz-body"></div><div class="cz-foot"></div></div>';
+    document.body.appendChild(cz);
+    cz.addEventListener("click",function(e){
+      if(e.target.closest("[data-cz-close]")) return closeCustomizer();
+      var sz = e.target.closest(".cz-size"), oc = e.target.closest(".oc"), add = e.target.closest(".cz-add");
+      if(sz){ czState.i = +sz.dataset.i; return czRender(); }
+      if(oc){ return czToggle(oc.closest(".opt-g").dataset.g, oc.dataset.c); }
+      if(add && !add.disabled){
+        var o = optInfo(czState.p, czIds()); if(!o) return;
+        var p = czState.p, i = czState.i; closeCustomizer(true); addToCart(p,i,o);
+      }
+    });
+    document.addEventListener("keydown",function(e){
+      if(cz.hidden) return;
+      if(e.key==="Escape"){ e.stopPropagation(); return closeCustomizer(); }
+      if(e.key!=="Tab") return;
+      var f=$$("button:not([disabled]),a[href]",cz); if(!f.length) return;
+      var first=f[0], last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    });
+  }
+  /* starting selection: first choice of a "one" group, the default fruit pair, nothing for the rest */
+  function czDefaults(p){
+    var sel = {};
+    groupsOf(p).forEach(function(g){ var G = groupFor(p,g); sel[g] = G.type==="pick" ? (G.def||[]).slice() : G.type==="one" ? [G.choices[0][0]] : []; });
+    return sel;
+  }
+  function czIds(){
+    var ids = [];
+    groupsOf(czState.p).forEach(function(g){ var G = groupFor(czState.p,g);
+      /* menu order, so the same choices always make the same cart line */
+      G.choices.forEach(function(c){ if(czState.sel[g].indexOf(c[0])>-1) ids.push(g+":"+c[0]) });
+    });
+    return ids;
+  }
+  function czToggle(gid,cid){
+    var p = czState.p, G = groupFor(p,gid), list = czState.sel[gid], on = list.indexOf(cid)>-1;
+    if(G.type==="one") czState.sel[gid] = [cid];
+    else if(on) czState.sel[gid] = list.filter(function(x){return x!==cid});
+    else if(G.type==="pick") czState.sel[gid] = list.length>=G.count ? list.slice(1).concat(cid) : list.concat(cid);
+    else if(G.remove && list.length>=G.max) return toast("Keep at least one ingredient");
+    else if(G.max && list.length>=G.max) return toast("Up to "+G.max+" per item");
+    else czState.sel[gid] = list.concat(cid);
+    czRender(gid+":"+cid);
+  }
+  function czRender(focusId){
+    var p = czState.p, body = $(".cz-body",cz), top = body.scrollTop;
+    var multi = p.sizes.length>1;
+    $(".cz-head",cz).innerHTML = '<img src="'+esc(p.img)+'" alt=""><div><span class="cz-cat">'+esc(p.cat)+'</span><h3 id="cz-title">'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p>'+(p.stats?'<small>'+esc(p.stats)+'</small>':'')+'</div><button class="cz-x" type="button" data-cz-close aria-label="Close">&times;</button>';
+    body.innerHTML = (multi?'<div class="cz-sec"><h4>Size</h4><div class="opt-row">'+p.sizes.map(function(s,i){return '<button class="oc cz-size" type="button" data-i="'+i+'" aria-pressed="'+(i===czState.i)+'">'+esc(s[0])+' <small>'+money(s[1])+'</small></button>'}).join("")+'</div></div>':"")+
+      groupsOf(p).map(function(g){
+        var G = groupFor(p,g), sel = czState.sel[g], note = "";
+        if(G.remove) note = "Tap what you want left out";
+        else if(G.type==="many") note = "Up to "+G.max;
+        else if(G.type==="pick") note = "Choose "+G.count;
+        return '<div class="cz-sec opt-g" data-g="'+g+'"><h4>'+esc(G.label)+(note?' <span>· '+note+'</span>':'')+'</h4><div class="opt-row">'+G.choices.map(function(c){
+          var on = sel.indexOf(c[0])>-1, price = c[2] && !(G.type==="pick") ? ' <small>+'+money(c[2])+'</small>' : '';
+          return '<button class="oc'+(G.remove?' oc-rm':'')+'" type="button" data-c="'+c[0]+'" aria-pressed="'+on+'">'+esc(c[1])+price+'</button>';
+        }).join("")+'</div></div>';
+      }).join("")+(p.g.indexOf("parfait-fruit")>-1?'<p class="opt-link">Want it your way? <a class="u" href="build-your-own-acai-bowl.html#build">Build your own açaí bowl →</a></p>':"");
+    var o = optInfo(p, czIds()), total = o ? p.sizes[czState.i][1]+o.extra : p.sizes[czState.i][1];
+    var picks = groupsOf(p).filter(function(g){return groupFor(p,g).type==="pick"}).every(function(g){return czState.sel[g].length===groupFor(p,g).count});
+    $(".cz-foot",cz).innerHTML = '<div class="cz-total"><small>Total</small><b>'+money(total)+'</b></div><button class="btn btn-purple btn-lg cz-add" type="button"'+(o&&picks?'':' disabled')+'>'+(o&&picks?'Add to cart':'Choose '+OPTIONS["parfait-fruit"].count+' fruits')+'</button>';
+    body.scrollTop = top;
+    if(focusId){ var pr = focusId.split(":"), again = $('.opt-g[data-g="'+pr[0]+'"] .oc[data-c="'+pr[1]+'"]',cz); if(again) again.focus({preventScroll:true}); }
+  }
+  function openCustomizer(p,i,opener){
+    if(!cz) czBuild();
+    czOpener = opener || document.activeElement;
+    czState = {p:p, i:i||0, sel:czDefaults(p)};
+    cz.hidden = false; document.documentElement.classList.add("cz-lock");
+    czRender(); $(".cz-body",cz).scrollTop = 0;
+    $(".cz-x",cz).focus({preventScroll:true});
+  }
+  function closeCustomizer(skipFocus){
+    if(!cz || cz.hidden) return;
+    cz.hidden = true; document.documentElement.classList.remove("cz-lock");
+    if(!skipFocus && czOpener && czOpener.focus) czOpener.focus({preventScroll:true});
+  }
   /* cart, kept in this browser so it follows the customer from page to page */
   var cart = [], editing = null, ADDONS = ["boost","preworkout"];
   function load(){
@@ -296,5 +344,5 @@ var PJ = (function(){
 
   var tt; function toast(m){var t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("show")},2000)}
 
-  return {$:$, $$:$$, money:money, esc:esc, find:find, controls:controls, bind:bind, optInfo:optInfo, add:addToCart, open:openCart};
+  return {$:$, $$:$$, money:money, esc:esc, find:find, controls:controls, bind:bind, optInfo:optInfo, add:addToCart, open:openCart, customize:openCustomizer};
 })();

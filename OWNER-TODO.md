@@ -18,6 +18,7 @@ These need a real order on `planetjuice.shop`. Stop at the payment page; there i
 - **Annual coaching plans**: $149, $297 and $497 were switched from per month to per year, keeping the amounts.
 - **Build-your-own açaí bowl**: $9.99 with up to 4 free toppings, then $0.75 each, was read from your menu board.
 - **Service area**: Southgate, Wyandotte, Taylor, Allen Park, Trenton (`data/site.json`).
+- **New customizer prices** (placeholders, please set): extra fruit/extras on smoothies $0.99 each, extra bowl toppings $0.75 each (matches build-your-own), power bowl extras (extra protein $4.00; avocado, extra veg, extra rice $1.50). Edit `options` in `data/menu.json`, then `npm run build`. Taking an ingredient out is free and is read from each item's description.
 - **Customize options** (milk swaps, add-ons, pre-workout, parfait fruit) match what you offer.
 
 ## Accounts and setup
