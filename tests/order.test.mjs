@@ -138,6 +138,28 @@ test("options that don't belong to the item, or the wrong number of fruits, are 
   assert.equal(res.status, 400);
 });
 
+test("ingredients can be taken out for free and extras are priced by the server", async () => {
+  const res = await post({ ...base, mode: "store", items: [
+    { id: "strawnana", size: "16oz", qty: 1, opts: ["remove:banana", "smoothie-add:mango", "smoothie-add:spinach"] },
+    { id: "bowl-very-berry", size: "Regular", qty: 1, opts: ["remove:honey", "bowl-add:nutella"] },
+    { id: "bowl-chicken", size: "Regular", qty: 1, opts: ["remove:vegetables", "power-add:extra-protein"] },
+  ] });
+  assert.equal(res.status, 200);
+  const lines = calls.find((c) => c.path.endsWith("/atomic_order/orders")).body.orderCart.lineItems;
+  assert.equal(lines[0].name, "Strawnana (16oz) + No Banana, Mango, Spinach");
+  assert.equal(lines[0].price, 799 + 99 + 99);
+  assert.equal(lines[1].name, "Very Berry + No Honey, Nutella");
+  assert.equal(lines[1].price, 999 + 75);
+  assert.equal(lines[2].price, 1199 + 400);
+});
+
+test("taking out every ingredient, or something the item doesn't have, is refused", async () => {
+  for (const [id, opts] of [["strawnana", ["remove:strawberry", "remove:banana"]], ["strawnana", ["remove:mango"]], ["mango-mania", ["remove:mango"]], ["kids-chocoberry", ["remove:chocolate"]], ["bowl-chicken", ["power-add:extra-protein", "power-add:avocado", "power-add:extra-veg", "power-add:extra-rice"]]]) {
+    const res = await post({ ...base, mode: "store", items: [{ id, size: id.startsWith("kids") || id.startsWith("bowl") || id==="mango-mania" ? (id==="mango-mania"?"16oz":"Regular") : "16oz", qty: 1, opts }] });
+    assert.equal(res.status, 400, id + JSON.stringify(opts));
+  }
+});
+
 test("power bowls charge the website's online price, not Clover's in-store price", async () => {
   const res = await post({ ...base, mode: "online", items: [
     { id: "bowl-chicken", size: "Regular", qty: 1 },

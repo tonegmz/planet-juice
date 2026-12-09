@@ -74,17 +74,22 @@
 @media (max-width:380px){.hero-actions{grid-template-columns:1fr}}
 /* stacked layout: the action boxes sit right under the hero photo, above the headline */
 @media (max-width:1100px){.hero-copy{display:flex;flex-direction:column;align-items:flex-start}.hero-actions{order:-1;margin:0 0 26px;width:100%;max-width:640px}}
-/* phones: headline and actions first, then the photo, then the stats */
-@media (max-width:700px){
+/* phones and tablets: the product photo sits behind the headline, copy and Order Now card so they read as one piece */
+@media (max-width:1100px){
   .hero{display:flex;flex-direction:column}
   .hero>.wrap{display:contents}
   .hero-grid,.stats{width:min(100% - 40px,640px);margin-inline:auto}
-  .hero-grid{order:1}
+  .hero-grid{order:1;padding-top:28px}
   .hero-actions{order:0;margin:24px 0 0}
-  .hero-media{order:2;margin-top:20px}
-  .hero-media img{aspect-ratio:4/3}
-  .hero-media::before{content:"";position:absolute;inset:0 0 auto;height:30%;z-index:1;background:linear-gradient(180deg,var(--hero-bg),rgba(16,1,55,0))}
-  .stats{order:3;margin-top:0}
+  .hero-media{position:absolute;inset:0;z-index:-2;margin:0}
+  .hero-media img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 50%;transform:none}
+  .hero-media::after{display:none}
+  /* darker behind the headline for legibility, open through the middle so the food shows, dark again for the stats */
+  .hero::before{display:block;content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(16,1,55,.88) 0%,rgba(16,1,55,.58) 22%,rgba(16,1,55,.22) 48%,rgba(16,1,55,.15) 66%,rgba(16,1,55,.9) 100%)}
+  .hero h1,.hero .lead{text-shadow:0 2px 18px rgba(16,1,55,.75)}
+  .hero .act{background:rgba(16,1,55,.38);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+  .hero .act-main{background:rgba(123,94,167,.72);border-color:rgba(255,255,255,.35)}
+  .stats{order:3;margin-top:36px}
 }
 /* quick bar on phones */
 .qbar{display:none}
@@ -197,7 +202,7 @@
 
 <main>
 <section class="hero dark">
-  <picture class="hero-media"><source media="(max-width:700px)" srcset="assets/hero-sm.webp"><img src="assets/hero.webp" alt="Planet Juice smoothie, refresher, wellness shot and power bowls" width="1774" height="887" fetchpriority="high"></picture>
+  <picture class="hero-media"><source media="(max-width:1100px)" srcset="assets/hero-sm.webp"><img src="assets/hero.webp" alt="Planet Juice smoothie, refresher, wellness shot and power bowls" width="1774" height="887" fetchpriority="high"></picture>
   <div class="wrap">
     <div class="hero-grid">
       <div class="hero-copy">

@@ -1,6 +1,7 @@
 // Shared helpers for the build and check scripts. No dependencies.
 import { readFileSync, existsSync } from "node:fs";
 import { byoProduct } from "../netlify/lib/byo.mjs";
+import { ingredients } from "../netlify/lib/ingredients.mjs";
 
 const root = new URL("../", import.meta.url);
 export const read = (f) => readFileSync(new URL(f, root), "utf8");
@@ -24,6 +25,8 @@ export const PRODUCTS = menu.categories.flatMap((c) =>
     img: `assets/${i.img || i.id}.webp`,
     sizes: i.sizes || c.sizes || null,
     ...((i.groups || c.groups) ? { g: i.groups || c.groups } : {}),
+    // ingredients a customer can take out ([id, name] pairs), when this item offers "remove"
+    ...((i.groups || c.groups || []).includes("remove") && ingredients(i.desc).length ? { rm: ingredients(i.desc) } : {}),
   })),
 );
 /** The build-your-own bowl, orderable from the cart like any other item. */
@@ -31,7 +34,7 @@ export const BYO = byoProduct(menu);
 /** Customization choices (milk, add-ons, parfait fruit, build-your-own). The order function reads the same data. */
 export const OPTIONS = Object.fromEntries(Object.entries({ ...menu.options, ...BYO.options }).map(([k, o]) => [k, {
   label: o.label, type: o.type, ...(o.max ? { max: o.max } : {}), ...(o.free ? { free: o.free } : {}), ...(o.count ? { count: o.count } : {}), ...(o.default ? { def: o.default } : {}),
-  choices: o.choices.map(([id, name, price]) => [id, name, price]),
+  choices: (o.choices || []).map(([id, name, price]) => [id, name, price]),
 }]));
 /** Old ids -> current id, so carts saved before a rename still work. */
 export const ALIASES = Object.fromEntries(menu.categories.flatMap((c) => c.items.flatMap((i) => (i.aliases || []).map((a) => [a, i.id]))));

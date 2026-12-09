@@ -78,6 +78,8 @@
       ],
       "groups": [
         "milk",
+        "remove",
+        "smoothie-add",
         "boost",
         "preworkout"
       ]
@@ -187,6 +189,8 @@
       ],
       "groups": [
         "milk-protein",
+        "remove",
+        "smoothie-add",
         "boost",
         "preworkout"
       ]
@@ -227,7 +231,8 @@
         }
       ],
       "groups": [
-        "milk"
+        "milk",
+        "remove"
       ]
     },
     {
@@ -282,6 +287,10 @@
           "name": "Peanut Butter",
           "desc": "Banana · Blueberry · Granola · Honey"
         }
+      ],
+      "groups": [
+        "remove",
+        "bowl-add"
       ]
     },
     {
@@ -331,6 +340,10 @@
           ],
           "stats": "480 cal · 32g protein · 52g carbs · 14g fat"
         }
+      ],
+      "groups": [
+        "remove",
+        "power-add"
       ]
     },
     {
@@ -733,6 +746,136 @@
         "strawberries",
         "bananas"
       ]
+    },
+    "smoothie-add": {
+      "label": "Add fruit & extras",
+      "type": "many",
+      "max": 4,
+      "choices": [
+        [
+          "strawberry",
+          "Strawberry",
+          0.99
+        ],
+        [
+          "banana",
+          "Banana",
+          0.99
+        ],
+        [
+          "mango",
+          "Mango",
+          0.99
+        ],
+        [
+          "blueberry",
+          "Blueberry",
+          0.99
+        ],
+        [
+          "pineapple",
+          "Pineapple",
+          0.99
+        ],
+        [
+          "raspberry",
+          "Raspberry",
+          0.99
+        ],
+        [
+          "peanut-butter",
+          "Peanut butter",
+          0.99
+        ],
+        [
+          "spinach",
+          "Spinach",
+          0.99
+        ],
+        [
+          "honey",
+          "Honey",
+          0.99
+        ]
+      ]
+    },
+    "bowl-add": {
+      "label": "Add toppings",
+      "type": "many",
+      "max": 4,
+      "choices": [
+        [
+          "granola",
+          "Granola",
+          0.75
+        ],
+        [
+          "honey",
+          "Honey",
+          0.75
+        ],
+        [
+          "banana",
+          "Banana",
+          0.75
+        ],
+        [
+          "strawberry",
+          "Strawberry",
+          0.75
+        ],
+        [
+          "blueberry",
+          "Blueberry",
+          0.75
+        ],
+        [
+          "nutella",
+          "Nutella",
+          0.75
+        ],
+        [
+          "peanut-butter",
+          "Peanut butter",
+          0.75
+        ],
+        [
+          "coconut",
+          "Coconut flakes",
+          0.75
+        ]
+      ]
+    },
+    "power-add": {
+      "label": "Add extras",
+      "type": "many",
+      "max": 3,
+      "choices": [
+        [
+          "extra-protein",
+          "Extra protein",
+          4.0
+        ],
+        [
+          "avocado",
+          "Avocado",
+          1.5
+        ],
+        [
+          "extra-veg",
+          "Extra vegetables",
+          1.5
+        ],
+        [
+          "extra-rice",
+          "Extra rice",
+          1.5
+        ]
+      ]
+    },
+    "remove": {
+      "label": "Take out",
+      "type": "remove"
     }
   }
 }

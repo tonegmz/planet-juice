@@ -10,6 +10,7 @@
 
 import menu from "../../data/menu.json" with { type: "json" };
 import { byoProduct } from "./byo.mjs";
+import { ingredients } from "./ingredients.mjs";
 
 const byo = byoProduct(menu);
 
@@ -80,6 +81,7 @@ for (const cat of menu.categories) {
       clover: CLOVER[item.id] || null,
       chargeMenuPrice: !!cat.chargeMenuPrice,
       groups: item.groups || cat.groups || [],
+      removable: new Map(ingredients(item.desc).map(([id, name]) => [id, name])),
     });
   }
 }
@@ -92,6 +94,7 @@ CATALOG.push({
   clover: null,
   chargeMenuPrice: true,
   groups: byo.item.g,
+  removable: new Map(),
 });
 
 export const BY_ID = new Map(CATALOG.map((p) => [p.id, p]));
@@ -100,8 +103,19 @@ export const BY_ID = new Map(CATALOG.map((p) => [p.id, p]));
 // only sends choice ids like "milk:almond" and the server adds up the price itself.
 export const OPTIONS = Object.fromEntries(Object.entries({ ...menu.options, ...byo.options }).map(([id, g]) => [id, {
   type: g.type, max: g.max || 0, free: g.free || 0, count: g.count || 0, def: g.default || [],
-  choices: new Map(g.choices.map(([cid, name, dollars]) => [cid, { name, cents: Math.round(dollars * 100) }])),
+  choices: new Map((g.choices || []).map(([cid, name, dollars]) => [cid, { name, cents: Math.round(dollars * 100) }])),
 }]));
+
+// "remove" is built per item from its description: free choices named "No Banana", and at least
+// one ingredient has to stay. Every other group is the same for every item.
+function groupFor(prod, gid) {
+  if (gid !== "remove") return OPTIONS[gid];
+  if (!prod.removable?.size) return null;
+  return {
+    type: "many", max: prod.removable.size - 1, free: 0, count: 0, def: [],
+    choices: new Map([...prod.removable].map(([id, name]) => [id, { name: "No " + name, cents: 0 }])),
+  };
+}
 
 // Checks the choices sent for one cart line against the groups that product allows.
 // Returns { names: [...], cents } or null when the line has no customizations.
@@ -110,7 +124,7 @@ export function priceOptions(prod, raw) {
   const picked = new Map(); // group -> [choice ids]
   for (const entry of Array.isArray(raw) ? raw.slice(0, 20) : []) {
     const [gid, cid] = String(entry).split(":");
-    const g = OPTIONS[gid];
+    const g = groupFor(prod, gid);
     if (!g || !prod.groups.includes(gid) || !g.choices.has(cid)) throw new Error("bad option");
     const list = picked.get(gid) || [];
     if (list.includes(cid)) throw new Error("duplicate option");
@@ -119,7 +133,8 @@ export function priceOptions(prod, raw) {
   const names = [];
   let cents = 0;
   for (const gid of prod.groups) {
-    const g = OPTIONS[gid];
+    const g = groupFor(prod, gid);
+    if (!g) continue; // "take out" on an item with nothing to take out
     let ids = picked.get(gid) || [];
     if (g.type === "pick") ids = ids.length ? ids : g.def; // fruit: default pair when none sent
     if (g.type === "pick" && ids.length !== g.count) throw new Error("wrong number of choices");
