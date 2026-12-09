@@ -8,6 +8,7 @@ import { rateLimit } from "../lib/store.mjs";
 import { sendEmail, layout } from "../lib/email.mjs";
 import { pushOrder } from "../lib/notify.mjs";
 import { referralCode } from "../lib/plans.mjs";
+import { rememberCustomer } from "../lib/receipts.mjs";
 import { resolveCart, subtotalCents, priceOrder, createPosOrder, createHostedCheckout } from "../lib/clover.mjs";
 
 const usd = (cents) => `$${(cents / 100).toFixed(2)}`;
@@ -87,6 +88,7 @@ export default handler(["POST"], async (req, context) => {
     successUrl: `${base}/order-status.html?s=paid`,
     failureUrl: `${base}/order-status.html?s=failed`,
   });
+  await rememberCustomer(phone, { email, name });
   await sendEmail({
     to: process.env.SHOP_EMAIL,
     subject: `Online payment started for ${pickupLabel}: ${name}`,

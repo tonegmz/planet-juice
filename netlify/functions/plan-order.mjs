@@ -6,6 +6,7 @@ import { rateLimit } from "../lib/store.mjs";
 import { sendEmail, layout } from "../lib/email.mjs";
 import { pushOrder } from "../lib/notify.mjs";
 import { liveData, createHostedCheckout } from "../lib/clover.mjs";
+import { rememberCustomer } from "../lib/receipts.mjs";
 import { PLANS, readChoices, referralCode, earliestPlanDay } from "../lib/plans.mjs";
 
 const NOTE_MAX = 255;
@@ -76,6 +77,7 @@ export default handler(["POST"], async (req, context) => {
     failureUrl: `${base}/order-status.html?s=failed&t=plan`,
   });
 
+  await rememberCustomer(phone, { email, name, when: `${body.plan} meal plan (${period}). First pickup: ${start}. We'll confirm your pickup times.` });
   const price = `$${(cents / 100).toFixed(2)}`;
   const rows = choices.map((c) => `<li>${c.qty}x ${escapeHtml(c.name)} (${escapeHtml(c.group)})</li>`).join("");
   await sendEmail({

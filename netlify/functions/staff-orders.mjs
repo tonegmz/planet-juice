@@ -7,6 +7,7 @@ import { getOrderStatuses, setOrderStatus } from "../lib/store.mjs";
 import { listWebOrders } from "../lib/clover.mjs";
 import { requireStaff } from "../lib/staff.mjs";
 import { earn, revoke } from "../lib/loyalty.mjs";
+import { sendConfirmation } from "../lib/receipts.mjs";
 
 export default handler(["GET", "POST"], async (req, context) => {
   await requireStaff(req, context);
@@ -18,7 +19,10 @@ export default handler(["GET", "POST"], async (req, context) => {
     const before = (await getOrderStatuses())[id]?.status;
     await setOrderStatus(id, body.status);
     // Planet Rewards: a paid order earns points when it's marked done, and loses them if that's undone.
-    let earned = 0;
+    let earned = 0, emailed = false;
+    if (body.status === "ack" && before !== "done") {
+      try { emailed = (await sendConfirmation((await listWebOrders()).find((o) => o.id === id))).sent; } catch (err) { console.error("confirmation", err); }
+    }
     if (body.status === "done" || before === "done") {
       try {
         const order = (await listWebOrders()).find((o) => o.id === id);
@@ -28,7 +32,7 @@ export default handler(["GET", "POST"], async (req, context) => {
         }
       } catch (err) { console.error("loyalty", err); }
     }
-    return json({ ok: true, earned });
+    return json({ ok: true, earned, emailed });
   }
 
   const [orders, statuses] = await Promise.all([listWebOrders(), getOrderStatuses()]);
