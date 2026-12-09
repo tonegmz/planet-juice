@@ -76,12 +76,13 @@ var PJ = (function(){
     document.body.appendChild(cz);
     cz.addEventListener("click",function(e){
       if(e.target.closest("[data-cz-close]")) return closeCustomizer();
-      var sz = e.target.closest(".cz-size"), oc = e.target.closest(".oc"), add = e.target.closest(".cz-add");
+      var sz = e.target.closest(".cz-size"), oc = e.target.closest(".cz-row"), add = e.target.closest(".cz-add");
       if(sz){ czState.i = +sz.dataset.i; return czRender(); }
-      if(oc){ return czToggle(oc.closest(".opt-g").dataset.g, oc.dataset.c); }
+      var qb = e.target.closest("[data-q]"); if(qb){ czState.q = Math.max(1,Math.min(20,czState.q+ +qb.dataset.q)); return czRender(); }
+      if(oc){ return czToggle(oc.closest(".cz-sec").dataset.g, oc.dataset.c); }
       if(add && !add.disabled){
         var o = optInfo(czState.p, czIds()); if(!o) return;
-        var p = czState.p, i = czState.i; closeCustomizer(true); addToCart(p,i,o);
+        var p = czState.p, i = czState.i, q = czState.q; closeCustomizer(true); addToCart(p,i,o,q);
       }
     });
     document.addEventListener("keydown",function(e){
@@ -121,28 +122,37 @@ var PJ = (function(){
   function czRender(focusId){
     var p = czState.p, body = $(".cz-body",cz), top = body.scrollTop;
     var multi = p.sizes.length>1;
-    $(".cz-head",cz).innerHTML = '<img src="'+esc(p.img)+'" alt=""><div><span class="cz-cat">'+esc(p.cat)+'</span><h3 id="cz-title">'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p>'+(p.stats?'<small>'+esc(p.stats)+'</small>':'')+'</div><button class="cz-x" type="button" data-cz-close aria-label="Close">&times;</button>';
-    body.innerHTML = (multi?'<div class="cz-sec"><h4>Size</h4><div class="opt-row">'+p.sizes.map(function(s,i){return '<button class="oc cz-size" type="button" data-i="'+i+'" aria-pressed="'+(i===czState.i)+'">'+esc(s[0])+' <small>'+money(s[1])+'</small></button>'}).join("")+'</div></div>':"")+
+    $(".cz-head",cz).innerHTML = '<button class="cz-x" type="button" data-cz-close aria-label="Close">&times;</button><img src="'+esc(p.img)+'" alt=""><div class="cz-title"><span class="cz-cat">'+esc(p.cat)+'</span><h3 id="cz-title">'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p>'+(p.stats?'<small>'+esc(p.stats)+'</small>':'')+'</div>';
+    /* DoorDash-style list: one row per choice, checkbox or radio on the left, price on the right */
+    function row(g,c,on,kind,price){
+      return '<button class="cz-row" type="button" role="'+(kind==="radio"?"radio":"checkbox")+'" aria-checked="'+on+'" data-c="'+c[0]+'"><span class="cz-mark '+kind+'" aria-hidden="true"></span><span class="cz-name">'+esc(c[1])+'</span><span class="cz-price">'+price+'</span></button>';
+    }
+    body.innerHTML = (multi?'<div class="cz-sec"><h3 class="cz-h">Size</h3><p class="cz-sub">Required · Select 1</p><div class="cz-sizes">'+p.sizes.map(function(s,i){return '<button class="cz-size" type="button" data-i="'+i+'" aria-pressed="'+(i===czState.i)+'"><b>'+esc(s[0])+'</b><span>'+money(s[1])+'</span></button>'}).join("")+'</div></div>':"")+
       groupsOf(p).map(function(g){
-        var G = groupFor(p,g), sel = czState.sel[g], note = "";
-        if(G.remove) note = "Tap what you want left out";
-        else if(G.type==="many") note = "Up to "+G.max;
-        else if(G.type==="pick") note = "Choose "+G.count;
-        return '<div class="cz-sec opt-g" data-g="'+g+'"><h4>'+esc(G.label)+(note?' <span>· '+note+'</span>':'')+'</h4><div class="opt-row">'+G.choices.map(function(c){
-          var on = sel.indexOf(c[0])>-1, price = c[2] && !(G.type==="pick") ? ' <small>+'+money(c[2])+'</small>' : '';
-          return '<button class="oc'+(G.remove?' oc-rm':'')+'" type="button" data-c="'+c[0]+'" aria-pressed="'+on+'">'+esc(c[1])+price+'</button>';
-        }).join("")+'</div></div>';
+        var G = groupFor(p,g), sel = czState.sel[g], title = G.label, sub = "", rows;
+        if(G.remove){
+          title = "Ingredients"; sub = "Uncheck anything you want left out";
+          rows = G.choices.map(function(c){ return row(g,[c[0],c[1].replace(/^No /,"")],sel.indexOf(c[0])<0,"check",""); }).join("");
+        } else {
+          sub = G.type==="one" ? "Optional · Select 1" : G.type==="pick" ? "Required · Select "+G.count : "Optional · Select up to "+G.max;
+          rows = G.choices.map(function(c){
+            var on = sel.indexOf(c[0])>-1;
+            return row(g,c,on,G.type==="one"?"radio":"check", c[2] && G.type!=="pick" ? "+"+money(c[2]) : "");
+          }).join("");
+        }
+        return '<div class="cz-sec" data-g="'+g+'"><h3 class="cz-h">'+esc(title)+'</h3>'+(sub?'<p class="cz-sub">'+sub+'</p>':'')+'<div class="cz-list" role="group" aria-label="'+esc(title)+'">'+rows+'</div></div>';
       }).join("")+(p.g.indexOf("parfait-fruit")>-1?'<p class="opt-link">Want it your way? <a class="u" href="build-your-own-acai-bowl.html#build">Build your own açaí bowl →</a></p>':"");
-    var o = optInfo(p, czIds()), total = o ? p.sizes[czState.i][1]+o.extra : p.sizes[czState.i][1];
+    var o = optInfo(p, czIds()), total = (o ? p.sizes[czState.i][1]+o.extra : p.sizes[czState.i][1]) * czState.q;
     var picks = groupsOf(p).filter(function(g){return groupFor(p,g).type==="pick"}).every(function(g){return czState.sel[g].length===groupFor(p,g).count});
-    $(".cz-foot",cz).innerHTML = '<div class="cz-total"><small>Total</small><b>'+money(total)+'</b></div><button class="btn btn-purple btn-lg cz-add" type="button"'+(o&&picks?'':' disabled')+'>'+(o&&picks?'Add to cart':'Choose '+OPTIONS["parfait-fruit"].count+' fruits')+'</button>';
+    var ok = o && picks;
+    $(".cz-foot",cz).innerHTML = '<div class="cz-qty"><button type="button" data-q="-1" aria-label="Fewer"'+(czState.q<2?' disabled':'')+'>−</button><b aria-live="polite">'+czState.q+'</b><button type="button" data-q="1" aria-label="More">+</button></div><button class="cz-add" type="button"'+(ok?'':' disabled')+'><span>'+(ok?'Add to cart':'Choose '+OPTIONS["parfait-fruit"].count+' fruits')+'</span>'+(ok?'<span>'+money(total)+'</span>':'')+'</button>';
     body.scrollTop = top;
-    if(focusId){ var pr = focusId.split(":"), again = $('.opt-g[data-g="'+pr[0]+'"] .oc[data-c="'+pr[1]+'"]',cz); if(again) again.focus({preventScroll:true}); }
+    if(focusId){ var pr = focusId.split(":"), again = $('.cz-sec[data-g="'+pr[0]+'"] .cz-row[data-c="'+pr[1]+'"]',cz); if(again) again.focus({preventScroll:true}); }
   }
   function openCustomizer(p,i,opener){
     if(!cz) czBuild();
     czOpener = opener || document.activeElement;
-    czState = {p:p, i:i||0, sel:czDefaults(p)};
+    czState = {p:p, i:i||0, q:1, sel:czDefaults(p)};
     cz.hidden = false; document.documentElement.classList.add("cz-lock");
     czRender(); $(".cz-body",cz).scrollTop = 0;
     $(".cz-x",cz).focus({preventScroll:true});
@@ -168,11 +178,12 @@ var PJ = (function(){
   }
   load();
   function save(){ try{ localStorage.setItem("pj-cart",JSON.stringify(cart)) }catch(e){} }
-  function addToCart(p,i,o){
+  function addToCart(p,i,o,q){
+    q = q || 1;
     o = o || optInfo(p,[]) || {ids:[],names:[],extra:0};
     var key = p.id+"|"+i+(o.ids.length?"|"+o.ids.join(","):""), line = cart.filter(function(l){return l.key===key})[0];
-    if(line) line.qty++; else cart.push({key:key,id:p.id,name:p.name,size:p.sizes[i][0],price:p.sizes[i][1]+o.extra,opts:o.ids,optNames:o.names,img:p.img,qty:1});
-    save(); renderCart(); toast(p.name+" ("+p.sizes[i][0]+") added to cart");
+    if(line) line.qty+=q; else cart.push({key:key,id:p.id,name:p.name,size:p.sizes[i][0],price:p.sizes[i][1]+o.extra,opts:o.ids,optNames:o.names,img:p.img,qty:q});
+    save(); renderCart(); toast((q>1?q+" × ":"")+p.name+" ("+p.sizes[i][0]+") added to cart");
   }
   function renderCart(){
     var n = cart.reduce(function(a,l){return a+l.qty},0), sub = cart.reduce(function(a,l){return a+l.qty*l.price},0);
