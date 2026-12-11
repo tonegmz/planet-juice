@@ -41,9 +41,17 @@
     g.items.forEach(function (item) {
       var p = { group: g.label, name: item.name, qty: 0 };
       p.row = el("div", "pb-item");
-      var info = el("div");
-      info.appendChild(el("b", "", item.name));
-      if (item.desc) info.appendChild(el("small", "", item.desc));
+      var info = el("div", "pb-info");
+      if (item.img) {
+        var im = el("img", "pb-img");
+        im.src = item.img; im.alt = ""; im.width = 56; im.height = 56; im.loading = "lazy";
+        info.appendChild(im);
+      }
+      var txt = el("div");
+      txt.appendChild(el("b", "", item.name));
+      if (item.desc) txt.appendChild(el("small", "", item.desc));
+      if (item.stats) txt.appendChild(el("small", "pb-stats", item.stats));
+      info.appendChild(txt);
       var step = el("div", "pb-step");
       p.minus = el("button", "", "−");
       p.out = el("output", "", "0");

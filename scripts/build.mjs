@@ -9,7 +9,7 @@
 // It rewrites the regions marked  GENERATED:<name>  in index.html and meal-plans.html and
 // generates menu-data.js, menu.html, build-your-own-acai-bowl.html, free-meal-plan.html and 404.html.
 // `node scripts/build.mjs --check` writes nothing and fails if the files on disk are out of date.
-import { writeFileSync } from "node:fs";
+import { writeFileSync, existsSync } from "node:fs";
 import {
   read, json, esc, money, slug, site, menu, BASE, PRODUCTS, OPTIONS, BYO, CATS, NOTES, PRE_CATS, ALIASES,
   hoursJs, hoursTableRows, hoursSentence, footerHours, hoursSpec, imageSize, menuText,
@@ -124,10 +124,22 @@ mp = region(mp, "sprite", fromHome(/<svg width="0"[\s\S]*?<\/svg>/, "icons"));
 mp = region(mp, "header", homeHeader);
 mp = region(mp, "footer", fromHome(/<footer[\s\S]*?<\/footer>/, "footer"));
 // Choices offered in the meal-plan builder.
-const planGroups = [["Power Bowls", "Power bowls"], ["Açaí Bowls", "Açaí bowls"], ["Smoothies", "Smoothies"], ["Protein", "Protein smoothies"]].map(([cat, label]) => {
+// Order is deliberate: filling, high-protein meals first (a week of meals is the point of a plan), then
+// grab-and-go meal prep, then açaí, then protein smoothies before regular ones. Inside each group the
+// most familiar, best-macro items lead and the niche ones come last. Anything not listed goes at the end.
+const planOrder = [
+  ["Power Bowls", "Power bowls", ["Grilled Chicken & Rice", "Grilled Steak & Rice", "Beef Kafta & Rice", "Grilled Shrimp & Rice", "Falafel & Rice"]],
+  ["Meal Prep", "Meal prep", ["Grilled Chicken Lean Burrito", "Grilled Chicken Caesar Salad", "Rice Salad Wrap", "Parfait Bowl", "Egg & Potato Bowl"]],
+  ["Açaí Bowls", "Açaí bowls", ["Planet Açaí", "Very Berry", "Peanut Butter", "Nutella Bowl"]],
+  ["Protein", "Protein smoothies", ["Planet Power", "Southgate", "PB Lover", "Strawburst", "Mango Muscle", "Berry Bulk", "Banana Fudge", "Pineberry", "Pina Colada", "Dubai Choco", "Jamaica", "Vegan"]],
+  ["Smoothies", "Smoothies", ["Strawnana", "Planet Paradise", "Mango Mania", "Triple Berry", "Sunset Splash", "PB Berry", "Pom Berry Bliss", "Razzle Dazzle", "Banana Bread", "Heart Breaker", "Avocado Dew", "Green Galaxy"]],
+];
+const planGroups = planOrder.map(([cat, label, order]) => {
   const c = menu.categories.find((x) => x.name === cat);
   if (!c) throw new Error("meal-plan builder: menu category missing: " + cat);
-  return { label, items: c.items.map((i) => ({ name: i.name, desc: i.desc || "" })) };
+  const rank = (n) => { const k = order.indexOf(n); return k < 0 ? order.length : k; };
+  const items = c.items.map((i, k) => ({ i, k })).sort((a, b) => rank(a.i.name) - rank(b.i.name) || a.k - b.k).map(({ i }) => i);
+  return { label, items: items.map((i) => ({ name: i.name, desc: i.desc || "", ...(i.stats ? { stats: i.stats } : {}), ...(existsSync(`assets/${i.img || i.id}.webp`) ? { img: `assets/${i.img || i.id}.webp` } : {}) })) };
 });
 mp = region(mp, "plan-options", '<script type="application/json" id="plan-options">' + jsonSafe(planGroups) + "</script>");
 // Meal-plan prices follow data/pricing.json (a price per bowl and a monthly saving), worked out in
