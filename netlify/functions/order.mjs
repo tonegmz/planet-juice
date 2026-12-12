@@ -57,7 +57,7 @@ export default handler(["POST"], async (req, context) => {
   }
 
   const { lines, live } = await resolveCart(body.items);
-  const note = `WEB ORDER | Pickup ${pickupLabel} | ${name} | ${phone}${referral ? ` | Ref ${referral}` : ""}${notes ? ` | ${notes}` : ""}`;
+  const note = `WEB ORDER | Pickup ${pickupLabel} | ${name} | ${phone}${referral ? ` | Ref ${referral}` : ""}${email ? ` | Email ${email.replace(/\|/g, "/")}` : ""}${notes ? ` | ${notes}` : ""}`;
   const itemRows = lines.map((l) => `<tr><td>${l.qty}x</td><td>${escapeHtml(l.label)}</td><td style="text-align:right">${usd(l.cents * l.qty)}</td></tr>`).join("");
   const who = `<p><b>${escapeHtml(name)}</b> · ${escapeHtml(phone)}${email ? ` · ${escapeHtml(email)}` : ""}<br>Pickup: <b>${escapeHtml(pickupLabel)}</b>${referral ? `<br>Referral: <b>${referral}</b>` : ""}</p>`;
   const extra = notes ? `<p><b>Notes:</b> ${escapeHtml(notes)}</p>` : "";

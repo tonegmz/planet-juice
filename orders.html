@@ -47,6 +47,11 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#5D5968;ma
 .badge{padding:6px 12px;border-radius:8px;font-weight:800;font-size:15px}
 .badge.paid{background:#DDF3E7;color:var(--ok)}
 .badge.owe{background:#FFE9C7;color:var(--warn)}
+.card.late{border-color:#C62828;box-shadow:0 0 0 4px rgba(198,40,40,.2)}
+.late-note{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#FDECEC;color:#8A1C1C;font-weight:800}
+.late-note a{color:#8A1C1C}
+.tag{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:6px;background:#EDE8F5;color:var(--dark);font-size:13px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;max-width:90vw;padding:12px 18px;border-radius:10px;background:var(--dark);color:#fff;font-weight:700}
 .empty{text-align:center;color:#5D5968;padding:40px 10px;font-size:18px}
 details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
 .sr{position:absolute;left:-9999px}
@@ -79,6 +84,7 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
   <section id="screen" hidden>
     <p class="msg" id="net-msg" role="alert" hidden>Can't reach the server. Retrying…</p>
     <div class="alert" id="alert" role="alert"></div>
+    <div class="toast" id="toast" role="status" hidden></div>
     <details class="loyal" id="loyal">
       <summary>Planet Rewards (look up or redeem by phone)</summary>
       <form id="loyal-form" class="loyal-form" novalidate>
@@ -91,8 +97,10 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
     </details>
     <h2>New</h2>
     <div id="list-new"></div>
-    <h2>Accepted</h2>
+    <h2>Accepted (being made)</h2>
     <div id="list-ack"></div>
+    <h2>Ready for pickup</h2>
+    <div id="list-ready"></div>
     <details><summary id="done-sum">Done</summary><div id="list-done"></div></details>
   </section>
 </main>
@@ -103,7 +111,7 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
   var $ = function(s){return document.querySelector(s)};
   var esc = function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
   var money = function(n){return "$"+Number(n).toFixed(2)};
-  var pw = null, timer = null, ringTimer = null, soundOn = false, ctx = null, orders = [], lock = null;
+  var pw = null, timer = null, ringTimer = null, soundOn = false, ctx = null, orders = [], lock = null, callAfter = 4;
   try { pw = localStorage.getItem(KEY); } catch(e) {}
 
   /* ---------- sound ---------- */
@@ -152,20 +160,27 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
   function card(o){
     var items = o.items.map(function(i){return '<li><b>'+i.qty+'×</b>'+esc(i.name)+'</li>'}).join("");
     var pay = o.paid ? '<span class="badge paid">PAID online</span>' : '<span class="badge owe">Pay at pickup · '+money(o.total)+'</span>';
-    var btn = o.status==="new" ? '<button class="btn big ok" type="button" data-id="'+esc(o.id)+'" data-s="ack">Accept</button>'
-            : o.status==="ack" ? '<button class="btn big" type="button" data-id="'+esc(o.id)+'" data-s="done">Done / picked up</button>'
-            : '<button class="btn grey" type="button" data-id="'+esc(o.id)+'" data-s="ack">Undo</button>';
+    var id = esc(o.id);
+    var btn = o.status==="new" ? '<button class="btn big ok" type="button" data-id="'+id+'" data-s="ack">Accept</button>'
+            : o.status==="ack" ? '<button class="btn big" type="button" data-id="'+id+'" data-s="ready">Ready for pickup</button>'
+            : o.status==="ready" ? '<span><button class="btn grey" type="button" data-id="'+id+'" data-s="ack">Undo</button> <button class="btn big ok" type="button" data-id="'+id+'" data-s="done">Picked up</button></span>'
+            : '<button class="btn grey" type="button" data-id="'+id+'" data-s="ready">Undo</button>';
+    var late = o.status==="ready" && o.readyAt && !o.calledAt && (Date.now()-o.readyAt) >= callAfter*3600000;
+    var lateBox = late ? '<p class="late-note">Not picked up ('+ago(o.readyAt)+'). Call '+esc(o.name)+(o.phone ? ': <a href="tel:'+esc(o.phone.replace(/[^\d+]/g,""))+'">'+esc(o.phone)+'</a>' : '')+' <button class="btn grey" type="button" data-id="'+id+'" data-call="1">I called</button></p>' : '';
+    var tag = o.plan ? '<span class="tag">Meal plan · made to order</span>' : '';
+    var how = o.status==="ready" ? '<p class="age">Ready '+(o.readyAt ? ago(o.readyAt) : "")+(o.calledAt ? " · called" : "")+'</p>' : '';
     var phone = o.phone ? ' · <a href="tel:'+esc(o.phone.replace(/[^\d+]/g,""))+'">'+esc(o.phone)+'</a>' : "";
-    return '<article class="card '+o.status+'"><div class="top"><span class="ref">#'+esc(o.ref)+'</span><span class="pick">Pickup: '+esc(o.pickup||"?")+'</span><span class="age">'+ago(o.createdTime)+'</span></div>'+
+    return '<article class="card '+o.status+(late?" late":"")+'"><div class="top"><span class="ref">#'+esc(o.ref)+tag+'</span><span class="pick">Pickup: '+esc(o.pickup||"?")+'</span><span class="age">'+ago(o.createdTime)+'</span></div>'+
       '<div class="who"><b>'+esc(o.name)+'</b>'+phone+'</div><ul class="items">'+items+'</ul>'+
-      (o.notes ? '<p class="notes">Notes: '+esc(o.notes)+'</p>' : '')+'<div class="row">'+pay+btn+'</div></article>';
+      (o.notes ? '<p class="notes">Notes: '+esc(o.notes)+'</p>' : '')+lateBox+how+'<div class="row">'+pay+btn+'</div></article>';
   }
   function render(){
-    ["new","ack","done"].forEach(function(s){
+    ["new","ack","ready","done"].forEach(function(s){
       var list = orders.filter(function(o){return o.status===s});
       var html = list.map(card).join("");
       if(!html && s==="new") html = '<p class="empty">No new orders. This screen will ring when one comes in.</p>';
       if(!html && s==="ack") html = '<p class="empty">Nothing in progress.</p>';
+      if(!html && s==="ready") html = '<p class="empty">Nothing waiting for pickup.</p>';
       $("#list-"+s).innerHTML = html;
     });
     $("#done-sum").textContent = "Done ("+orders.filter(function(o){return o.status==="done"}).length+")";
@@ -188,7 +203,7 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
       if(res.status === 401){ return signedOut("Wrong password."); }
       if(res.status === 429){ return signedOut("Too many attempts. Try again in a few minutes."); }
       if(res.status === 503){ return signedOut(res.d.error); }
-      $("#net-msg").hidden = true; orders = res.d.orders || []; render();
+      $("#net-msg").hidden = true; orders = res.d.orders || []; callAfter = res.d.callAfterHours || callAfter; render();
       timer = setTimeout(poll, POLL);
     }).catch(function(){ $("#net-msg").hidden = false; timer = setTimeout(poll, POLL); });
   }
@@ -202,10 +217,19 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
     start();
   });
   $("#signout").addEventListener("click", function(){ signedOut(""); });
+  function toast(t){ var el=$("#toast"); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){el.hidden=true},6000); }
   $("#screen").addEventListener("click", function(e){
     var b = e.target.closest("button[data-id]"); if(!b) return;
-    var o = orders.filter(function(x){return x.id===b.dataset.id})[0]; if(o){ o.status = b.dataset.s; render(); }
-    api({method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:b.dataset.id,status:b.dataset.s})}).catch(function(){});
+    var o = orders.filter(function(x){return x.id===b.dataset.id})[0];
+    var body = b.dataset.call ? {id:b.dataset.id,mark:"called"} : {id:b.dataset.id,status:b.dataset.s};
+    if(o){ if(b.dataset.call) o.calledAt = Date.now(); else { o.status = b.dataset.s; if(o.status==="ready") o.readyAt = Date.now(); } render(); }
+    api({method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}).then(function(res){
+      var s = res.d && res.d.sent;
+      if(b.dataset.s==="ready" && s){
+        var how = [s.email?"emailed":"", s.sms?"texted":""].filter(Boolean).join(" and ");
+        toast(how ? "Customer "+how+": order is ready." : "No email or text went out. Please call "+(o?o.name:"the customer")+(o&&o.phone?" at "+o.phone:"")+".");
+      } else if(b.dataset.s==="ack" && s && s.email){ toast("Meal plan confirmation emailed."); }
+    }).catch(function(){});
   });
   /* ---------- Planet Rewards lookup and redeem ---------- */
   var loyalPhone = "";

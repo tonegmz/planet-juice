@@ -21,7 +21,7 @@ export const referralCode = (v) => {
 };
 
 // Menu categories offered inside a plan -> label used in the builder.
-const GROUPS = { "Power Bowls": "Power bowls", "Açaí Bowls": "Açaí bowls", "Smoothies": "Smoothies", "Protein": "Protein smoothies" };
+const GROUPS = { "Power Bowls": "Power bowls", "Meal Prep": "Meal prep", "Açaí Bowls": "Açaí bowls", "Smoothies": "Smoothies", "Protein": "Protein smoothies" };
 const ALLOWED = new Set(menu.categories.filter((c) => GROUPS[c.name]).flatMap((c) => c.items.map((i) => `${GROUPS[c.name]}|${i.name}`)));
 
 // Returns [{ name, group, qty }] if every choice is on the menu, otherwise null.

@@ -124,7 +124,7 @@ mp = region(mp, "sprite", fromHome(/<svg width="0"[\s\S]*?<\/svg>/, "icons"));
 mp = region(mp, "header", homeHeader);
 mp = region(mp, "footer", fromHome(/<footer[\s\S]*?<\/footer>/, "footer"));
 // Choices offered in the meal-plan builder.
-const planGroups = [["Power Bowls", "Power bowls"], ["Açaí Bowls", "Açaí bowls"], ["Smoothies", "Smoothies"], ["Protein", "Protein smoothies"]].map(([cat, label]) => {
+const planGroups = [["Power Bowls", "Power bowls"], ["Meal Prep", "Meal prep"], ["Açaí Bowls", "Açaí bowls"], ["Smoothies", "Smoothies"], ["Protein", "Protein smoothies"]].map(([cat, label]) => {
   const c = menu.categories.find((x) => x.name === cat);
   if (!c) throw new Error("meal-plan builder: menu category missing: " + cat);
   return { label, items: c.items.map((i) => ({ name: i.name, desc: i.desc || "" })) };
