@@ -7,6 +7,7 @@
 //   CLOVER_API_BASE              optional; https://apisandbox.dev.clover.com for sandbox testing
 //   CLOVER_ORDER_TYPE_ID         optional; order type for web orders (default: one named "In-store Pickup")
 //   CLOVER_CHECKOUT_TAX          optional; "none" sends no tax to Hosted Checkout (diagnosing a payment failure only)
+//   CLOVER_CHECKOUT_MINIMAL      optional; "1" sends only item names, prices and quantities to Hosted Checkout (diagnosing only)
 //   CLOVER_PRINT_ORDERS          optional; "1" sends a print job to the kitchen printer for pay-at-pickup orders
 
 import { HttpError } from "./util.mjs";
@@ -200,13 +201,18 @@ export async function createHostedCheckout({ lines, lv, customer, note, successU
   if (!ecomm) throw new HttpError(`Online payment isn't available right now. Please call us at ${PHONE}.`, 503);
   // Diagnostic switch: CLOVER_CHECKOUT_TAX=none leaves tax off the payment page, to prove whether the tax
   // rate is what Clover's payment page rejects ("Something went wrong"). Leave unset in normal use.
-  const taxRates = lv.taxRate && process.env.CLOVER_CHECKOUT_TAX !== "none" ? [{ name: lv.taxRate.name, rate: lv.taxRate.rate }] : undefined;
+  // CLOVER_CHECKOUT_MINIMAL=1: send only names, prices and quantities (no customer, note, tax or redirect
+  // links) to see whether any of those extras is what Clover's payment page rejects. Diagnosing only.
+  const minimal = process.env.CLOVER_CHECKOUT_MINIMAL === "1";
+  const taxRates = !minimal && lv.taxRate && process.env.CLOVER_CHECKOUT_TAX !== "none" ? [{ name: lv.taxRate.name, rate: lv.taxRate.rate }] : undefined;
   const lineItems = lines.map((l, i) => ({
     name: l.label, price: l.cents, unitQty: l.qty, ...(taxRates ? { taxRates } : {}), ...(i === 0 && note ? { note } : {}),
   }));
   const r = await call("/invoicingcheckoutservice/v1/checkouts", {
     method: "POST", token: ecomm, headers: { "X-Clover-Merchant-Id": mId },
-    body: { customer, shoppingCart: { lineItems }, redirectUrls: { success: successUrl, failure: failureUrl } },
+    body: minimal
+      ? { shoppingCart: { lineItems: lines.map((l) => ({ name: l.label, price: l.cents, unitQty: l.qty })) } }
+      : { customer, shoppingCart: { lineItems }, redirectUrls: { success: successUrl, failure: failureUrl } },
   });
   if (!r?.href) throw new HttpError(`We couldn't start online payment. Please call us at ${PHONE}.`, 502);
   return r;
