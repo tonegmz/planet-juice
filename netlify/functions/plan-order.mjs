@@ -48,6 +48,7 @@ export default handler(["POST"], async (req, context) => {
   const email = clean(body.email, 80);
   const notes = clean(body.notes, 120);
   const referral = referralCode(body.referral);
+  const textMe = body.sms === true || body.sms === "on" || body.sms === "true";
   const size = body.size === "24oz" ? "24oz" : "16oz";
   const start = pickupDay(clean(body.start, 10));
   if (name.length < 2) throw new HttpError("Please enter your name.");
@@ -63,7 +64,8 @@ export default handler(["POST"], async (req, context) => {
   const flat = (s) => s.replace(/\|/g, "/");
   const note = [
     "WEB ORDER", `Pickup Meal plan from ${start}`, flat(name), flat(phone),
-    ...(referral ? [`Ref ${referral}`] : []), `${body.plan} ${period}, weekly picks`, ...(notes ? [flat(notes)] : []),
+    ...(referral ? [`Ref ${referral}`] : []), ...(email ? [`Email ${flat(email)}`] : []), ...(textMe ? ["Text yes"] : []),
+    `${body.plan} ${period}, weekly picks`, ...(notes ? [flat(notes)] : []),
   ].join(" | ").slice(0, NOTE_MAX);
 
   const base = (process.env.SITE_URL || process.env.URL || new URL(req.url).origin).replace(/\/$/, "");
@@ -84,7 +86,7 @@ export default handler(["POST"], async (req, context) => {
     html: layout(`${body.plan} meal plan, ${period}`, `<p><b>${escapeHtml(name)}</b> · ${escapeHtml(phone)}${email ? ` · ${escapeHtml(email)}` : ""}<br>
       ${price} before tax · first pickup ${start} · smoothies ${size}${referral ? ` · referral <b>${referral}</b>` : ""}</p><ul>${rows}</ul>
       ${notes ? `<p><b>Changes:</b> ${escapeHtml(notes)}</p>` : ""}
-      <p style="color:#5D5968;font-size:12px">The customer is on Clover's payment page. Check Clover to confirm they paid.</p>`),
+      <p style="color:#5D5968;font-size:12px">Made to order: needs 48 hours. The customer is on Clover's payment page. Once paid it shows on the Orders screen; tap Accept, then Ready when it is made and the customer is notified.</p>`),
   });
   await pushOrder({ title: "Customer paying for a meal plan", message: `${body.plan}, ${period} · ${price} before tax${referral ? ` · ref ${referral}` : ""}. It appears on the Orders screen once paid.`, priority: "default" });
 

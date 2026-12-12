@@ -8,6 +8,15 @@ These need a real order on `planetjuice.shop`. Stop at the payment page; there i
 - **Weekly plan order**: the Build plan for one week should show $179.85 before tax.
 - **Build-your-own bowl**: order one with six toppings. It should show $11.49 before tax, with every topping listed in Clover.
 
+## Meal plan pickup alerts (new)
+- Meal plans are made to order with 48 hours' notice. On the counter screen (`/orders`): **Accept** (emails the customer a confirmation), then **Ready for pickup** (emails the customer, and texts them if they ticked "Text me"). The screen says if nothing could be sent so staff can call.
+- If a Ready order isn't picked up: a reminder email/text goes out after 2 hours, and after 4 hours the card turns red with the phone number and your phone gets a push to call them. Tap **I called** to clear it. Change the hours in `data/pickup.json`.
+- Texts need a Twilio account: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` in Netlify. Without them, email and the call prompt still work. Emails need `RESEND_API_KEY` and `EMAIL_FROM` (see `.env.example`).
+- The "Text me" box is unticked by default so customers opt in. Confirm you are happy with the wording.
+
+## Clover "Something went wrong" at payment
+Not fixed yet; I couldn't reach Clover from here. To find the cause: set `CLOVER_CHECKOUT_TAX=none` in Netlify, redeploy and try a real $1 order. If it then pays, the tax format sent to Hosted Checkout is the cause (tell me). If it still fails, it's the Clover account: ecommerce/Hosted Checkout must be enabled and approved, and `CLOVER_ECOMM_PRIVATE_TOKEN` must be the production token. Remove the variable afterwards.
+
 ## Pricing decisions
 - **In-store vs online bowl price.** The website charges $11.99 for the five power bowls and the three meal prep meals (parfait $6.99). Clover still has $9.99 in store, and DoorDash prices are set separately.
 

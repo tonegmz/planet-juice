@@ -85,3 +85,12 @@ test("the counter screen lists every choice from the Clover order", async () => 
   assert.deepEqual(order.items.map((i) => `${i.qty} ${i.name}`), ["5 Grilled Chicken & Rice (Lean plan, 1 week)", "3 Planet Açaí (Lean plan, 1 week)"]);
   assert.match(order.notes, /Ref MARWAN \| Lean 1 week, weekly picks \| no onions/);
 });
+
+test("meal prep meals can be chosen, and email and text opt-in ride on the order note", async () => {
+  await post({ ...body, email: "a@b.co", sms: true, choices: [{ group: "Meal prep", name: "Egg & Potato Bowl", qty: 4 }, { group: "Meal prep", name: "Parfait Bowl", qty: 4 }] });
+  const lines = checkout.shoppingCart.lineItems;
+  assert.equal(lines.length, 8);
+  assert.match(lines[0].note, /\| Ref MARWAN \| Email a@b\.co \| Text yes \| Lean 1 week/);
+  assert.equal(lines.reduce((a, l) => a + l.price, 0), 9592);
+  assert.equal((await post({ ...body, choices: [{ group: "Meal prep", name: "Nope", qty: 8 }] })).status, 400);
+});

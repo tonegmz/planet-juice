@@ -44,12 +44,15 @@ export async function getOrderStatuses() {
   try { return (await statusStore().get("all", { type: "json" })) || {}; } catch { return {}; }
 }
 
-export async function setOrderStatus(id, status) {
+// `extra` carries pickup follow-up marks: readyAt, reminded, called.
+export async function setOrderStatus(id, status, extra = {}) {
   const s = statusStore();
   const all = (await s.get("all", { type: "json" })) || {};
-  const cutoff = Date.now() - 3 * 86_400_000;
+  const cutoff = Date.now() - 14 * 86_400_000;
   for (const k of Object.keys(all)) if (all[k].at < cutoff) delete all[k];
-  all[id] = { status, at: Date.now() };
+  const prev = all[id] || {};
+  all[id] = status === "ready" && prev.status !== "ready" ? { ...extra, status, at: Date.now(), readyAt: Date.now() }
+    : { ...(status === "ready" || status === prev.status ? prev : {}), ...extra, status, at: Date.now() };
   await s.setJSON("all", all);
   return all;
 }

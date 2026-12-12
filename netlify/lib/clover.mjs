@@ -6,6 +6,7 @@
 //   CLOVER_REST_TOKEN            optional separate REST API token
 //   CLOVER_API_BASE              optional; https://apisandbox.dev.clover.com for sandbox testing
 //   CLOVER_ORDER_TYPE_ID         optional; order type for web orders (default: one named "In-store Pickup")
+//   CLOVER_CHECKOUT_TAX          optional; "none" sends no tax to Hosted Checkout (diagnosing a payment failure only)
 //   CLOVER_PRINT_ORDERS          optional; "1" sends a print job to the kitchen printer for pay-at-pickup orders
 
 import { HttpError } from "./util.mjs";
@@ -197,7 +198,9 @@ export async function createPosOrder({ lines, lv, title, note }) {
 export async function createHostedCheckout({ lines, lv, customer, note, successUrl, failureUrl }) {
   const { mId, ecomm } = config();
   if (!ecomm) throw new HttpError(`Online payment isn't available right now. Please call us at ${PHONE}.`, 503);
-  const taxRates = lv.taxRate ? [{ name: lv.taxRate.name, rate: lv.taxRate.rate }] : undefined;
+  // Diagnostic switch: CLOVER_CHECKOUT_TAX=none leaves tax off the payment page, to prove whether the tax
+  // rate is what Clover's payment page rejects ("Something went wrong"). Leave unset in normal use.
+  const taxRates = lv.taxRate && process.env.CLOVER_CHECKOUT_TAX !== "none" ? [{ name: lv.taxRate.name, rate: lv.taxRate.rate }] : undefined;
   const lineItems = lines.map((l, i) => ({
     name: l.label, price: l.cents, unitQty: l.qty, ...(taxRates ? { taxRates } : {}), ...(i === 0 && note ? { note } : {}),
   }));
@@ -227,7 +230,11 @@ export async function listWebOrders(hours = 14) {
     // Pay-at-pickup orders carry the note on the order; Hosted Checkout orders on the first line.
     const note = [o.note, ...lines.map((l) => l.note)].find((n) => n && WEB.test(n));
     if (!note) continue;
-    const [, pickup = "", name = "", phone = "", ...extra] = note.split(" | ");
+    const [, pickup = "", name = "", phone = "", ...fields] = note.split(" | ");
+    // Fields after the phone number: "Email x", "Text yes", "Ref X", then the customer's own notes.
+    const email = (fields.find((f) => /^Email /.test(f)) || "").slice(6);
+    const sms = fields.includes("Text yes");
+    const extra = fields.filter((f) => !/^Email /.test(f) && f !== "Text yes");
     const grouped = new Map();
     for (const l of lines) {
       const mods = (l.modifications?.elements || []).map((m) => m.name).filter(Boolean);
@@ -236,7 +243,7 @@ export async function listWebOrders(hours = 14) {
     }
     out.push({
       id: o.id, ref: String(o.id).slice(-4), createdTime: o.createdTime,
-      pickup: pickup.replace(/^Pickup /, ""), name, phone, notes: extra.join(" | "),
+      pickup: pickup.replace(/^Pickup /, ""), name, phone, email, sms, plan: /^Pickup Meal plan/.test(pickup), notes: extra.join(" | "),
       items: [...grouped].map(([name, qty]) => ({ name, qty })),
       total: (o.total ?? 0) / 100,
       paid: o.paymentState === "PAID" || (o.payments?.elements || []).length > 0,

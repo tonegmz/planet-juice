@@ -137,6 +137,7 @@
 .pb select{height:46px;padding:0 10px;font:15px var(--body)}
 .pb .field input,.pb select,.pb textarea{width:100%;border:1.5px solid var(--line);border-radius:9px;background:var(--white);color:var(--ink)}
 .pb textarea{padding:11px 13px;font:15px/1.45 var(--body);resize:vertical}
+.pb-check{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer}.pb-check input{width:20px;height:20px;accent-color:var(--purple)}
 .pb-fine{color:var(--muted);font-size:12.5px;margin:10px 0 0}
 @media (max-width:640px){.pb-list,.pb-fields{grid-template-columns:1fr}}
 </style>
@@ -226,7 +227,7 @@
         <p class="save" hidden>Save on monthly plans</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Build -->15 bowls across five days<!-- END GENERATED:bowls-Build --></li>
-          <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>Mix in meal prep, açaí bowls or smoothies</li>
           <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Pay by the week" data-mo="Pay four weeks at once">Pay by the week</span></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Pickup in Southgate</li>
         </ul>
@@ -237,7 +238,7 @@
         <p class="save" hidden>Save on monthly plans</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Balance -->10 bowls across five days<!-- END GENERATED:bowls-Balance --></li>
-          <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>Mix in meal prep, açaí bowls or smoothies</li>
           <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Pay by the week" data-mo="Pay four weeks at once">Pay by the week</span></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Pickup in Southgate</li>
         </ul>
@@ -248,7 +249,7 @@
         <p class="save" hidden>Save on monthly plans</p>
         <ul>
           <li><svg class="ico"><use href="#i-check"/></svg><!-- BEGIN GENERATED:bowls-Lean -->8 bowls across five days<!-- END GENERATED:bowls-Lean --></li>
-          <li><svg class="ico"><use href="#i-check"/></svg>Swap in açaí bowls or smoothies</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>Mix in meal prep, açaí bowls or smoothies</li>
           <li><svg class="ico"><use href="#i-check"/></svg><span class="bill" data-wk="Pay by the week" data-mo="Pay four weeks at once">Pay by the week</span></li>
           <li><svg class="ico"><use href="#i-check"/></svg>Pickup in Southgate</li>
         </ul>
@@ -262,7 +263,7 @@
   <div class="wrap pb">
     <p class="eyebrow">Build your week</p>
     <h2 class="h-display">Make the bowls yours.</h2>
-    <p class="lead">Mix power bowls, açaí bowls and smoothies. Each one takes one of your plan's bowls, and the plan price stays the same.</p>
+    <p class="lead">Mix power bowls, meal prep meals (salad, wraps, parfait, egg &amp; potato bowl), açaí bowls and smoothies. Every plan is made to order, so we need 48 hours' notice. Each one takes one of your plan's bowls, and the plan price stays the same.</p>
     <form id="plan-form" novalidate>
       <p class="sr" aria-hidden="true"><label>Leave this empty <input name="pj_hp" tabindex="-1" autocomplete="off"></label></p>
       <fieldset class="pb-pills">
@@ -278,8 +279,9 @@
         <div class="field"><label for="pb-name">Name</label><input id="pb-name" name="name" autocomplete="name" maxlength="60" required></div>
         <div class="field"><label for="pb-phone">Phone</label><input id="pb-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required data-loyalty="#pb-loyal" data-loyalty-amount="#pb-cost"><p class="loyal-note" id="pb-loyal" role="status" hidden></p></div>
         <div class="field"><label for="pb-email">Email (optional)</label><input id="pb-email" name="email" type="email" autocomplete="email" maxlength="80"></div>
+        <div class="field pb-wide"><label class="pb-check"><input type="checkbox" name="sms" id="pb-sms"> Text me when my order is ready</label><small style="color:var(--muted);font-size:12px">One text when it's ready, and one reminder if it isn't picked up. Msg &amp; data rates may apply. Reply STOP to opt out. We'll also email you if you add an email address.</small></div>
         <div class="field"><label for="pb-ref">Referral code (optional)</label><input id="pb-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
-        <div class="field"><label for="pb-start">First pickup day</label><select id="pb-start" name="start"></select><small style="color:var(--muted);font-size:12px">Meal plans need 48 hours' notice.</small></div>
+        <div class="field"><label for="pb-start">First pickup day</label><select id="pb-start" name="start"></select><small style="color:var(--muted);font-size:12px">Made to order: 48 hours' notice. We email you when it's ready.</small></div>
         <fieldset class="pb-pills">
           <legend>Smoothie size</legend>
           <label><input type="radio" name="size" value="16oz" checked><span>16oz</span></label>
@@ -293,7 +295,7 @@
   </div>
 </section>
 <!-- BEGIN GENERATED:plan-options -->
-<script type="application/json" id="plan-options">[{"label":"Power bowls","items":[{"name":"Grilled Chicken & Rice","desc":"Chicken · Yellow rice · Vegetables"},{"name":"Grilled Steak & Rice","desc":"Steak · Yellow rice · Vegetables"},{"name":"Falafel & Rice","desc":"Vegetarian falafel · Yellow rice · Vegetables"},{"name":"Beef Kafta & Rice","desc":"Beef kafta · Rice · Vegetables"},{"name":"Grilled Shrimp & Rice","desc":"Shrimp skewers · Rice · Vegetables"}]},{"label":"Açaí bowls","items":[{"name":"Very Berry","desc":"Strawberry · Blueberry · Granola · Honey"},{"name":"Planet Açaí","desc":"Strawberry · Banana · Granola · Honey"},{"name":"Nutella Bowl","desc":"Strawberry · Banana · Nutella · Granola"},{"name":"Peanut Butter","desc":"Banana · Blueberry · Granola · Honey"}]},{"label":"Smoothies","items":[{"name":"Strawnana","desc":"Strawberry · Banana"},{"name":"Planet Paradise","desc":"Vanilla ice cream · Strawberry · Mango"},{"name":"Sunset Splash","desc":"Mango · Strawberry"},{"name":"Heart Breaker","desc":"Vanilla ice cream · Strawberry · Mango"},{"name":"Triple Berry","desc":"Blueberry · Raspberry · Strawberry · Banana"},{"name":"Pom Berry Bliss","desc":"Mango · Pomegranate · Strawberry · Banana"},{"name":"Razzle Dazzle","desc":"Raspberries · Mango · Coconut milk · Pineapple"},{"name":"Mango Mania","desc":"Pure mango"},{"name":"PB Berry","desc":"Peanut butter · Strawberry · Blueberry"},{"name":"Banana Bread","desc":"Oats · Banana"},{"name":"Green Galaxy","desc":"Apple · Cucumber · Celery · Ginger"},{"name":"Avocado Dew","desc":"Avocado · Banana · Honey"}]},{"label":"Protein smoothies","items":[{"name":"Southgate","desc":"Oats · Granola · Peanut butter · Milk"},{"name":"Planet Power","desc":"Almond milk · Vanilla protein"},{"name":"Strawburst","desc":"Milk · Vanilla protein"},{"name":"PB Lover","desc":"Berries · Milk · Chocolate protein"},{"name":"Pineberry","desc":"Banana · Pineapple · Vanilla protein"},{"name":"Jamaica","desc":"Almond milk · Honey · Vimto · Vanilla protein"},{"name":"Pina Colada","desc":"Coconut flakes · Vanilla protein"},{"name":"Mango Muscle","desc":"Milk · Vanilla protein"},{"name":"Vegan","desc":"Honey · Vegan protein powder"},{"name":"Berry Bulk","desc":"Banana · Milk · Vanilla protein"},{"name":"Dubai Choco","desc":"Dubai pistachio powder · Chocolate protein"},{"name":"Banana Fudge","desc":"Chocolate protein · Peanut butter"}]}]</script>
+<script type="application/json" id="plan-options">[{"label":"Power bowls","items":[{"name":"Grilled Chicken & Rice","desc":"Chicken · Yellow rice · Vegetables"},{"name":"Grilled Steak & Rice","desc":"Steak · Yellow rice · Vegetables"},{"name":"Falafel & Rice","desc":"Vegetarian falafel · Yellow rice · Vegetables"},{"name":"Beef Kafta & Rice","desc":"Beef kafta · Rice · Vegetables"},{"name":"Grilled Shrimp & Rice","desc":"Shrimp skewers · Rice · Vegetables"}]},{"label":"Meal prep","items":[{"name":"Grilled Chicken Caesar Salad","desc":"Grilled chicken · Romaine · Parmesan · Croutons · Caesar dressing"},{"name":"Grilled Chicken Lean Burrito","desc":"Grilled chicken · Rice · Black beans · Tomato · Avocado · Whole-wheat wrap"},{"name":"Rice Salad Wrap","desc":"Grilled chicken · Rice · Lettuce · Tomato · Cucumber · Carrot · Whole-wheat wrap"},{"name":"Parfait Bowl","desc":"Low-fat vanilla Greek yogurt · Granola · Your choice of 2 fruits"},{"name":"Egg & Potato Bowl","desc":"Scrambled eggs · Roasted seasoned potatoes"}]},{"label":"Açaí bowls","items":[{"name":"Very Berry","desc":"Strawberry · Blueberry · Granola · Honey"},{"name":"Planet Açaí","desc":"Strawberry · Banana · Granola · Honey"},{"name":"Nutella Bowl","desc":"Strawberry · Banana · Nutella · Granola"},{"name":"Peanut Butter","desc":"Banana · Blueberry · Granola · Honey"}]},{"label":"Smoothies","items":[{"name":"Strawnana","desc":"Strawberry · Banana"},{"name":"Planet Paradise","desc":"Vanilla ice cream · Strawberry · Mango"},{"name":"Sunset Splash","desc":"Mango · Strawberry"},{"name":"Heart Breaker","desc":"Vanilla ice cream · Strawberry · Mango"},{"name":"Triple Berry","desc":"Blueberry · Raspberry · Strawberry · Banana"},{"name":"Pom Berry Bliss","desc":"Mango · Pomegranate · Strawberry · Banana"},{"name":"Razzle Dazzle","desc":"Raspberries · Mango · Coconut milk · Pineapple"},{"name":"Mango Mania","desc":"Pure mango"},{"name":"PB Berry","desc":"Peanut butter · Strawberry · Blueberry"},{"name":"Banana Bread","desc":"Oats · Banana"},{"name":"Green Galaxy","desc":"Apple · Cucumber · Celery · Ginger"},{"name":"Avocado Dew","desc":"Avocado · Banana · Honey"}]},{"label":"Protein smoothies","items":[{"name":"Southgate","desc":"Oats · Granola · Peanut butter · Milk"},{"name":"Planet Power","desc":"Almond milk · Vanilla protein"},{"name":"Strawburst","desc":"Milk · Vanilla protein"},{"name":"PB Lover","desc":"Berries · Milk · Chocolate protein"},{"name":"Pineberry","desc":"Banana · Pineapple · Vanilla protein"},{"name":"Jamaica","desc":"Almond milk · Honey · Vimto · Vanilla protein"},{"name":"Pina Colada","desc":"Coconut flakes · Vanilla protein"},{"name":"Mango Muscle","desc":"Milk · Vanilla protein"},{"name":"Vegan","desc":"Honey · Vegan protein powder"},{"name":"Berry Bulk","desc":"Banana · Milk · Vanilla protein"},{"name":"Dubai Choco","desc":"Dubai pistachio powder · Chocolate protein"},{"name":"Banana Fudge","desc":"Chocolate protein · Peanut butter"}]}]</script>
 <!-- END GENERATED:plan-options -->
 <script src="referral.js"></script>
 <script src="menu-data.js"></script>
