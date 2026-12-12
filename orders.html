@@ -95,6 +95,22 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
       </form>
       <p class="loyal-out" id="loyal-out" role="status" aria-live="polite"></p>
     </details>
+    <details class="loyal" id="gift">
+      <summary>Gift cards (sell, check balance, redeem)</summary>
+      <form id="gift-issue" class="loyal-form" novalidate>
+        <label class="sr" for="gift-amt">Amount</label>
+        <input id="gift-amt" type="number" inputmode="decimal" min="1" max="500" step="0.01" placeholder="Sell a new card: amount in $">
+        <button class="btn big" type="submit">Create card</button>
+      </form>
+      <form id="gift-use" class="loyal-form" novalidate>
+        <label class="sr" for="gift-code">Card code</label>
+        <input id="gift-code" placeholder="Card code (PJ-XXXX-XXXX-XXXX)" maxlength="20" autocomplete="off" autocapitalize="characters">
+        <input id="gift-use-amt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount to use in $">
+        <button class="btn big" type="submit" data-a="lookup">Check balance</button>
+        <button class="btn big ok" type="submit" data-a="redeem">Use on this sale</button>
+      </form>
+      <p class="loyal-out" id="gift-out" role="status" aria-live="polite"></p>
+    </details>
     <h2>New</h2>
     <div id="list-new"></div>
     <h2>Accepted (being made)</h2>
@@ -248,6 +264,27 @@ details summary{cursor:pointer;font-weight:700;color:#5D5968;margin:20px 0 10px}
   $("#loyal-redeem").addEventListener("click",function(){
     if(!confirm("Redeem a reward for this customer? Their points go down now.")) return;
     loyalApi("redeem").then(function(r){ loyalShow(r,true) }).catch(function(){ $("#loyal-out").textContent = "Can't reach the server." });
+  });
+  /* ---------- gift cards ---------- */
+  function giftApi(body){
+    return fetch("/api/staff/giftcards",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+pw},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(d){return {ok:r.ok,d:d}}) });
+  }
+  var giftOut = function(t){ $("#gift-out").textContent = t; };
+  $("#gift-issue").addEventListener("submit",function(e){
+    e.preventDefault();
+    giftApi({action:"issue",amount:$("#gift-amt").value}).then(function(r){
+      giftOut(r.ok ? "New card "+r.d.code+" with "+money(r.d.balance)+". Write this code on the card now: it can't be shown again." : r.d.error);
+      if(r.ok) $("#gift-amt").value = "";
+    }).catch(function(){ giftOut("Can't reach the server."); });
+  });
+  $("#gift-use").addEventListener("submit",function(e){
+    e.preventDefault();
+    var act = (e.submitter && e.submitter.dataset.a) || "lookup";
+    if(act==="redeem" && !confirm("Take "+money($("#gift-use-amt").value||0)+" off this card now?")) return;
+    giftApi({action:act,code:$("#gift-code").value,amount:$("#gift-use-amt").value}).then(function(r){
+      giftOut(r.ok ? (act==="redeem" ? "Done. Take "+money($("#gift-use-amt").value)+" less at the register. " : "")+"Balance: "+money(r.d.balance) : r.d.error);
+    }).catch(function(){ giftOut("Can't reach the server."); });
   });
   setInterval(function(){ if(orders.length && !$("#screen").hidden) render(); }, 30000);
   if(pw) start();
