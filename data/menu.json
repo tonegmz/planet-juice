@@ -427,6 +427,46 @@
       ]
     },
     {
+      "name": "Planet Picks",
+      "note": "Every Planet Pick is 16oz for $7.99 or 24oz for $8.99. Swap in almond or oat milk for $0.50.",
+      "sizes": [
+        [
+          "16oz",
+          7.99
+        ],
+        [
+          "24oz",
+          8.99
+        ]
+      ],
+      "items": [
+        {
+          "id": "pick-planet-caramel",
+          "name": "Planet Caramel",
+          "desc": "Caramel · Banana"
+        },
+        {
+          "id": "pick-meteor-shower",
+          "name": "Meteor Shower",
+          "desc": "Cookies & cream"
+        },
+        {
+          "id": "pick-mango-pom",
+          "name": "Mango Pom",
+          "desc": "Mango · Pomegranate"
+        },
+        {
+          "id": "pick-paradise-juice",
+          "name": "Paradise Juice Blend",
+          "desc": "Pineapple · Mango"
+        }
+      ],
+      "groups": [
+        "milk",
+        "remove"
+      ]
+    },
+    {
       "name": "Meal Prep",
       "note": "Ready-to-go meals made fresh for the week. Salads, wraps, a protein parfait, a breakfast egg & potato bowl, and our rice and veg bowls. Grilled chicken, steak and kafta bowls are under Power Bowls.",
       "sizes": [
@@ -482,46 +522,6 @@
             ]
           ]
         }
-      ]
-    },
-    {
-      "name": "Planet Picks",
-      "note": "Every Planet Pick is 16oz for $7.99 or 24oz for $8.99. Swap in almond or oat milk for $0.50.",
-      "sizes": [
-        [
-          "16oz",
-          7.99
-        ],
-        [
-          "24oz",
-          8.99
-        ]
-      ],
-      "items": [
-        {
-          "id": "pick-planet-caramel",
-          "name": "Planet Caramel",
-          "desc": "Caramel · Banana"
-        },
-        {
-          "id": "pick-meteor-shower",
-          "name": "Meteor Shower",
-          "desc": "Cookies & cream"
-        },
-        {
-          "id": "pick-mango-pom",
-          "name": "Mango Pom",
-          "desc": "Mango · Pomegranate"
-        },
-        {
-          "id": "pick-paradise-juice",
-          "name": "Paradise Juice Blend",
-          "desc": "Pineapple · Mango"
-        }
-      ],
-      "groups": [
-        "milk",
-        "remove"
       ]
     }
   ],
