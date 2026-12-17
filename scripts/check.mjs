@@ -50,7 +50,8 @@ for (const f of pages) {
   for (const m of html[f].matchAll(/\bhref="([^"]*)"/g)) {
     const h = m[1];
     if (!h || /^(https?:|mailto:|tel:|javascript:)/.test(h) || h === "#" || /['+]/.test(h)) continue; // skip hrefs assembled by page scripts
-    const [file, frag] = h.split("#");
+    const [path, frag] = h.split("#");
+    const file = path.split("?")[0];
     const target = file === "/" ? "index.html" : file.replace(/^\//, "") || f;
     if (file && !pages.includes(target) && !exists(target)) { bad(`${f}: link to missing page ${h}`); continue; }
     if (frag && pages.includes(target) && !idsOf(html[target]).has(frag)) bad(`${f}: link ${h} points at a missing #${frag}`);

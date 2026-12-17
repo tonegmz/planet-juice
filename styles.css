@@ -150,7 +150,8 @@ h3{font:800 18px/1.25 var(--display);font-stretch:105%;letter-spacing:-.01em;mar
 .svc .btn{min-height:40px;font-size:14px}
 @media (max-width:860px){.svc-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.svc-grid{grid-template-columns:1fr}}
-@media (min-width:561px){.svc-grid.two{grid-template-columns:1fr 1fr}}
+.svc-grid.solo{grid-template-columns:1fr}
+@media (min-width:561px){.svc-grid.two{grid-template-columns:1fr 1fr}.svc-grid.solo .svc{flex-direction:row}.svc-grid.solo .svc-top{flex:0 0 55%;height:auto;min-height:260px}.svc-grid.solo .svc-body{justify-content:center}.svc-grid.solo .svc-body p{flex:none}}
 /* meal tiers */
 .tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:44px}
 .tier{display:flex;flex-direction:column;background:var(--surf-2);border:1px solid var(--surf-line);border-radius:var(--r);overflow:hidden}

@@ -7,10 +7,14 @@
     "Lean": { "bowls": 8 }
   },
   "coaching": {
-    "personalTraining": 75,
     "groupClass": 25,
     "customMealPlan": 75,
-    "nutritionConsult": 120,
-    "annual": { "Starter": 149, "Elite": 297, "Champion": 497 }
+    "onlineMonthly": 199,
+    "onlineWeekly": 50,
+    "packages": {
+      "Starter": { "price": 150, "months": 3 },
+      "Elite": { "price": 297, "months": 6 },
+      "Champion": { "price": 497, "months": 12 }
+    }
   }
 }
