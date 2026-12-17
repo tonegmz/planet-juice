@@ -243,7 +243,7 @@
     <div class="extras">
 <!-- BEGIN GENERATED:extras -->
       <div class="extra" data-extra="addons"><div class="extra-top"><h3>Nutrition Add-Ons</h3><b>$1.99 each</b></div><p>Boost any drink with Fat Burner, Caffeine, Recovery, Immune, Vitamin C, Collagen, Creatine, Pump or Omega-3. Protein options in store.</p><button class="btn btn-line addon-btn" type="button" data-addons>Add to my drink</button></div>
-      <div class="extra" id="extra-pre" data-cats="Smoothies,Protein,Refreshers,Shots,All"><div class="extra-top"><h3>Pre-Workout</h3><b>$3.49</b></div><p>Three strength levels. Ask at the counter which one fits your training.</p><div class="extra-pics"><figure><img src="assets/pre-level1.webp" alt="" loading="lazy"><figcaption>Level 1 · Focus</figcaption></figure><figure><img src="assets/pre-level2.webp" alt="" loading="lazy"><figcaption>Level 2 · Intense</figcaption></figure><figure><img src="assets/pre-level3.webp" alt="" loading="lazy"><figcaption>Level 3 · Extreme</figcaption></figure></div><button class="btn btn-line addon-btn" type="button" data-addons>Add to my drink</button></div>
+      <div class="extra" id="extra-pre" data-cats="Smoothies,Protein Shakes,Refreshers,Detox Shots,All"><div class="extra-top"><h3>Pre-Workout</h3><b>$3.49</b></div><p>Three strength levels. Ask at the counter which one fits your training.</p><div class="extra-pics"><figure><img src="assets/pre-level1.webp" alt="" loading="lazy"><figcaption>Level 1 · Focus</figcaption></figure><figure><img src="assets/pre-level2.webp" alt="" loading="lazy"><figcaption>Level 2 · Intense</figcaption></figure><figure><img src="assets/pre-level3.webp" alt="" loading="lazy"><figcaption>Level 3 · Extreme</figcaption></figure></div><button class="btn btn-line addon-btn" type="button" data-addons>Add to my drink</button></div>
 <!-- END GENERATED:extras -->
     </div>
   </div>
@@ -550,8 +550,8 @@
   /* menu */
   var current = "Smoothies";
   function renderChips(){
-    $("#chips").innerHTML = CATS.map(function(c){return '<button class="chip" type="button" aria-pressed="'+(c===current)+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+
-      '<a class="chip chip-link" href="meal-plans.html#customize">Customize your meal plans →</a>';
+    $("#chips").innerHTML = CATS.map(function(c){return '<button class="chip" type="button" aria-pressed="'+(c===current)+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>'+
+      (c==="Meal Prep"?'<a class="chip chip-link" href="meal-plans.html#customize">Customize your meal plan →</a>':'')}).join("");
   }
   function byoCard(){
     return '<article class="prod prod-info prod-byo"><div class="byo-body"><div class="byo-copy"><span class="cat-badge">Açaí Bowls</span><h3>Build Your Own Açaí Bowl</h3><p>Pick a base and up to '+BYO.free+' free toppings. Extra toppings are '+money(BYO.extra)+' each.</p></div><div class="byo-bases">'+
