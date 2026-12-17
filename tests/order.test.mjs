@@ -197,3 +197,13 @@ test("build-your-own bowl rejects two bases or an unknown topping", async () => 
   assert.equal((await post(byoLine(["byo-base:ube", "byo-base:mango"]))).status, 400);
   assert.equal((await post(byoLine(["byo-topping:gold-leaf"]))).status, 400);
 });
+
+test("CLOVER_CHECKOUT_MINIMAL sends only item names, prices and quantities", async () => {
+  process.env.CLOVER_CHECKOUT_MINIMAL = "1";
+  try {
+    await post({ ...base, mode: "online", email: "jane@example.com" });
+    const c = calls.find((x) => x.path === "/invoicingcheckoutservice/v1/checkouts");
+    assert.deepEqual(Object.keys(c.body), ["shoppingCart"]);
+    assert.deepEqual(Object.keys(c.body.shoppingCart.lineItems[0]).sort(), ["name", "price", "unitQty"]);
+  } finally { delete process.env.CLOVER_CHECKOUT_MINIMAL; }
+});
