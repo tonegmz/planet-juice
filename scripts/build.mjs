@@ -97,7 +97,7 @@ for (const [name, text] of [
 ]) idx = region(idx, name, text, { inline: true });
 // Smoothie prices in the rotating top bar.
 const sizesOf = (name) => menu.categories.find((c) => c.name === name).sizes.map((s) => s[1]);
-const [s16, s24] = sizesOf("Smoothies"), [p16, p24] = sizesOf("Protein");
+const [s16, s24] = sizesOf("Smoothies"), [p16, p24] = sizesOf("Protein Shakes");
 const more = Math.round((p16 - s16) * 100) / 100;
 if (more !== Math.round((p24 - s24) * 100) / 100) throw new Error("data/menu.json: the top bar says protein smoothies cost the same amount more in both sizes");
 idx = region(idx, "banner-prices", `Smoothies from ${money(s16)} (16oz) or ${money(s24)} (24oz). Protein smoothies are $${Number.isInteger(more) ? more : more.toFixed(2)} more`, { inline: true });
@@ -124,7 +124,7 @@ mp = region(mp, "sprite", fromHome(/<svg width="0"[\s\S]*?<\/svg>/, "icons"));
 mp = region(mp, "header", homeHeader);
 mp = region(mp, "footer", fromHome(/<footer[\s\S]*?<\/footer>/, "footer"));
 // Choices offered in the meal-plan builder.
-const planGroups = [["Power Bowls", "Power bowls"], ["Meal Prep", "Meal prep"], ["Açaí Bowls", "Açaí bowls"], ["Smoothies", "Smoothies"], ["Protein", "Protein smoothies"]].map(([cat, label]) => {
+const planGroups = [["Power Bowls", "Power bowls"], ["Meal Prep", "Meal prep"], ["Açaí Bowls", "Açaí bowls"], ["Smoothies", "Smoothies"], ["Protein Shakes", "Protein smoothies"]].map(([cat, label]) => {
   const c = menu.categories.find((x) => x.name === cat);
   if (!c) throw new Error("meal-plan builder: menu category missing: " + cat);
   return { label, items: c.items.map((i) => ({ name: i.name, desc: i.desc || "" })) };
@@ -248,7 +248,7 @@ for (const c of menu.categories) {
     { "@type": "MenuItem", name: n.name, offers: { "@type": "Offer", price: n.price.toFixed(2), priceCurrency: "USD" } },
     { "@type": "MenuItem", name: p.name, description: p.levels.map((l) => l.name).join(", "), offers: { "@type": "Offer", price: p.price.toFixed(2), priceCurrency: "USD" } }] });
 }
-const chips = [...menu.categories.map((c) => c.name), "Add-ons"].map((c) => `<a href="#${slug(c)}">${esc(c)}</a>`).join("");
+const chips = [...menu.categories.map((c) => c.name), "Add-ons"].map((c) => `<a href="#${slug(c)}">${esc(c)}</a>` + (c === "Meal Prep" ? `<a href="meal-plans.html#customize">Customize your meal plan →</a>` : "")).join("");
 const menuCss = `
 .menu-hero{padding-block:clamp(48px,7vw,88px)}
 .menu-chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0}
