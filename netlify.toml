@@ -8,6 +8,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # CLOVER_CHECKOUT_TAX is a diagnostic on/off switch ("none"), not a secret. Its value is a common word
+  # (e.g. CSS "display: none"), so secrets scanning would otherwise fail every deploy while it is set.
+  SECRETS_SCAN_OMIT_KEYS = "CLOVER_CHECKOUT_TAX"
 
 [functions]
   node_bundler = "esbuild"
