@@ -12,7 +12,7 @@
 import { writeFileSync } from "node:fs";
 import {
   read, json, esc, money, slug, site, menu, BASE, PRODUCTS, OPTIONS, BYO, CATS, NOTES, PRE_CATS, ALIASES,
-  hoursJs, hoursTableRows, hoursSentence, footerHours, hoursSpec, imageSize, menuText,
+  hoursJs, hoursTableRows, hoursSentence, footerHours, hoursSpec, imageSize, menuText, exists,
 } from "./lib.mjs";
 const pricing = json("data/pricing.json");
 
@@ -44,7 +44,7 @@ const business = {
   name: site.name, url: BASE, hasMenu: BASE + "menu.html",
   geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude },
   image: BASE + "assets/og-share.jpg", logo: BASE + "assets/logo.png",
-  description: "Real-fruit smoothies, açaí bowls, power bowls, personal training and custom meal plans on Eureka Road in Southgate, Michigan.",
+  description: "Real-fruit smoothies, açaí bowls, power bowls, fitness coaching and custom meal plans on Eureka Road in Southgate, Michigan.",
   servesCuisine: ["Smoothies", "Juice", "Açaí bowls", "Power bowls"],
   address: { "@type": "PostalAddress", streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.region, postalCode: site.address.zip, addressCountry: site.address.country },
   hasMap: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.address.street).replace(/%20/g, "+")},+${site.address.city},+${site.address.region}+${site.address.zip}`,
@@ -85,15 +85,15 @@ idx = region(idx, "footer-hours", footerHours(), { inline: true });
 idx = region(idx, "extras", extrasHtml);
 // Coaching prices come from data/pricing.json.
 const coach = pricing.coaching;
-const annual = Object.entries(coach.annual);
+const packs = Object.entries(coach.packages);
 for (const [name, text] of [
-  ["price-session", `From $${coach.personalTraining} / session`],
   ["price-class", `$${coach.groupClass} / class`],
   ["price-mealplan", `From $${coach.customMealPlan} / plan`],
-  ["price-consult", `$${coach.nutritionConsult}`],
-  ["price-annual-from", `From $${Math.min(...Object.values(coach.annual))} / year`],
-  ...annual.map(([n, v]) => [`price-${n}`, `$${v}`]),
-  ["price-faq", `Group classes are $${coach.groupClass} and 1-on-1 sessions start at $${coach.personalTraining}. Annual plans are ${annual.map(([n, v]) => `$${v} (${n})`).join(", ").replace(/, ([^,]*)$/, " and $1")} per year.`],
+  ["price-online", `$${coach.onlineMonthly} / month · $${coach.onlineWeekly} / week`],
+  ["price-annual-from", `From $${Math.min(...packs.map(([, p]) => p.price))}`],
+  ...packs.map(([n, p]) => [`price-${n}`, `$${p.price}`]),
+  ...packs.map(([n, p]) => [`term-${n}`, `/ ${p.months} months`]),
+  ["price-faq", `Group classes are $${coach.groupClass}. Online coaching is $${coach.onlineWeekly} a week or $${coach.onlineMonthly} a month. Coaching plans are ${packs.map(([n, p]) => `$${p.price} for ${p.months} months (${n})`).join(", ").replace(/, ([^,]*)$/, " and $1")}.`],
 ]) idx = region(idx, name, text, { inline: true });
 // Smoothie prices in the rotating top bar.
 const sizesOf = (name) => menu.categories.find((c) => c.name === name).sizes.map((s) => s[1]);
@@ -274,7 +274,7 @@ page({
   css: menuCss + orderCss,
   orders: true,
   main: `<section class="section menu-hero mist"><div class="wrap">
-<p class="eyebrow">Smoothie bar · ${site.address.city}, ${site.address.region}</p>
+<p class="eyebrow">Nutrition bar · ${site.address.city}, ${site.address.region}</p>
 <h1 class="h-display">Our full menu</h1>
 <p class="lead">Real-fruit smoothies, protein shakes, açaí bowls, power bowls, refreshers and coffee at ${site.address.street} in Southgate, Michigan. Add items below and pay online for pickup, or order at the counter or by phone.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
@@ -402,7 +402,109 @@ page({
 <div class="no-print" style="margin-top:36px;padding:24px;border-radius:16px;background:var(--mist)">
 <h2 class="h-display" style="font-size:clamp(24px,3.4vw,34px)">Want a plan built for you?</h2>
 <p class="lead">Book a free 15-minute consultation, or get ready-made bowls every week.</p>
-<p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-purple btn-lg" href="index.html#book">Book a Free Consultation</a><a class="btn btn-line btn-lg" href="meal-plans.html">See weekly bowl plans</a></p></div>
+<p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-purple btn-lg" href="consultation.html">Book a Free Consultation</a><a class="btn btn-line btn-lg" href="meal-plans.html">See weekly bowl plans</a></p></div>
+</div></section>`,
+});
+
+/* ================= consultation.html (the intake form) ================= */
+// The form keeps the Netlify name "free-call" so existing email notifications keep working.
+const chip = (type, name, value, label = value, attrs = "") => `<label><input type="${type}" name="${name}" value="${value}"${attrs}><span>${label}</span></label>`;
+const group = (legend, name, values, type = "radio") => `<fieldset class="goal-set"><legend>${legend}</legend><div class="goals">${values.map((v) => { const [value, label = value] = [].concat(v); return chip(type, name, value, label, type === "radio" ? " required" : ""); }).join("")}</div></fieldset>`;
+const field = (id, name, label, attrs = "") => `<div class="field"><label for="${id}">${label}</label><input id="${id}" name="${name}"${attrs}></div>`;
+const intakeForm = `<form class="book-form intake" name="free-call" method="POST" data-netlify="true" netlify-honeypot="company" id="intake">
+<input type="hidden" name="form-name" value="free-call"><input type="hidden" name="plan" id="plan-field" value="">
+<p class="sr"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<p class="plan-chip" id="plan-chip" hidden></p>
+${group("What are you looking for?", "looking_for", ["Workout plan", "Diet plan", ["Both", "Both"], "Group classes"])}
+${group("What's your main goal?", "goal", ["Lose weight", "Build muscle", "Eat better", "Get fitter"])}
+<div data-show="plan">
+${group("When do you want to reach it?", "timeframe", ["1 month", "3 months", "6 months", "12 months", "Not sure"])}
+<div class="row3">
+${field("in-ft", "height_ft", "Height (feet)", ' type="number" inputmode="numeric" min="3" max="8" required')}
+${field("in-in", "height_in", "Inches", ' type="number" inputmode="numeric" min="0" max="11" required')}
+${field("in-lb", "weight_lbs", "Weight (lbs)", ' type="number" inputmode="numeric" min="60" max="700" required')}
+</div></div>
+<div data-show="workout">
+${group("How many days a week can you work out?", "days_per_week", ["1", "2", "3", "4", "5", "6", "7"])}
+${group("How long is each workout?", "workout_length", ["30 minutes", "45 minutes", "1 hour", "Over 1 hour"])}
+${group("Where do you work out?", "workout_location", ["Gym", "Home", ["Both", "Gym and home"]])}
+<div data-show="home">
+${group("What equipment do you have at home?", "equipment", ["None", "Dumbbells", "Resistance bands", "Barbell and plates", "Bench", "Pull-up bar", "Kettlebells", "Cardio machine"], "checkbox")}
+${field("in-other", "equipment_other", "Other equipment (optional)", ' maxlength="120"')}
+</div></div>
+<div data-show="diet">
+${field("in-food", "food_notes", "Allergies or foods you avoid (optional)", ' maxlength="200"')}
+</div>
+${field("bc-name", "name", "Name", ' placeholder="Your name" autocomplete="name" maxlength="80" required')}
+${field("bc-contact", "contact", "Phone or email", ' placeholder="(734) 555-0100 or you@email.com" maxlength="120" required')}
+<div class="field"><label for="bc-ref">Referral code (optional)</label><input id="bc-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
+<button class="btn btn-purple btn-lg btn-block" type="submit">Request My Free Consultation</button>
+<p class="fineprint">We'll reach out within one business day, by phone or email, whichever you entered.</p>
+<p class="form-msg" role="status" id="call-msg" hidden></p>
+</form>`;
+const intakeJs = `<script>
+(function(){
+  var form = document.getElementById("intake"), msg = document.getElementById("call-msg");
+  var all = function(sel){ return Array.prototype.slice.call(form.querySelectorAll(sel)); };
+  var picked = function(name){ var r = form.querySelector('input[name="'+name+'"]:checked'); return r ? r.value : ""; };
+  var equipment = function(){ return all('input[name="equipment"]:checked').map(function(c){ return c.value; }); };
+  /* show only the questions that apply; hidden ones are disabled so they are neither required nor sent */
+  function update(){
+    var want = picked("looking_for"), where = picked("workout_location");
+    var on = { plan: want !== "" && want !== "Group classes", workout: want === "Workout plan" || want === "Both", diet: want === "Diet plan" || want === "Both" };
+    on.home = on.workout && (where === "Home" || where === "Gym and home");
+    all("[data-show]").forEach(function(el){ el.hidden = !on[el.dataset.show]; });
+    all("[data-show] input").forEach(function(i){ i.disabled = !!i.closest("[data-show][hidden]"); });
+    var first = form.querySelector('input[name="equipment"]');
+    first.setCustomValidity(on.home && !equipment().length ? "Pick your equipment, or choose None." : "");
+  }
+  form.addEventListener("change", update);
+
+  /* a plan button elsewhere on the site fills in what we already know */
+  var PLANS = { Starter: ["Starter", "", "3 months", "Starter includes one plan: diet or workout."], Elite: ["Elite", "Both", "6 months"], Champion: ["Champion", "Both", "12 months"], online: ["Online coaching", "Both"], group: ["Group training", "Group classes"] };
+  var key = new URLSearchParams(location.search).get("plan");
+  var plan = Object.prototype.hasOwnProperty.call(PLANS, key) ? PLANS[key] : null;
+  function prefill(){
+    if(!plan) return;
+    all("input[type=radio]").forEach(function(r){ if((r.name === "looking_for" && r.value === plan[1]) || (r.name === "timeframe" && r.value === plan[2])) r.checked = true; });
+  }
+  if(plan){
+    document.getElementById("plan-field").value = plan[0];
+    var chip = document.getElementById("plan-chip"); chip.textContent = "Interested in: " + plan[0] + (plan[3] ? ". " + plan[3] : ""); chip.hidden = false;
+  }
+  prefill(); update();
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = form.querySelector("[type=submit]"), label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Sending…"; msg.hidden = true;
+    var data = new URLSearchParams(new FormData(form));
+    if(data.has("equipment")){ data.set("equipment", equipment().join(", ")); }
+    fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: data.toString() })
+      .then(function(r){ if(!r.ok) throw new Error(r.status); msg.textContent = "Got it. We'll reach out within one business day."; form.reset(); prefill(); update(); })
+      .catch(function(){ msg.textContent = "We couldn't send that just now. Please call us at ${PHONE} or try again."; })
+      .then(function(){ msg.hidden = false; btn.disabled = false; btn.textContent = label; });
+  });
+})();
+</script>
+<script src="referral.js"></script>`;
+page({
+  file: "consultation.html",
+  title: "Request a Free Consultation | Planet Juice, Southgate MI",
+  desc: "Request a free consultation with Planet Juice in Southgate, MI. Tell us your goal and whether you want a workout plan, a diet plan, both or group classes.",
+  canonical: BASE + "consultation.html",
+  css: `
+.intake-wrap{max-width:640px}
+.intake{margin-top:28px}
+.intake [hidden]{display:none}
+.intake .plan-chip{color:#fff}
+.intake .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}`,
+  extraScript: intakeJs,
+  main: `<section class="section"><div class="wrap intake-wrap">
+<p class="eyebrow">Free consultation</p>
+<h1 class="h-display">Request a free consultation</h1>
+<p class="lead">A few quick questions so we come prepared. You'll only be asked what applies to you.</p>
+${intakeForm}
 </div></section>`,
 });
 
@@ -423,7 +525,7 @@ page({
 /* ---------- write (or verify) ---------- */
 const stale = [];
 for (const [f, s] of out) {
-  if (read(f) === s) continue;
+  if (exists(f) && read(f) === s) continue;
   if (CHECK) stale.push(f); else { writeFileSync(new URL("../" + f, import.meta.url), s); console.log("wrote", f); }
 }
 if (CHECK) {
