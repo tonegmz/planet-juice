@@ -7,6 +7,7 @@ Static site (no framework). Netlify deploys the repo root from `main`.
 | To change | Edit | Then |
 |---|---|---|
 | Menu items, prices, notes, açaí builder bases/toppings, add-ons | `data/menu.json` | `npm run build` |
+| Which bowls are meal-plan only (not ready for same-day pickup) | `"planOnly": true` on the item in `data/menu.json`; ingredient changes on an item come from its `groups` | `npm run build`, `npm test` |
 | Online price that differs from Clover (power bowls) | `"chargeMenuPrice": true` on the category in `data/menu.json` | `npm test` |
 | Phone, address, geo, hours, DoorDash link, service area | `data/site.json` | `npm run build` |
 | The free 7-day meal plan (menu items written as `[[item-id]]`) | `data/free-meal-plan.json` | `npm run build` |

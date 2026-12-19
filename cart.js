@@ -40,6 +40,7 @@ var PJ = (function(){
   }
   /* size buttons, a Customize button, price and Add button for one item */
   function controls(p){
+    if(p.planOnly) return '<div class="plan-only"><span>Meal plan only · 48 hours\' notice</span><a class="btn btn-line" href="meal-plans.html#customize">Add to a plan →</a></div>';
     /* one "Regular" size needs no size button: the price is already beside Add */
     var one = p.sizes.length===1 && p.sizes[0][0]==="Regular";
     return '<div class="sizes'+(one?' one':'')+'" role="group" aria-label="Size">'+
@@ -173,7 +174,7 @@ var PJ = (function(){
   try{ cart = JSON.parse(localStorage.getItem("pj-cart")||"[]") || [] }catch(e){ cart = [] }
   cart = cart.map(function(l){
     var id = ALIASES[l.id] || String(l.id||""), p = find(id);
-    if(!p) return null;
+    if(!p || p.planOnly) return null;
     var i = +String(l.key||"").split("|")[1] || 0, sz = p.sizes && p.sizes[i];
     if(!sz) return null;
     var o = optInfo(p, l.opts); if(!o) return null;

@@ -263,7 +263,7 @@
     <div class="mprep" id="mealprep">
       <p class="eyebrow">Meal prep to go</p>
       <h3 class="h-display">Order tonight's dinner. Or this week's lunches.</h3>
-      <p class="lead">Fresh, high-protein meals made in the shop. Add them to your cart and pick up on Eureka Road.</p>
+      <p class="lead">Fresh, high-protein meals made in the shop. Chicken and steak bowls, salads, wraps and the yogurt parfait are ready for pickup. Other bowls come with a weekly or monthly plan.</p>
       <div class="mprep-grid" id="mprep-grid" style="text-align:left"></div>
       <div class="mprep-cta"><a class="btn btn-white btn-lg" href="#menu" data-cat="Meal Prep">See all meal prep<svg class="ico"><use href="#i-arrow"/></svg></a><a class="btn btn-line btn-lg" href="meal-plans.html">Build a weekly meal plan</a></div>
     </div>
@@ -465,7 +465,7 @@
     <div class="co-field"><label for="co-phone">Phone</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" data-loyalty="#co-loyal" data-loyalty-amount="#co-subtotal"><p class="loyal-note" id="co-loyal" role="status" hidden></p></div>
     <div class="co-field"><label for="co-email">Email <span>(optional, for your receipt)</span></label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="120"></div>
     <div class="co-field"><label for="co-pickup">Pickup time</label><select id="co-pickup" name="pickup"></select></div>
-    <div class="co-field"><label for="co-notes">Notes <span>(optional)</span></label><input id="co-notes" name="notes" maxlength="200"></div>
+    <div class="co-field"><label for="co-notes">Notes <span>(optional)</span></label><input id="co-notes" name="notes" maxlength="200" aria-describedby="co-notes-hint"><small id="co-notes-hint">Chicken, steak and parfait bowls are made as listed. Ingredient changes come with a meal plan.</small></div>
     <div class="co-field"><label for="co-ref">Referral code <span>(optional)</span></label><input id="co-ref" name="referral" maxlength="20" autocapitalize="characters" autocomplete="off"><p class="ref-note" role="status" hidden></p></div>
     <div class="co-hp" aria-hidden="true"><label>Leave this empty<input name="pj_hp" tabindex="-1" autocomplete="off"></label></div>
     <p class="co-msg" id="co-msg" role="alert" hidden></p>
@@ -537,7 +537,7 @@
     return top+PJ.controls(p)+'</div></article>';
   }
   function mealPlanCard(){
-    return '<article class="prod prod-info prod-byo"><div class="byo-body"><div class="byo-copy"><span class="cat-badge">Meal Plans</span><h3>Weekly Meal Plans</h3><p>Pick your bowls, smoothies and snacks for the week and pay online. Fresh meals ready for pickup.</p></div><div class="byo-bases">'+
+    return '<article class="prod prod-info prod-byo"><div class="byo-body"><div class="byo-copy"><span class="cat-badge">Meal Plans</span><h3>Weekly &amp; Monthly Meal Plans</h3><p>Pick your bowls and smoothies, adjust the ingredients and pay online. Plans need 48 hours\' notice.</p></div><div class="byo-bases">'+
       ["bowl-chicken","bowl-steak","bowl-falafel","bowl-kafta","meal-chicken-caesar","meal-parfait"].map(function(n){return '<span><img src="'+IMG+n+'.webp" alt="" loading="lazy"></span>'}).join("")+
       '</div><div class="prod-foot"><b class="price">Per week</b><a class="btn btn-white" href="meal-plans.html">Build your plan →</a></div></div></article>';
   }
@@ -570,11 +570,11 @@
   $("#mprep-grid").innerHTML = MPREP.map(function(g){
     return '<div class="mp-col"><h4>'+esc(g[0])+'</h4>'+g[1].map(function(id){
       var p = PRODUCTS.filter(function(x){return x.id===id})[0]; if(!p) return "";
-      return '<div class="mp-row" data-id="'+id+'"><img src="'+p.img+'" alt="'+esc(p.name)+'" loading="lazy"><div><b>'+esc(p.name)+'</b><small>'+esc(p.stats||p.desc)+'</small></div><div class="mp-add"><span>'+money(p.sizes[0][1])+'</span><button class="btn btn-purple" type="button">Add</button></div></div>';
+      return '<div class="mp-row" data-id="'+id+'"><img src="'+p.img+'" alt="'+esc(p.name)+'" loading="lazy"><div><b>'+esc(p.name)+'</b><small>'+esc(p.stats||p.desc)+'</small></div><div class="mp-add">'+(p.planOnly?'<span>Plan only</span><a class="btn btn-line" href="meal-plans.html#customize" aria-label="Add '+esc(p.name)+' to a meal plan">Plans</a>':'<span>'+money(p.sizes[0][1])+'</span><button class="btn btn-purple" type="button">Add</button>')+'</div></div>';
     }).join("")+'</div>';
   }).join("");
   $("#mprep-grid").addEventListener("click",function(e){
-    var b = e.target.closest(".btn"), row = b && b.closest(".mp-row"); if(!row) return;
+    var b = e.target.closest("button.btn"), row = b && b.closest(".mp-row"); if(!row) return;
     PJ.add(PJ.find(row.dataset.id),0);
   });
   $$("[data-cat]").forEach(function(a){ if(a.tagName==="A") a.addEventListener("click",function(e){ e.preventDefault(); goCat(a.dataset.cat) }) });

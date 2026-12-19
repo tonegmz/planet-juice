@@ -62,17 +62,22 @@ export default handler(["POST"], async (req, context) => {
 
   // " | " separates the fields the counter screen reads, so it can't appear inside one.
   const flat = (s) => s.replace(/\|/g, "/");
-  const note = [
+  const head = [
     "WEB ORDER", `Pickup Meal plan from ${start}`, flat(name), flat(phone),
     ...(referral ? [`Ref ${referral}`] : []), ...(email ? [`Email ${flat(email)}`] : []), ...(textMe ? ["Text yes"] : []),
-    `${body.plan} ${period}, weekly picks`, ...(notes ? [flat(notes)] : []),
-  ].join(" | ").slice(0, NOTE_MAX);
+    `${body.plan} ${period}, weekly picks`,
+  ].join(" | ");
+  const lines = planLines(choices, plan.bowls, cents, size, `${body.plan} plan, ${period}`);
+  // Ingredient changes must never be cut off: if they don't fit after the customer's details, they go on
+  // the second line, where the counter screen also looks.
+  let note = notes ? `${head} | ${flat(notes)}` : head;
+  if (notes && note.length > NOTE_MAX) { note = head; lines[1].note = `CHANGES | ${flat(notes)}`; }
+  note = note.slice(0, NOTE_MAX);
 
   const base = (process.env.SITE_URL || process.env.URL || new URL(req.url).origin).replace(/\/$/, "");
   const [firstName, ...rest] = name.split(" ");
   const checkout = await createHostedCheckout({
-    lines: planLines(choices, plan.bowls, cents, size, `${body.plan} plan, ${period}`),
-    lv: live, note,
+    lines, lv: live, note,
     customer: { firstName, lastName: rest.join(" ") || "-", phoneNumber: phone.replace(/\D/g, ""), ...(email ? { email } : {}) },
     successUrl: `${base}/order-status.html?s=paid&t=plan`,
     failureUrl: `${base}/order-status.html?s=failed&t=plan`,

@@ -376,7 +376,7 @@
     {
       "name": "Power Bowls",
       "chargeMenuPrice": true,
-      "note": "Every power bowl is $11.99 online. Ask about a custom meal prep plan.",
+      "note": "Chicken and steak bowls are ready for pickup at $11.99, made as listed. Falafel, kafta and shrimp bowls, and any ingredient changes, come with a weekly or monthly meal plan (48 hours' notice).",
       "sizes": [
         [
           "Regular",
@@ -398,12 +398,14 @@
         },
         {
           "id": "bowl-falafel",
+          "planOnly": true,
           "name": "Falafel & Rice",
           "desc": "Vegetarian falafel · Yellow rice · Vegetables",
           "stats": "650 cal · 20g protein · 68g carbs · 18g fat"
         },
         {
           "id": "bowl-kafta",
+          "planOnly": true,
           "name": "Beef Kafta & Rice",
           "desc": "Beef kafta · Rice · Vegetables",
           "aliases": [
@@ -413,6 +415,7 @@
         },
         {
           "id": "bowl-shrimp",
+          "planOnly": true,
           "name": "Grilled Shrimp & Rice",
           "desc": "Shrimp skewers · Rice · Vegetables",
           "aliases": [
@@ -420,10 +423,6 @@
           ],
           "stats": "480 cal · 32g protein · 52g carbs · 14g fat"
         }
-      ],
-      "groups": [
-        "remove",
-        "power-add"
       ]
     },
     {
@@ -468,7 +467,7 @@
     },
     {
       "name": "Meal Prep",
-      "note": "Ready-to-go meals made fresh for the week. Salads, wraps, a protein parfait, a breakfast egg & potato bowl, and our rice and veg bowls. Grilled chicken, steak and kafta bowls are under Power Bowls.",
+      "note": "Ready-to-go meals made fresh for the week: salads, wraps and a yogurt parfait bowl. The breakfast egg & potato bowl comes with a weekly or monthly meal plan. Grilled chicken and steak bowls are under Power Bowls.",
       "sizes": [
         [
           "Regular",
@@ -498,11 +497,8 @@
         {
           "id": "meal-parfait",
           "name": "Parfait Bowl",
-          "desc": "Low-fat vanilla Greek yogurt · Granola · Your choice of 2 fruits",
+          "desc": "Low-fat vanilla Greek yogurt · Granola · Strawberries · Bananas",
           "stats": "380 cal · 20g protein · 62g carbs · 7g fat",
-          "groups": [
-            "parfait-fruit"
-          ],
           "sizes": [
             [
               "Regular",
@@ -512,6 +508,7 @@
         },
         {
           "id": "meal-egg-potato",
+          "planOnly": true,
           "name": "Egg & Potato Bowl",
           "desc": "Scrambled eggs · Roasted seasoned potatoes",
           "img": "meal-egg-potato",
