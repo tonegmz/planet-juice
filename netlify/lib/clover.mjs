@@ -6,15 +6,17 @@
 //   CLOVER_REST_TOKEN            optional separate REST API token
 //   CLOVER_API_BASE              optional; https://apisandbox.dev.clover.com for sandbox testing
 //   CLOVER_ORDER_TYPE_ID         optional; order type for web orders (default: one named "In-store Pickup")
-//   CLOVER_CHECKOUT_TAX          optional; "none" sends no tax to Hosted Checkout (diagnosing a payment failure only)
-//   CLOVER_CHECKOUT_MINIMAL      optional; "1" sends only item names, prices and quantities to Hosted Checkout (diagnosing only)
+//   CLOVER_CHECKOUT_MINIMAL      optional; "1" sends only item names, prices, quantities and tax to Hosted Checkout (diagnosing only)
 //   CLOVER_PRINT_ORDERS          optional; "1" sends a print job to the kitchen printer for pay-at-pickup orders
 
+import pricing from "../../data/pricing.json" with { type: "json" };
 import { HttpError } from "./util.mjs";
 import { BY_ID, priceOptions } from "./catalog.mjs";
 
 const MAX_ITEMS = 30;
 const PHONE = "(734) 444-2819";
+// Sales tax on online payments, in Clover's units (percent x 100,000: 800000 = 8%).
+const SALES_TAX = Math.round(pricing.salesTaxRate * 10_000_000);
 
 const apiBase = () => (process.env.CLOVER_API_BASE || "https://api.clover.com").replace(/\/$/, "");
 
@@ -73,7 +75,10 @@ async function live() {
     get("/tax_rates?limit=50"),
     get("/order_types?limit=50"),
   ]);
+  // Clover matches a checkout's tax to the account's own rates by id.
+  const sameRate = (taxes.elements || []).find((t) => t.rate === SALES_TAX);
   const data = {
+    onlineTax: { ...(sameRate ? { id: sameRate.id } : {}), name: sameRate?.name || "Sales tax", rate: SALES_TAX },
     items: new Map((items.elements || []).map((i) => [i.id, {
       id: i.id, name: i.name, price: i.price ?? 0, hidden: !!i.hidden, available: i.available !== false,
       groupIds: (i.modifierGroups?.elements || []).map((g) => g.id),
@@ -199,20 +204,19 @@ export async function createPosOrder({ lines, lv, title, note }) {
 export async function createHostedCheckout({ lines, lv, customer, note, successUrl, failureUrl }) {
   const { mId, ecomm } = config();
   if (!ecomm) throw new HttpError(`Online payment isn't available right now. Please call us at ${PHONE}.`, 503);
-  // Diagnostic switch: CLOVER_CHECKOUT_TAX=none leaves tax off the payment page, to prove whether the tax
-  // rate is what Clover's payment page rejects ("Something went wrong"). Leave unset in normal use.
-  // CLOVER_CHECKOUT_MINIMAL=1: send only names, prices and quantities (no customer, note, tax or redirect
-  // links) to see whether any of those extras is what Clover's payment page rejects. Diagnosing only.
-  const minimal = process.env.CLOVER_CHECKOUT_MINIMAL === "1";
-  const taxRates = !minimal && lv.taxRate && process.env.CLOVER_CHECKOUT_TAX !== "none" ? [{ name: lv.taxRate.name, rate: lv.taxRate.rate }] : undefined;
-  const lineItems = lines.map((l, i) => ({
-    name: l.label, price: l.cents, unitQty: l.qty, ...(taxRates ? { taxRates } : {}), ...(i === 0 && note ? { note } : {}),
-  }));
+  // Hosted Checkout adds no tax of its own: every line has to carry it.
+  const items = lines.map((l) => ({ name: l.label, price: l.cents, unitQty: l.qty, taxRates: [lv.onlineTax] }));
+  // CLOVER_CHECKOUT_MINIMAL=1: leave out the customer, note and redirect links, to see whether any of those
+  // extras is what Clover's payment page rejects ("Something went wrong"). Diagnosing only.
+  const body = process.env.CLOVER_CHECKOUT_MINIMAL === "1"
+    ? { shoppingCart: { lineItems: items } }
+    : {
+        customer,
+        shoppingCart: { lineItems: items.map((item, i) => (i === 0 && note ? { ...item, note } : item)) },
+        redirectUrls: { success: successUrl, failure: failureUrl },
+      };
   const r = await call("/invoicingcheckoutservice/v1/checkouts", {
-    method: "POST", token: ecomm, headers: { "X-Clover-Merchant-Id": mId },
-    body: minimal
-      ? { shoppingCart: { lineItems: lines.map((l) => ({ name: l.label, price: l.cents, unitQty: l.qty })) } }
-      : { customer, shoppingCart: { lineItems }, redirectUrls: { success: successUrl, failure: failureUrl } },
+    method: "POST", token: ecomm, headers: { "X-Clover-Merchant-Id": mId }, body,
   });
   if (!r?.href) throw new HttpError(`We couldn't start online payment. Please call us at ${PHONE}.`, 502);
   return r;

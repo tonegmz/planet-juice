@@ -47,6 +47,14 @@ test("charges the server's price and records the referral code", async () => {
   assert.equal(checkout.redirectUrls.success, "https://example.test/order-status.html?s=paid&t=plan");
 });
 
+test("charges 8% sales tax even when Clover's default rate differs or an old switch is set", async () => {
+  process.env.CLOVER_CHECKOUT_TAX = "none";
+  try {
+    await post(body); // the fake account only has a 6% rate
+    for (const l of checkout.shoppingCart.lineItems) assert.deepEqual(l.taxRates, [{ name: "Sales tax", rate: 800000 }]);
+  } finally { delete process.env.CLOVER_CHECKOUT_TAX; }
+});
+
 test("four-week prices add up to the cent and smoothies carry their size", async () => {
   await post({ ...body, billing: "mo", choices: [{ group: "Protein smoothies", name: "Southgate", qty: 8 }] });
   const lines = checkout.shoppingCart.lineItems;

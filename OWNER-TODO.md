@@ -1,6 +1,13 @@
 # Owner to-do list
 
-Only things that need your accounts, decisions or real-world details. Updated 2026-12-05.
+Only things that need your accounts, decisions or real-world details. Updated 2026-12-19.
+
+## Sales tax (8% online)
+The website adds 8% to online payments (`salesTaxRate` in `data/pricing.json`). Clover and Netlify need you:
+- **Clover, before deploying**: add an 8% tax rate. The site then links to it; without it Clover may refuse to start online payments. If the counter should charge 8% too, make it the default: the website does not change what the register charges.
+- **Netlify**: delete the `CLOVER_CHECKOUT_TAX` variable if it is still there. The code no longer reads it.
+- **Check**: after deploying, start a $11.99 bowl order and stop at the payment page. Tax should read $0.96 and the total $12.95.
+- **Confirm the rate**: Michigan's state sales tax is 6% with no local sales tax. Ask your accountant before charging 8%.
 
 ## Check first
 These need a real order on `planetjuice.shop`. Stop at the payment page; there is no need to pay.
@@ -18,7 +25,7 @@ These need a real order on `planetjuice.shop`. Stop at the payment page; there i
 On `/orders`, open **Gift cards**: type an amount to create a card (the code `PJ-XXXX-XXXX-XXXX` shows once, so write it on the card), look up a balance, or use some of it on a sale and take that much less at the register. Cards are not redeemable online yet; that needs a decision.
 
 ## Clover "Something went wrong" at payment
-Not fixed yet; I couldn't reach Clover from here. To find the cause: set `CLOVER_CHECKOUT_TAX=none` in Netlify, redeploy and try a real $1 order. If it then pays, the tax format sent to Hosted Checkout is the cause (tell me). If it still fails, it's the Clover account: ecommerce/Hosted Checkout must be enabled and approved, and `CLOVER_ECOMM_PRIVATE_TOKEN` must be the production token. Remove the variable afterwards.
+Not confirmed fixed; I couldn't reach Clover from here. To find the cause: set `CLOVER_CHECKOUT_MINIMAL=1` in Netlify, redeploy and try a real $1 order. If it then pays, one of the extras (customer, note, redirect links) is the cause (tell me). If it still fails, check the tax rate and the Clover account: ecommerce/Hosted Checkout must be enabled and approved, and `CLOVER_ECOMM_PRIVATE_TOKEN` must be the production token. Remove the variable afterwards.
 
 ## Pricing decisions
 - **In-store vs online bowl price.** The website charges $11.99 for the five power bowls and the three meal prep meals (parfait $6.99). Clover still has $9.99 in store, and DoorDash prices are set separately.

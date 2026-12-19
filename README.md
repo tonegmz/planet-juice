@@ -11,6 +11,7 @@ Static site (no framework). Netlify deploys the repo root from `main`.
 | Phone, address, geo, hours, DoorDash link, service area | `data/site.json` | `npm run build` |
 | The free 7-day meal plan (menu items written as `[[item-id]]`) | `data/free-meal-plan.json` | `npm run build` |
 | Meal-plan and coaching prices (page, search markup and online charge) | `data/pricing.json` | `npm run build` |
+| Sales tax on online payments | `salesTaxRate` in `data/pricing.json` (the register uses Clover's own setting) | `npm test` |
 | Header, footer, navigation and icons | `index.html` (copied to every other page) | `npm run build` |
 | Open status, rotating banner, phone menu | `header.js` | `npm run build` |
 | Cart, pickup checkout and item options (home, menu, build-your-own) | `cart.js`; the drawer markup is in `index.html` | `npm run build`, `npm test` |

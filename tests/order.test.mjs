@@ -65,6 +65,7 @@ test("pay online returns the Clover Hosted Checkout link", async () => {
   assert.equal(c.body.shoppingCart.lineItems[0].price, 899); assert.equal(c.body.shoppingCart.lineItems[0].unitQty, 2);
   assert.equal(c.body.redirectUrls.success, "https://example.test/order-status.html?s=paid");
   assert.equal(c.body.customer.lastName, "Doe");
+  for (const l of c.body.shoppingCart.lineItems) assert.deepEqual(l.taxRates, [{ id: "TAX", name: "sales", rate: 800000 }]);
   assert.ok(!calls.some((x) => x.path.endsWith("/atomic_order/orders")), "online mode must not create a POS order");
 });
 
@@ -198,12 +199,12 @@ test("build-your-own bowl rejects two bases or an unknown topping", async () => 
   assert.equal((await post(byoLine(["byo-topping:gold-leaf"]))).status, 400);
 });
 
-test("CLOVER_CHECKOUT_MINIMAL sends only item names, prices and quantities", async () => {
+test("CLOVER_CHECKOUT_MINIMAL sends only item names, prices, quantities and tax", async () => {
   process.env.CLOVER_CHECKOUT_MINIMAL = "1";
   try {
     await post({ ...base, mode: "online", email: "jane@example.com" });
     const c = calls.find((x) => x.path === "/invoicingcheckoutservice/v1/checkouts");
     assert.deepEqual(Object.keys(c.body), ["shoppingCart"]);
-    assert.deepEqual(Object.keys(c.body.shoppingCart.lineItems[0]).sort(), ["name", "price", "unitQty"]);
+    assert.deepEqual(Object.keys(c.body.shoppingCart.lineItems[0]).sort(), ["name", "price", "taxRates", "unitQty"]);
   } finally { delete process.env.CLOVER_CHECKOUT_MINIMAL; }
 });

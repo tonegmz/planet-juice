@@ -1,6 +1,7 @@
 {
   "bowlPrice": 11.99,
   "monthlySaving": 45,
+  "salesTaxRate": 0.08,
   "mealPlans": {
     "Build": { "bowls": 15 },
     "Balance": { "bowls": 10 },
