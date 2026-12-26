@@ -62,12 +62,14 @@ test("four-week prices add up to the cent and smoothies carry their size", async
   assert.equal(lines[0].name, "Southgate protein smoothie 24oz (Lean plan, 4 weeks)");
 });
 
-test("meal plans need 48 hours' notice", async () => {
+test("meal plans need one week's notice", async () => {
   const day = (offset) => new Date(Date.parse(earliestPlanDay()) + offset * 86_400_000).toISOString().slice(0, 10);
   assert.equal((await post({ ...body, start: day(-1) })).status, 400, "the day before the earliest is refused");
   const today = Date.parse(shopNow().dateKey), iso = (t) => new Date(t).toISOString().slice(0, 10);
   assert.equal((await post({ ...body, start: iso(today) })).status, 400, "today is refused");
   assert.equal((await post({ ...body, start: iso(today + 86_400_000) })).status, 400, "tomorrow is refused");
+  assert.equal((await post({ ...body, start: iso(today + 6 * 86_400_000) })).status, 400, "six days out is refused");
+  assert.ok(Date.parse(earliestPlanDay()) - today >= 7 * 86_400_000, "a full week ahead");
   assert.equal((await post({ ...body, start: day(0) })).status, 200);
   assert.equal((await post({ ...body, billing: "mo", start: day(-1) })).status, 400, "monthly plans too");
 });

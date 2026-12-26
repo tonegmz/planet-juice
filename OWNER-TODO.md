@@ -16,7 +16,7 @@ These need a real order on `planetjuice.shop`. Stop at the payment page; there i
 - **Build-your-own bowl**: order one with six toppings. It should show $11.49 before tax, with every topping listed in Clover.
 
 ## Meal plan pickup alerts (new)
-- Meal plans are made to order with 48 hours' notice. On the counter screen (`/orders`): **Accept** (emails the customer a confirmation), then **Ready for pickup** (emails the customer, and texts them if they ticked "Text me"). The screen says if nothing could be sent so staff can call.
+- Meal plans are made to order with 1 week's notice. On the counter screen (`/orders`): **Accept** (emails the customer a confirmation), then **Ready for pickup** (emails the customer, and texts them if they ticked "Text me"). The screen says if nothing could be sent so staff can call.
 - If a Ready order isn't picked up: a reminder email/text goes out after 2 hours, and after 4 hours the card turns red with the phone number and your phone gets a push to call them. Tap **I called** to clear it. Change the hours in `data/pickup.json`.
 - Texts need a Twilio account: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` in Netlify. Without them, email and the call prompt still work. Emails need `RESEND_API_KEY` and `EMAIL_FROM` (see `.env.example`).
 - The "Text me" box is unticked by default so customers opt in. Confirm you are happy with the wording.

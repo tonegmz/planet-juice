@@ -163,12 +163,11 @@ test("power bowls charge the website's online price, not Clover's in-store price
   const res = await post({ ...base, mode: "online", items: [
     { id: "bowl-chicken", size: "Regular", qty: 1 },
     { id: "bowl-steak", size: "Regular", qty: 1 },
-    { id: "meal-chicken-caesar", size: "Regular", qty: 1 },
     { id: "meal-parfait", size: "Regular", qty: 1 },
   ] });
   assert.equal(res.status, 200);
   const lines = calls.find((c) => c.path === "/invoicingcheckoutservice/v1/checkouts").body.shoppingCart.lineItems;
-  assert.deepEqual(lines.map((l) => l.price), [1199, 1199, 1199, 699]);
+  assert.deepEqual(lines.map((l) => l.price), [1199, 1199, 699]);
 });
 
 test("only the chicken, steak and parfait bowls can be picked up without a meal plan", async () => {
@@ -176,7 +175,7 @@ test("only the chicken, steak and parfait bowls can be picked up without a meal 
     assert.equal((await post({ ...base, mode: "online", items: [{ id, size: "Regular", qty: 1 }] })).status, 200, id);
   }
   calls.length = 0;
-  for (const id of ["bowl-falafel", "bowl-kafta", "bowl-shrimp", "meal-egg-potato"]) {
+  for (const id of ["bowl-falafel", "bowl-kafta", "bowl-shrimp", "meal-egg-potato", "meal-chicken-caesar", "meal-chicken-burrito", "meal-rice-wrap"]) {
     const res = await post({ ...base, mode: "online", items: [{ id, size: "Regular", qty: 1 }] });
     assert.equal(res.status, 400, id);
     assert.match((await res.json()).error, /meal plan only/, id);

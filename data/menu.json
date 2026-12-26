@@ -376,7 +376,7 @@
     {
       "name": "Power Bowls",
       "chargeMenuPrice": true,
-      "note": "Chicken and steak bowls are ready for pickup at $11.99, made as listed. Falafel, kafta and shrimp bowls, and any ingredient changes, come with a weekly or monthly meal plan (48 hours' notice).",
+      "note": "Chicken and steak bowls are ready for pickup at $11.99, made as listed. Falafel, kafta and shrimp bowls, and any ingredient changes, come with a weekly or monthly meal plan (1 week's notice). No extras.",
       "sizes": [
         [
           "Regular",
@@ -467,7 +467,7 @@
     },
     {
       "name": "Meal Prep",
-      "note": "Ready-to-go meals made fresh for the week: salads, wraps and a yogurt parfait bowl. The breakfast egg & potato bowl comes with a weekly or monthly meal plan. Grilled chicken and steak bowls are under Power Bowls.",
+      "note": "The yogurt parfait bowl is ready for pickup. Salads, wraps and the breakfast egg & potato bowl come with a weekly or monthly meal plan (1 week's notice). Grilled chicken and steak bowls are under Power Bowls.",
       "sizes": [
         [
           "Regular",
@@ -477,22 +477,25 @@
       "items": [
         {
           "id": "meal-chicken-caesar",
+          "planOnly": true,
           "name": "Grilled Chicken Caesar Salad",
           "desc": "Grilled chicken · Romaine · Parmesan · Croutons · Caesar dressing",
           "stats": "165 cal · 30g protein · 15-20g carbs · 22g fat"
         },
         {
           "id": "meal-chicken-burrito",
+          "planOnly": true,
           "img": "meal-chicken-burrito-v2",
           "name": "Grilled Chicken Lean Burrito",
-          "desc": "Grilled chicken · Rice · Black beans · Tomato · Avocado · Whole-wheat wrap",
-          "stats": "540 cal · 42g protein · 56g carbs · 15g fat"
+          "desc": "Grilled chicken · Yellow rice · Vegetables · Whole-wheat wrap",
+          "stats": "510 cal · 45g protein · 52g carbs · 11g fat"
         },
         {
           "id": "meal-rice-wrap",
+          "planOnly": true,
           "name": "Rice Salad Wrap",
-          "desc": "Grilled chicken · Rice · Lettuce · Tomato · Cucumber · Carrot · Whole-wheat wrap",
-          "stats": "480 cal · 38g protein · 54g carbs · 12g fat"
+          "desc": "Grilled chicken · Yellow rice · Vegetables · Whole-wheat wrap",
+          "stats": "510 cal · 45g protein · 52g carbs · 11g fat"
         },
         {
           "id": "meal-parfait",
@@ -852,33 +855,6 @@
           "coconut",
           "Coconut flakes",
           0.75
-        ]
-      ]
-    },
-    "power-add": {
-      "label": "Add extras",
-      "type": "many",
-      "max": 3,
-      "choices": [
-        [
-          "extra-protein",
-          "Extra protein",
-          4.0
-        ],
-        [
-          "avocado",
-          "Avocado",
-          1.5
-        ],
-        [
-          "extra-veg",
-          "Extra vegetables",
-          1.5
-        ],
-        [
-          "extra-rice",
-          "Extra rice",
-          1.5
         ]
       ]
     },

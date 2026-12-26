@@ -145,7 +145,7 @@ export async function resolveCart(rawItems) {
     if (!prod || !sizeDef || !(qty >= 1 && qty <= 20)) {
       throw new HttpError("Something in your cart is no longer on the menu. Please refresh the page.");
     }
-    if (prod.planOnly) throw new HttpError(`${prod.name} comes with a weekly or monthly meal plan only (48 hours' notice). Please remove it from your cart.`);
+    if (prod.planOnly) throw new HttpError(`${prod.name} comes with a weekly or monthly meal plan only (1 week's notice). Please remove it from your cart.`);
     count += qty;
     const line = priceLine(prod, sizeDef, qty, lv);
     let extras = null;
@@ -230,13 +230,19 @@ const WEB = /^WEB ORDER \|/;
 export async function listWebOrders(hours = 14) {
   const { mId, rest } = config();
   const since = Date.now() - hours * 3_600_000;
-  const qs = new URLSearchParams({
-    limit: "100", orderBy: "createdTime DESC", filter: `createdTime>=${since}`,
-    expand: "lineItems.modifications,payments",
-  });
-  const r = await call(`/v3/merchants/${mId}/orders?${qs}`, { token: rest });
+  // Read every page: register sales share this list, so a meal plan from days ago is far down it.
+  const elements = [];
+  for (let offset = 0; offset < 10_000; offset += 1000) {
+    const qs = new URLSearchParams({
+      limit: "1000", offset: String(offset), orderBy: "createdTime DESC", filter: `createdTime>=${since}`,
+      expand: "lineItems.modifications,payments",
+    });
+    const r = await call(`/v3/merchants/${mId}/orders?${qs}`, { token: rest });
+    elements.push(...(r.elements || []));
+    if ((r.elements?.length || 0) < 1000) break;
+  }
   const out = [];
-  for (const o of r.elements || []) {
+  for (const o of elements) {
     const lines = o.lineItems?.elements || [];
     // Pay-at-pickup orders carry the note on the order; Hosted Checkout orders on the first line.
     const note = [o.note, ...lines.map((l) => l.note)].find((n) => n && WEB.test(n));

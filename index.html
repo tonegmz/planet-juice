@@ -262,8 +262,8 @@
     <p class="tier-foot">Three ways to fuel. One Planet.</p>
     <div class="mprep" id="mealprep">
       <p class="eyebrow">Meal prep to go</p>
-      <h3 class="h-display">Order tonight's dinner. Or this week's lunches.</h3>
-      <p class="lead">Fresh, high-protein meals made in the shop. Chicken and steak bowls, salads, wraps and the yogurt parfait are ready for pickup. Other bowls come with a weekly or monthly plan.</p>
+      <h3 class="h-display">Order tonight's dinner. Or plan next week's lunches.</h3>
+      <p class="lead">Fresh, high-protein meals made in the shop. Chicken and steak bowls and the yogurt parfait are ready for pickup. Salads, wraps and other bowls come with a weekly or monthly plan.</p>
       <div class="mprep-grid" id="mprep-grid" style="text-align:left"></div>
       <div class="mprep-cta"><a class="btn btn-white btn-lg" href="#menu" data-cat="Meal Prep">See all meal prep<svg class="ico"><use href="#i-arrow"/></svg></a><a class="btn btn-line btn-lg" href="meal-plans.html">Build a weekly meal plan</a></div>
     </div>
@@ -537,7 +537,7 @@
     return top+PJ.controls(p)+'</div></article>';
   }
   function mealPlanCard(){
-    return '<article class="prod prod-info prod-byo"><div class="byo-body"><div class="byo-copy"><span class="cat-badge">Meal Plans</span><h3>Weekly &amp; Monthly Meal Plans</h3><p>Pick your bowls and smoothies, adjust the ingredients and pay online. Plans need 48 hours\' notice.</p></div><div class="byo-bases">'+
+    return '<article class="prod prod-info prod-byo"><div class="byo-body"><div class="byo-copy"><span class="cat-badge">Meal Plans</span><h3>Weekly &amp; Monthly Meal Plans</h3><p>Pick your bowls and smoothies, leave out what you don\'t want and pay online. Plans need 1 week\'s notice.</p></div><div class="byo-bases">'+
       ["bowl-chicken","bowl-steak","bowl-falafel","bowl-kafta","meal-chicken-caesar","meal-parfait"].map(function(n){return '<span><img src="'+IMG+n+'.webp" alt="" loading="lazy"></span>'}).join("")+
       '</div><div class="prod-foot"><b class="price">Per week</b><a class="btn btn-white" href="meal-plans.html">Build your plan →</a></div></div></article>';
   }

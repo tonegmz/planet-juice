@@ -40,7 +40,7 @@ var PJ = (function(){
   }
   /* size buttons, a Customize button, price and Add button for one item */
   function controls(p){
-    if(p.planOnly) return '<div class="plan-only"><span>Meal plan only · 48 hours\' notice</span><a class="btn btn-line" href="meal-plans.html#customize">Add to a plan →</a></div>';
+    if(p.planOnly) return '<div class="plan-only"><span>Meal plan only · 1 week\'s notice</span><a class="btn btn-line" href="meal-plans.html#customize">Add to a plan →</a></div>';
     /* one "Regular" size needs no size button: the price is already beside Add */
     var one = p.sizes.length===1 && p.sizes[0][0]==="Regular";
     return '<div class="sizes'+(one?' one':'')+'" role="group" aria-label="Size">'+
