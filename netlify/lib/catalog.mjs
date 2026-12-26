@@ -80,6 +80,7 @@ for (const cat of menu.categories) {
       sizes: sizes.map(([label, dollars]) => [label, Math.round(dollars * 100)]),
       clover: CLOVER[item.id] || null,
       chargeMenuPrice: !!cat.chargeMenuPrice,
+      planOnly: !!item.planOnly,
       groups: item.groups || cat.groups || [],
       removable: new Map(ingredients(item.desc).map(([id, name]) => [id, name])),
     });

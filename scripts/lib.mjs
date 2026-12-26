@@ -25,6 +25,8 @@ export const PRODUCTS = menu.categories.flatMap((c) =>
     img: `assets/${i.img || i.id}.webp`,
     sizes: i.sizes || c.sizes || null,
     ...((i.groups || c.groups) ? { g: i.groups || c.groups } : {}),
+    // not sold for same-day pickup: only inside a weekly or monthly meal plan
+    ...(i.planOnly ? { planOnly: true } : {}),
     // ingredients a customer can take out ([id, name] pairs), when this item offers "remove"
     ...((i.groups || c.groups || []).includes("remove") && ingredients(i.desc).length ? { rm: ingredients(i.desc) } : {}),
   })),

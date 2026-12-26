@@ -145,6 +145,7 @@ export async function resolveCart(rawItems) {
     if (!prod || !sizeDef || !(qty >= 1 && qty <= 20)) {
       throw new HttpError("Something in your cart is no longer on the menu. Please refresh the page.");
     }
+    if (prod.planOnly) throw new HttpError(`${prod.name} comes with a weekly or monthly meal plan only (1 week's notice). Please remove it from your cart.`);
     count += qty;
     const line = priceLine(prod, sizeDef, qty, lv);
     let extras = null;
@@ -212,7 +213,7 @@ export async function createHostedCheckout({ lines, lv, customer, note, successU
     ? { shoppingCart: { lineItems: items } }
     : {
         customer,
-        shoppingCart: { lineItems: items.map((item, i) => (i === 0 && note ? { ...item, note } : item)) },
+        shoppingCart: { lineItems: items.map((item, i) => { const n = (i === 0 && note) || lines[i].note; return n ? { ...item, note: n } : item; }) },
         redirectUrls: { success: successUrl, failure: failureUrl },
       };
   const r = await call("/invoicingcheckoutservice/v1/checkouts", {
@@ -229,13 +230,19 @@ const WEB = /^WEB ORDER \|/;
 export async function listWebOrders(hours = 14) {
   const { mId, rest } = config();
   const since = Date.now() - hours * 3_600_000;
-  const qs = new URLSearchParams({
-    limit: "100", orderBy: "createdTime DESC", filter: `createdTime>=${since}`,
-    expand: "lineItems.modifications,payments",
-  });
-  const r = await call(`/v3/merchants/${mId}/orders?${qs}`, { token: rest });
+  // Read every page: register sales share this list, so a meal plan from days ago is far down it.
+  const elements = [];
+  for (let offset = 0; offset < 10_000; offset += 1000) {
+    const qs = new URLSearchParams({
+      limit: "1000", offset: String(offset), orderBy: "createdTime DESC", filter: `createdTime>=${since}`,
+      expand: "lineItems.modifications,payments",
+    });
+    const r = await call(`/v3/merchants/${mId}/orders?${qs}`, { token: rest });
+    elements.push(...(r.elements || []));
+    if ((r.elements?.length || 0) < 1000) break;
+  }
   const out = [];
-  for (const o of r.elements || []) {
+  for (const o of elements) {
     const lines = o.lineItems?.elements || [];
     // Pay-at-pickup orders carry the note on the order; Hosted Checkout orders on the first line.
     const note = [o.note, ...lines.map((l) => l.note)].find((n) => n && WEB.test(n));
@@ -245,6 +252,8 @@ export async function listWebOrders(hours = 14) {
     const email = (fields.find((f) => /^Email /.test(f)) || "").slice(6);
     const sms = fields.includes("Text yes");
     const extra = fields.filter((f) => !/^Email /.test(f) && f !== "Text yes");
+    // A meal plan's changes that didn't fit in that note are on a line of their own.
+    const changes = lines.map((l) => l.note || "").filter((n) => n.startsWith("CHANGES | ")).map((n) => n.slice(10));
     const grouped = new Map();
     for (const l of lines) {
       const mods = (l.modifications?.elements || []).map((m) => m.name).filter(Boolean);
@@ -253,7 +262,7 @@ export async function listWebOrders(hours = 14) {
     }
     out.push({
       id: o.id, ref: String(o.id).slice(-4), createdTime: o.createdTime,
-      pickup: pickup.replace(/^Pickup /, ""), name, phone, email, sms, plan: /^Pickup Meal plan/.test(pickup), notes: extra.join(" | "),
+      pickup: pickup.replace(/^Pickup /, ""), name, phone, email, sms, plan: /^Pickup Meal plan/.test(pickup), notes: [...extra, ...changes].join(" | "),
       items: [...grouped].map(([name, qty]) => ({ name, qty })),
       total: (o.total ?? 0) / 100,
       paid: o.paymentState === "PAID" || (o.payments?.elements || []).length > 0,

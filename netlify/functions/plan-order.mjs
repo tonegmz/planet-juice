@@ -23,11 +23,11 @@ function planLines(choices, bowls, cents, size, label) {
   return lines;
 }
 
-// "2026-12-04" -> "Fri, Dec 4". Plans need 48 hours' notice, so the day can't be before earliestPlanDay().
+// "2026-12-04" -> "Fri, Dec 4". Plans need one week's notice, so the day can't be before earliestPlanDay().
 function pickupDay(value) {
   const first = Date.parse(earliestPlanDay());
   const t = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : NaN;
-  if (!(t >= first && t <= first + 8 * 86_400_000)) throw new HttpError("Meal plans need 48 hours' notice. Please choose a pickup day from the list.");
+  if (!(t >= first && t <= first + 8 * 86_400_000)) throw new HttpError("Meal plans need 1 week's notice. Please choose a pickup day from the list.");
   return new Date(t).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }
 
@@ -62,17 +62,22 @@ export default handler(["POST"], async (req, context) => {
 
   // " | " separates the fields the counter screen reads, so it can't appear inside one.
   const flat = (s) => s.replace(/\|/g, "/");
-  const note = [
+  const head = [
     "WEB ORDER", `Pickup Meal plan from ${start}`, flat(name), flat(phone),
     ...(referral ? [`Ref ${referral}`] : []), ...(email ? [`Email ${flat(email)}`] : []), ...(textMe ? ["Text yes"] : []),
-    `${body.plan} ${period}, weekly picks`, ...(notes ? [flat(notes)] : []),
-  ].join(" | ").slice(0, NOTE_MAX);
+    `${body.plan} ${period}, weekly picks`,
+  ].join(" | ");
+  const lines = planLines(choices, plan.bowls, cents, size, `${body.plan} plan, ${period}`);
+  // Ingredient changes must never be cut off: if they don't fit after the customer's details, they go on
+  // the second line, where the counter screen also looks.
+  let note = notes ? `${head} | ${flat(notes)}` : head;
+  if (notes && note.length > NOTE_MAX) { note = head; lines[1].note = `CHANGES | ${flat(notes)}`; }
+  note = note.slice(0, NOTE_MAX);
 
   const base = (process.env.SITE_URL || process.env.URL || new URL(req.url).origin).replace(/\/$/, "");
   const [firstName, ...rest] = name.split(" ");
   const checkout = await createHostedCheckout({
-    lines: planLines(choices, plan.bowls, cents, size, `${body.plan} plan, ${period}`),
-    lv: live, note,
+    lines, lv: live, note,
     customer: { firstName, lastName: rest.join(" ") || "-", phoneNumber: phone.replace(/\D/g, ""), ...(email ? { email } : {}) },
     successUrl: `${base}/order-status.html?s=paid&t=plan`,
     failureUrl: `${base}/order-status.html?s=failed&t=plan`,
@@ -86,7 +91,7 @@ export default handler(["POST"], async (req, context) => {
     html: layout(`${body.plan} meal plan, ${period}`, `<p><b>${escapeHtml(name)}</b> · ${escapeHtml(phone)}${email ? ` · ${escapeHtml(email)}` : ""}<br>
       ${price} before tax · first pickup ${start} · smoothies ${size}${referral ? ` · referral <b>${referral}</b>` : ""}</p><ul>${rows}</ul>
       ${notes ? `<p><b>Changes:</b> ${escapeHtml(notes)}</p>` : ""}
-      <p style="color:#5D5968;font-size:12px">Made to order: needs 48 hours. The customer is on Clover's payment page. Once paid it shows on the Orders screen; tap Accept, then Ready when it is made and the customer is notified.</p>`),
+      <p style="color:#5D5968;font-size:12px">Made to order: needs 1 week. The customer is on Clover's payment page. Once paid it shows on the Orders screen; tap Accept, then Ready when it is made and the customer is notified.</p>`),
   });
   await pushOrder({ title: "Customer paying for a meal plan", message: `${body.plan}, ${period} · ${price} before tax${referral ? ` · ref ${referral}` : ""}. It appears on the Orders screen once paid.`, priority: "default" });
 

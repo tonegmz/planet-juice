@@ -1,5 +1,5 @@
 {
   "reminderAfterHours": 2,
   "callAfterHours": 4,
-  "planStaleDays": 10
+  "planStaleDays": 21
 }

@@ -37,10 +37,10 @@ export function readChoices(raw) {
   return [...out.values()];
 }
 
-// Meal plans need 48 hours' notice. The first possible pickup day is the day 48 hours from now, or the
+// Meal plans need one week's notice. The first possible pickup day is the day 7 days from now, or the
 // next day if that moment falls after the shop has closed. Returns "YYYY-MM-DD" in the shop's time zone.
 export function earliestPlanDay(now = new Date()) {
-  let at = shopNow(new Date(now.getTime() + 48 * 3_600_000));
-  if (at.minutes >= HOURS[at.day][1] * 60) at = shopNow(new Date(now.getTime() + 72 * 3_600_000));
+  let at = shopNow(new Date(now.getTime() + 7 * 24 * 3_600_000));
+  if (at.minutes >= HOURS[at.day][1] * 60) at = shopNow(new Date(now.getTime() + 8 * 24 * 3_600_000));
   return at.dateKey;
 }

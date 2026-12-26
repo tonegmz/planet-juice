@@ -120,17 +120,17 @@ test("pay at pickup is refused by default; only online payment is accepted", asy
 test("customizations are priced by the server and sent as one custom line", async () => {
   const res = await post({ ...base, mode: "store", items: [
     { id: "pro-southgate", size: "24oz", qty: 1, opts: ["milk-protein:coconut", "boost:caffeine", "preworkout:level-1"] },
-    { id: "meal-parfait", size: "Regular", qty: 1, opts: ["parfait-fruit:kiwi", "parfait-fruit:blueberries"] },
+    { id: "meal-parfait", size: "Regular", qty: 1 },
   ] });
   assert.equal(res.status, 200);
   const lines = calls.find((c) => c.path.endsWith("/atomic_order/orders")).body.orderCart.lineItems;
   assert.equal(lines[0].name, "Southgate (24oz) + Coconut milk, Caffeine, Level 1 · Focus");
   assert.equal(lines[0].price, 999 + 50 + 199 + 349);
-  assert.equal(lines[1].name, "Parfait Bowl + Kiwi, Blueberries");
+  assert.equal(lines[1].name, "Parfait Bowl");
   assert.equal(lines[1].price, 699);
 });
 
-test("options that don't belong to the item, or the wrong number of fruits, are refused", async () => {
+test("options that don't belong to the item are refused", async () => {
   for (const opts of [["milk:oat"], ["milk-protein:almond", "milk-protein:oat"], ["boost:nope"], ["boost:caffeine", "boost:caffeine"]]) {
     const res = await post({ ...base, mode: "store", items: [{ id: "pro-southgate", size: "16oz", qty: 1, opts }] });
     assert.equal(res.status, 400, JSON.stringify(opts));
@@ -143,7 +143,6 @@ test("ingredients can be taken out for free and extras are priced by the server"
   const res = await post({ ...base, mode: "store", items: [
     { id: "strawnana", size: "16oz", qty: 1, opts: ["remove:banana", "smoothie-add:mango", "smoothie-add:spinach"] },
     { id: "bowl-very-berry", size: "Regular", qty: 1, opts: ["remove:honey", "bowl-add:nutella"] },
-    { id: "bowl-chicken", size: "Regular", qty: 1, opts: ["remove:vegetables", "power-add:extra-protein"] },
   ] });
   assert.equal(res.status, 200);
   const lines = calls.find((c) => c.path.endsWith("/atomic_order/orders")).body.orderCart.lineItems;
@@ -151,11 +150,10 @@ test("ingredients can be taken out for free and extras are priced by the server"
   assert.equal(lines[0].price, 799 + 99 + 99);
   assert.equal(lines[1].name, "Very Berry + No Honey, Nutella");
   assert.equal(lines[1].price, 999 + 75);
-  assert.equal(lines[2].price, 1199 + 400);
 });
 
 test("taking out every ingredient, or something the item doesn't have, is refused", async () => {
-  for (const [id, opts] of [["strawnana", ["remove:strawberry", "remove:banana"]], ["strawnana", ["remove:mango"]], ["mango-mania", ["remove:mango"]], ["kids-chocoberry", ["remove:chocolate"]], ["bowl-chicken", ["power-add:extra-protein", "power-add:avocado", "power-add:extra-veg", "power-add:extra-rice"]]]) {
+  for (const [id, opts] of [["strawnana", ["remove:strawberry", "remove:banana"]], ["strawnana", ["remove:mango"]], ["mango-mania", ["remove:mango"]], ["kids-chocoberry", ["remove:chocolate"]]]) {
     const res = await post({ ...base, mode: "store", items: [{ id, size: id.startsWith("kids") || id.startsWith("bowl") || id==="mango-mania" ? (id==="mango-mania"?"16oz":"Regular") : "16oz", qty: 1, opts }] });
     assert.equal(res.status, 400, id + JSON.stringify(opts));
   }
@@ -164,13 +162,32 @@ test("taking out every ingredient, or something the item doesn't have, is refuse
 test("power bowls charge the website's online price, not Clover's in-store price", async () => {
   const res = await post({ ...base, mode: "online", items: [
     { id: "bowl-chicken", size: "Regular", qty: 1 },
-    { id: "bowl-shrimp", size: "Regular", qty: 1 },
-    { id: "meal-chicken-caesar", size: "Regular", qty: 1 },
+    { id: "bowl-steak", size: "Regular", qty: 1 },
     { id: "meal-parfait", size: "Regular", qty: 1 },
   ] });
   assert.equal(res.status, 200);
   const lines = calls.find((c) => c.path === "/invoicingcheckoutservice/v1/checkouts").body.shoppingCart.lineItems;
-  assert.deepEqual(lines.map((l) => l.price), [1199, 1199, 1199, 699]);
+  assert.deepEqual(lines.map((l) => l.price), [1199, 1199, 699]);
+});
+
+test("only the chicken, steak and parfait bowls can be picked up without a meal plan", async () => {
+  for (const id of ["bowl-chicken", "bowl-steak", "meal-parfait"]) {
+    assert.equal((await post({ ...base, mode: "online", items: [{ id, size: "Regular", qty: 1 }] })).status, 200, id);
+  }
+  calls.length = 0;
+  for (const id of ["bowl-falafel", "bowl-kafta", "bowl-shrimp", "meal-egg-potato", "meal-chicken-caesar", "meal-chicken-burrito", "meal-rice-wrap"]) {
+    const res = await post({ ...base, mode: "online", items: [{ id, size: "Regular", qty: 1 }] });
+    assert.equal(res.status, 400, id);
+    assert.match((await res.json()).error, /meal plan only/, id);
+  }
+  assert.ok(!calls.some((c) => c.path.endsWith("/checkouts")), "no payment page for a plan-only bowl");
+});
+
+test("ready-for-pickup bowls can't have their ingredients changed", async () => {
+  for (const [id, opt] of [["bowl-chicken", "remove:vegetables"], ["bowl-steak", "power-add:extra-protein"], ["meal-parfait", "parfait-fruit:kiwi"], ["meal-parfait", "remove:granola"]]) {
+    const res = await post({ ...base, mode: "online", items: [{ id, size: "Regular", qty: 1, opts: [opt] }] });
+    assert.equal(res.status, 400, id + " " + opt);
+  }
 });
 
 const checkoutLines = () => calls.find((c) => c.path === "/invoicingcheckoutservice/v1/checkouts").body.shoppingCart.lineItems;
